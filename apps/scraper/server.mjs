@@ -1,6 +1,6 @@
 import { createServer } from "node:http"
 import { chromium } from "playwright-core"
-import { createExtractor, parseExtractJob, USER_AGENT } from "./extract.mjs"
+import { blockedHostRules, createExtractor, parseExtractJob, USER_AGENT } from "./extract.mjs"
 import { createRobots } from "./robots.mjs"
 
 /**
@@ -22,7 +22,8 @@ import { createRobots } from "./robots.mjs"
  * render; at most MAX_CONCURRENT renders run at once and up to MAX_QUEUE wait (beyond that: 503).
  * Each caller (the `X-Client` header, else the engine container's address) may hold at most
  * MAX_QUEUE_PER_CALLER of the waiting places, so one bot can never starve the other.
- * Images, media and fonts are never loaded. The browser is replaced every 6 h once idle, and at
+ * Images, media and fonts are never loaded, and BLOCKED_DOMAINS (extract.mjs) don't resolve in the
+ * browser, so no page can reach them. The browser is replaced every 6 h once idle, and at
  * once if it dies. The container publishes no port: only the engines reach it, over the compose
  * network.
  */
@@ -53,7 +54,7 @@ const log = (msg, extra = {}) => console.log(JSON.stringify({ ts: new Date().toI
 const ready = async () => {
   if (browser?.isConnected()) return browser
   launching ??= chromium
-    .launch({ args: ["--disable-dev-shm-usage", "--disable-gpu"] })
+    .launch({ args: ["--disable-dev-shm-usage", "--disable-gpu", `--host-resolver-rules=${blockedHostRules()}`] })
     .then((b) => {
       browser = b
       launchedAt = Date.now()

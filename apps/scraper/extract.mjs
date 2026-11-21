@@ -9,7 +9,7 @@ import { parseHTML } from "linkedom"
  *     → { status: "ok", url, final_url, title, byline, published, lang, text, words, rendered, truncated }
  *     | { status: "skipped" | "failed", reason }
  *
- * Order: the skip list (paywalls + the caller's skip_domains) and robots.txt are checked first, and
+ * Order: the skip list (paywalls, BLOCKED_DOMAINS + the caller's skip_domains) and robots.txt are checked first, and
  * again on every redirect hop, so a refused page is never fetched. Then a plain fetch (browser
  * User-Agent, 15 s, 5 MB cap). With render "auto" a page whose text comes out short (or that
  * refuses plain fetches with 401/403) is rendered in headless Chromium through the same queue as
@@ -26,6 +26,18 @@ export const USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit
 
 /** Paywalled or scraping-hostile sites, refused with their subdomains. Callers add their own. */
 export const DEFAULT_SKIP_DOMAINS = ["wsj.com", "ft.com", "bloomberg.com", "nytimes.com", "economist.com", "barrons.com", "seekingalpha.com"]
+
+/**
+ * Domains the scraper never contacts, with their subdomains: refused as article URLs like the skip
+ * list, and unresolvable inside the browser (server.mjs), so no page's scripts, requests, preconnects
+ * or redirects reach them either (no DNS lookup at all).
+ * futuhkapp.com: the home router's security filter flags it as malware, and Futu's news pages
+ * (news.futunn.com, still allowed) load from it (owner's request, 2026-11-20).
+ */
+export const BLOCKED_DOMAINS = ["futuhkapp.com"]
+
+/** Chromium's --host-resolver-rules value that makes `domains` and their subdomains fail to resolve. */
+export const blockedHostRules = (domains = BLOCKED_DOMAINS) => domains.flatMap((d) => [`MAP ${d} ~NOTFOUND`, `MAP *.${d} ~NOTFOUND`]).join(", ")
 
 const FETCH_TIMEOUT_MS = 15_000
 const MAX_FETCH_BYTES = 5_000_000
@@ -92,7 +104,7 @@ export const parseExtractJob = (raw) => {
 /** The skip-list entry that covers `host` (the domain itself or a subdomain), else null. */
 export const skippedDomain = (host, extra = []) => {
   const h = normalizeDomain(host)
-  for (const d of [...DEFAULT_SKIP_DOMAINS, ...extra]) if (h === d || h.endsWith(`.${d}`)) return d
+  for (const d of [...DEFAULT_SKIP_DOMAINS, ...BLOCKED_DOMAINS, ...extra]) if (h === d || h.endsWith(`.${d}`)) return d
   return null
 }
 

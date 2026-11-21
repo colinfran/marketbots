@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { describe, it } from "node:test"
-import { capText, createExtractor, extractArticle, parseExtractJob, privateHost, proseShare, skippedDomain, toPlainText } from "../extract.mjs"
+import { blockedHostRules, capText, createExtractor, extractArticle, parseExtractJob, privateHost, proseShare, skippedDomain, toPlainText } from "../extract.mjs"
 import { createRobots } from "../robots.mjs"
 import { parseHTML } from "linkedom"
 
@@ -161,6 +161,14 @@ describe("skippedDomain and privateHost", () => {
     assert.equal(skippedDomain("softcom.example"), null)
     assert.equal(skippedDomain("microsoft.com"), null)
     assert.equal(skippedDomain("www.coindesk.com", ["coindesk.com"]), "coindesk.com")
+  })
+
+  it("refuses blocked domains and their subdomains, and builds their browser resolver rules", () => {
+    assert.equal(skippedDomain("futuhkapp.com"), "futuhkapp.com")
+    assert.equal(skippedDomain("www.futuhkapp.com"), "futuhkapp.com")
+    assert.equal(skippedDomain("news.futunn.com"), null)
+    assert.equal(blockedHostRules(["a.example", "b.example"]), "MAP a.example ~NOTFOUND, MAP *.a.example ~NOTFOUND, MAP b.example ~NOTFOUND, MAP *.b.example ~NOTFOUND")
+    assert.equal(blockedHostRules(), "MAP futuhkapp.com ~NOTFOUND, MAP *.futuhkapp.com ~NOTFOUND")
   })
 
   it("refuses loopback, private, link-local and single-label hosts", () => {
