@@ -125,6 +125,49 @@ describe("ensureProtection", () => {
     expect(await plan("RVMD")).toMatchObject({ stop_loss: 136.06, take_profit: null })
   })
 
+  it("skips a position Alpaca can't trade (a merger in progress), with one warning a day instead of a failed order", async () => {
+    broker.setPosition("BIPC", 57, 42.82)
+    await addPlan("BIPC", { stop_loss: 42.33, take_profit: 43.5 })
+    broker.assets.set("BIPC", { status: "inactive", tradable: false })
+    const note = "BIPC is inactive at Alpaca: no exit orders possible"
+    expect(await ensureProtection()).toEqual([note])
+    expect(await ensureProtection()).toEqual([note])
+    expect(broker.submitted).toEqual([])
+    expect(alerts).toEqual([
+      {
+        level: "warning",
+        title: "BIPC can't be traded at Alpaca",
+        message:
+          "Alpaca lists BIPC as inactive, so it can get no exit orders and can't be sold. This is usually a corporate action (a merger or a ticker change), and the shares should convert by themselves. The bot will protect them once they trade again.",
+        fields: { Shares: 57, "Last price": 42.82 },
+        path: "/markets/BIPC",
+      },
+    ])
+    expect(await plan("BIPC")).toMatchObject({ stop_loss: 42.33, take_profit: 43.5 })
+
+    // The next market day it warns again; once it trades again it is protected as usual.
+    vi.setSystemTime(new Date(NOW.getTime() + 86_400_000))
+    await ensureProtection()
+    expect(alerts.filter((a) => a.title === "BIPC can't be traded at Alpaca")).toHaveLength(2)
+    broker.assets.delete("BIPC")
+    expect(await ensureProtection()).toEqual(["protected BIPC: stop 42.33, target 43.5"])
+  })
+
+  it("does not sell a position Alpaca can't trade, even through its stop", async () => {
+    broker.setPosition("HALT", 10, 100)
+    await addPlan("HALT", { stop_loss: 101 })
+    broker.assets.set("HALT", { status: "active", tradable: false })
+    expect(await ensureProtection()).toEqual(["HALT is not tradable at Alpaca: no exit orders possible"])
+    expect(broker.submitted).toEqual([])
+    expect(broker.holdings.has("HALT")).toBe(true)
+  })
+
+  it("protects as usual when the asset lookup fails", async () => {
+    broker.setPosition("GONE", 10, 100)
+    broker.assets.set("GONE", null)
+    expect(await ensureProtection()).toEqual(["protected GONE: stop 98, target 104"])
+  })
+
   it("reports and alerts when protection fails", async () => {
     broker.setPosition("AAPL", 10, 100)
     broker.setPosition("MSFT", 2, 400)

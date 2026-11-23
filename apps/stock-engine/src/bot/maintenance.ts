@@ -48,10 +48,17 @@ const flatten = async (ctx: TradingContext, positions: AlpacaPosition[], why = "
 /** Sells every stock position (cancelling its exits first). */
 export const flattenStocks = async (ctx: TradingContext, why = "") => flatten(ctx, (await ctx.alpaca.getPositions()).filter((p) => isStock(p) && p.side === "long"), why)
 
+/** Symbol → the market day its "can't be traded" warning was last posted (in memory: a restart may post it once more). */
+const untradableWarned = new Map<string, string>()
+
 /**
  * Places OCO exits on any whole-share stock position that has no open sell orders, at its plan's
  * levels (or defaults). A position already at or through its plan's stop is sold instead: that's a
  * stop-out, and protecting it would mean a lower stop.
+ *
+ * A position Alpaca can't trade (an inactive asset: a merger or ticker change in progress, as BIPC → BIP
+ * on 2026-11-23) can be neither protected nor sold: it is skipped, with one warning per market day,
+ * until it converts or trades again. Until then every pass posted an error to Discord every 15 minutes.
  */
 export const ensureProtection = async (ctx: TradingContext): Promise<string[]> => {
   const { alpaca, col, settings, bus, alerts } = ctx
@@ -69,6 +76,23 @@ export const ensureProtection = async (ctx: TradingContext): Promise<string[]> =
     const plan = planBySymbol.get(position.symbol)
     // The long-term book's base holdings have no stop: a weekly close below the 200-day average sells them.
     if (plan?.book === "long_term" && plan.stop_loss === null) continue
+    // If the asset lookup itself fails, protect as usual: a failed order still raises the error alert.
+    const asset = await alpaca.getAsset(position.symbol).catch(() => null)
+    if (asset && (asset.status !== "active" || !asset.tradable)) {
+      const state = asset.status === "active" ? "not tradable" : asset.status
+      notes.push(`${position.symbol} is ${state} at Alpaca: no exit orders possible`)
+      const day = marketDay()
+      if (untradableWarned.get(position.symbol) !== day) {
+        untradableWarned.set(position.symbol, day)
+        await alerts.send(
+          "warning",
+          `${position.symbol} can't be traded at Alpaca`,
+          `Alpaca lists ${position.symbol} as ${state}, so it can get no exit orders and can't be sold. This is usually a corporate action (a merger or a ticker change), and the shares should convert by themselves. The bot will protect them once they trade again.`,
+          { fields: { Shares: qty, "Last price": price }, path: `/markets/${position.symbol}` },
+        )
+      }
+      continue
+    }
     // A plan with a stop and no target (the trend core's) gets a plain stop: it rides its trend. So does a long-term
     // leader, at its trailing stop as it stands: the trading book's bounds would cap a 20% trail at 15%.
     const longTerm = plan?.book === "long_term"
