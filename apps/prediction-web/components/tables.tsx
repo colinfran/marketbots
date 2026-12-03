@@ -53,7 +53,6 @@ export function PositionsTable({ positions, owner = false, grouped = false }: { 
           {rows.map((p, i) => {
             const probability = p.plan?.probability ?? p.probability
             const thesis = p.plan?.thesis || p.thesis
-            const exits = p.plan && (p.plan.take_profit !== null || p.plan.stop !== null) ? `Sells at ${price(p.plan.take_profit)} (take profit) or ${price(p.plan.stop)} (stop).` : null
             const heading = grouped && (i === 0 || rows[i - 1].event_ticker !== p.event_ticker)
             return (
               <Fragment key={`${p.symbol}:${p.outcome}`}>
@@ -116,7 +115,6 @@ export function PositionsTable({ positions, owner = false, grouped = false }: { 
                     <div className={PINNED}>
                       <span className="text-foreground font-medium">{p.book === "agent" ? "The agent" : p.book === "core" ? deciderLabel("core", p.plan?.model) : "Thesis"}:</span>{" "}
                       {thesis || "No thesis recorded."}
-                      {exits && <span className="ml-1 tabular-nums">{exits}</span>}
                     </div>
                   </TableCell>
                 </TableRow>

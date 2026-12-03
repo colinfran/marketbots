@@ -51,14 +51,14 @@ Browser ─https─▶ Caddy ─▶ prediction-web (127.0.0.1:3103) ─▶ Mongo
   - `agent.review`, for up to 5 tickers. It has its own schema because Kalshi's tickers are longer than the shared command allows.
 
   Every command is audited.
-- **Pause and the kill switch** behave as in the other bots: they take effect in memory first and are saved after. While the bot is paused or halted it opens nothing, but exits, take-profits, stops and settlement carry on. The kill switch can also liquidate: it sells every position at the bid (a day limit cancelled after 8 seconds) and keeps whatever fills.
+- **Pause and the kill switch** behave as in the other bots: they take effect in memory first and are saved after. While the bot is paused or halted it opens nothing; held positions wait for their settlement as always, and the owner can still sell. The kill switch can also liquidate: it sells every position at the bid (a day limit cancelled after 8 seconds) and keeps whatever fills.
 - **Without broker keys, nothing trades.** Without `PREDICTION_ALPACA_API_KEY` and `_SECRET_KEY` the engine runs everything that doesn't need the account: the universe, quotes, models, news, history and the dashboard's markets. It shows the missing keys in three places:
   - the heartbeat's `broker.configured: false`;
   - a Discord warning at start;
   - every entry's rejection: `no Alpaca keys: the bot trades nothing`.
 
   Adding the keys and recreating the container starts trading.
-- **No position depends on the engine to be safe.** The most a position can lose is what it cost: there is no margin and no shorting. Take-profits and stops, when a position has them, belong to the engine, which checks them every 15 seconds; Alpaca has no stop orders for event contracts. While the engine is down, positions simply wait for settlement.
+- **No position depends on the engine to be safe.** The most a position can lose is what it cost: there is no margin and no shorting. Every position waits for its settlement whether the engine is up or down.
 
 ## The engine's loops
 
@@ -66,7 +66,7 @@ Browser ─https─▶ Caddy ─▶ prediction-web (127.0.0.1:3103) ─▶ Mongo
 | --- | --- |
 | 10 s | The heartbeat: the status the dashboard reads from the signed `GET /v1/status` (broker, Kalshi, the models' feeds, the news engine, the history store, the agent). Never stored. |
 | 15 s | With keys only: the account and its event-contract positions from Alpaca. It writes the website's account snapshot to `cache`, updates the held positions, records the New York day's starting equity and checks the daily loss limit. A `summary.periodic` event goes out every 30 minutes. |
-| 15 s | The **watch set's** quotes from Kalshi (below). The agent's observers get the moves, then the plans' take-profits and stops are checked. |
+| 15 s | The **watch set's** quotes from Kalshi (below), for the core, the agent's tools and the dashboard. |
 | 30 s | The universe's clock: a rebuild from Kalshi's open markets every `universe.refresh_minutes` (10). Kalshi's series list and Alpaca's listed series are read daily, Kalshi's open events hourly. |
 | 60 s | Maintenance: order sync, resting fills, stale orders, settlement and the forecast ledger, positions against the books, and cash reconciliation every 30 minutes. After New York midnight it also writes the day's record. |
 | 60 s | The edge core (below), never while an agent episode runs. |
@@ -125,11 +125,7 @@ Rules, not the agent, trade wherever code can compute a fair probability (`bot/c
 1. **Fair values.** Every tradable or held market a model covers is priced from the models' cached feed data. Pricing is synchronous and cheap; the network work happens in the feeds' own loops. Each model returns a probability of Yes and its **confidence**, 0 to 1, based on the match quality, the data's age and how well its sources agree.
 
    The **edge after costs** of buying a side is `P(outcome) − price − $0.02`, where Yes is bought at the ask and No at 1 − the bid; the better side's edge counts. The fair value and the edge are kept on the market for the Markets page, the watch set and the agent: in memory every pass, and in the collection when either moved by half a cent.
-2. **Exits** of the core's own positions (plans with `book: "core"`). It holds to settlement by default, but sells at the bid in two cases:
-   - the bid less the fee passes the model's probability by `edge.exit` (3¢): the core takes the gain early;
-   - the model turns against the position by its entry edge (at least `edge.core_min`).
-
-   Each pass also refreshes the plan's probability.
+2. **Its positions' probabilities.** Each pass refreshes the probability on each core plan (the dashboard, the agent's book), even outside Alpaca's hours. The core never sells: every position is held until its market settles (see *Held to settlement* below).
 3. **Entries**, best edge first, at most 3 tries a pass. A candidate is a tradable market the bot doesn't hold, with an edge of at least `edge.core_min` (4¢), from a model that is switched on. The core then checks:
    - **Confidence below `core.min_confidence` (0.6), or an edge above `edge.review_above` (15¢):** the market goes to the agent instead, as a P1 review at most once per market per hour, and the core doesn't trade it. An edge that large usually means the model missed something.
    - **A model not in `core.models`:** its edge is recorded as a forecast, at most once per market every 6 hours, and scored at resolution like any other, but nothing is traded. `core.models` is `["sports", "levels"]` by default, until the owner adds weather in Admin. Weather was left out because on 2026-12-03 it disagreed with Kalshi by 60 points or more in places, so it scores before it trades.
@@ -143,9 +139,9 @@ Every attempt is recorded:
 - every entry also as a `forecasts` entry;
 - what the core saw is streamed as `model.edge`, owner-only, at most once per market per half hour unless it acted.
 
-`core.enabled` turns entries and exits off; fair values are still computed. `core.max_positions` (40) caps the core's own positions.
+`core.enabled` turns entries off; fair values and the plans' probabilities are still computed. `core.max_positions` (40) caps the core's own positions.
 
-**The agent's overlay.** Core positions show in the agent's book as EDGE CORE, with their model. The agent may set their take-profit and stop, or hold them. It may sell one only in an episode that news about it woke (news about the market or one of its entities), or in the owner's review. On price alone, the model ends it.
+**The agent's overlay.** Core positions show in the agent's book as EDGE CORE, with their model. Like its own, they wait for their settlement: the agent only buys.
 
 ## The models and their feeds
 
@@ -330,19 +326,16 @@ Two figures behind the caps:
 Every order carries a `pmb-` client id. When Alpaca refuses an order, its message is saved on the order verbatim (`reject_reason`), logged, streamed and shown; a 403 such as *cannot open no while yes is held for this market* lands there.
 
 After a fill:
-- the position gets its plan in `position_plans`: the book, the model, the probabilities, the entry price, the take-profit and stop, the thesis and the close;
+- the position gets its plan in `position_plans`: the book, the model, the probabilities, the entry price, the thesis and the close (`take_profit` and `stop` are always null);
 - the forecast is recorded;
 - `order.filled` and `position.opened` are streamed;
 - Discord gets a message, such as *Bought 120 No on "…" at 46¢, sportsbook consensus 58%*.
 
-**Exits** sell the whole position at Alpaca's bid, rounded down to a cent (a day limit cancelled after 8 seconds, as for entries; held for the open outside Alpaca's hours), after cancelling the bot's open orders on the market. They run whatever the run state, because they lower risk. What triggers them:
-- the core's model;
-- the agent's sales;
-- the owner's *Sell* button;
-- the kill switch's liquidation;
-- a plan's **take-profit or stop**. The engine checks these on every watch-set poll, against the side's bid on a Kalshi quote at most a minute old. After a failed exit, the next try waits 5 minutes.
+**Held to settlement.** The bot never sells: every position, the core's and the agent's, is held until its market settles. Only the owner sells, with the *Sell* button or the kill switch's liquidation; `Execution.exit` refuses any other decider (the check *held to settlement*, recorded as a rejected `sell` decision).
 
-An exit that finds no buyer fails and is tried again. The realized P&L counts the fee on both sides.
+The owner ruled this on 2026-12-03. Until then the core sold when its model turned against a position by its entry edge, or when the bid passed its model by `edge.exit`, and take-profits and stops (the agent's) sold on the bid. Between 11:01 and 11:06 ET that morning the S&P 500 and the Nasdaq-100 rallied, and the core sold seven No positions on their 4 pm levels minutes after buying them: $1,960 lost, often below what its own model said they were worth (No at 6¢ that it valued at 17%), and the drawdown breaker tripped. A contract is bought for its settlement; selling it early pays the spread and the fee a second time. So the core's exits, `edge.exit`, take-profits and stops, the agent's `sell`, `adjust_exits` and `hold`, and its wake-ups about held positions all went.
+
+**The owner's sales** sell the whole position at Alpaca's bid, rounded down to a cent (a day limit cancelled after 8 seconds, as for entries; refused outside Alpaca's hours), after cancelling the bot's open orders on the market. They run whatever the run state. A sale that finds no buyer fails. The realized P&L counts the fee on both sides.
 
 **The day.** The New York day's P&L is measured from its starting equity, pending payouts included. That equity is recorded at the day's first account refresh, or after a restart taken from Alpaca's `last_equity`. At −`risk.max_daily_loss_pct` (20%), new entries stop for the rest of the New York day, with one Discord warning; positions are held, and exits carry on.
 
@@ -412,9 +405,7 @@ An agent on the local model decides beside the edge core ([plans/LOCAL-AI.md §8
 | News about an entity of a held market: any review candidate of the policy (below) on a held subject | P0 |
 | News naming one to three entities not held, at evaluate severity, in an entry category | P1 |
 | A market-wide item at critical severity while anything is held | P0 |
-| A held position's side moving `schedule.trigger_move` (8 points) since the agent's last decision on it (else since its entry), checked on every 15-second poll, and again at every further step | P0 against the position, P2 for it |
 | A model edge the core won't take alone: confidence below `core.min_confidence`, or an edge over `edge.review_above`. Once per market per hour | P1 |
-| A held game starting within 15 minutes, or a held market `schedule.close_warning_hours` (2) from its close; once each | P2 |
 | A digest of the 8 busiest tradable markets no model covers (Mentions and held markets left out), every `schedule.digest_hours` (3) | P3 |
 | Its own watches (price, move, news, time) | the watch's |
 | A quiet-time review, after `agent.sweep_minutes` (2 h) without a wake-up | P2 |
@@ -423,8 +414,10 @@ An agent on the local model decides beside the edge core ([plans/LOCAL-AI.md §8
 
 A wake-up made only of entry ideas (the core's model edges) is skipped without an episode while no buy could happen: no broker, entries paused, or an envelope that refuses entries.
 
+Nothing wakes the agent about a position it holds (a move, a game's start, the close): positions are held until they settle, so there is nothing to decide about one. Until 2026-12-03, a held side moving `schedule.trigger_move` (8 points) and a held market `schedule.close_warning_hours` (2) from its close woke it; both settings went with the sales. News about a held market's entities still wakes it, for the event's other markets.
+
 **An episode** starts from a short brief:
-- **YOUR BOOK**: equity against the start, cash, and each position. A position shows its book (EDGE CORE with its model, or the agent's own), the price paid, the bid now, the unrealized P&L, the payout if right, the close, the probabilities at entry and now, the model's current view, the exits and the thesis.
+- **YOUR BOOK**: equity against the start, cash, and each position. A position shows its book (EDGE CORE with its model, or the agent's own), the price paid, the bid now, the unrealized P&L, the payout if right, the close, the probabilities at entry and now, the model's current view and the thesis; each is marked as held until it settles.
 - **LIMITS**, as code enforces them now: the day's P&L, whether entries are allowed, deployable cash, positions, orders left, any breaker pause, the envelope, the sizing, and the entry rules.
 - **A SUBJECT section**: either a market in full (its rules, prices, the model, and the latest news of its first two entities), or an entity with its markets (held first, then busiest) and its news.
 - **An ALSO line** for each other market the observations name.
@@ -447,45 +440,41 @@ Then come the steps, each a JSON object under a grammar: a tool call, or the ans
 
 Per-priority limits (steps, seconds, thinking tokens) are in `agent.limits`, as in the other bots.
 
-**Its answer** has `decisions` plus the shared watches, notes and reply. Each decision gives, in this order (the model writes the fields in order, so its reasoning comes before its side):
+**Its answer** has `decisions`, buys only, plus the shared watches, notes and reply. Each decision gives, in this order (the model writes the fields in order, so its reasoning comes before its side):
 - the ticker;
 - the thesis and the evidence;
 - **`p_yes` and `p_no`, its probabilities that the market resolves Yes and No**, each named by its side, adding to 1;
-- the side (`outcome`): the one whose own probability beats its price (Yes when `p_yes` is above the Yes price, No when `p_no` is above the No price);
-- the action: `buy`, `sell`, `adjust_exits` or `hold`;
+- the side (`outcome`) to buy: the one whose own probability beats its price (Yes when `p_yes` is above the Yes price, No when `p_no` is above the No price);
 - `max_price`;
-- the conviction, 1–10;
-- the horizon: settlement or swing;
-- an optional take-profit and stop.
+- the conviction, 1–10.
+
+Since prompt v4 (2026-12-03) there is no action, horizon, take-profit or stop: every decision is a buy, and every position is held until it settles (*Held to settlement*, above).
 
 Why both probabilities (2026-12-03, prompt v3). With one probability, of its own side, and the side written before the reasoning (v1), one decision argued "the model prices 97.8% Yes; buy Yes at 83¢" and answered a No buy at 97.8%, which the edge check read as an 80¢ edge; 3 of the first 24 agent buys had their sides swapped. The brief also gave Kalshi's No sub-title as the meaning of No, and that sub-title repeats the Yes one in almost every market ("Yes = $51,900 or above; No = $51,900 or above"); it now says No wins exactly when Yes doesn't. With `p_yes` alone and the reasoning first (v2), the model wrote "my p_yes for No is 66%" on its No positions. So a decision now states both numbers, each named by its side, and code checks them against each other and against the side: a slip in any one field contradicts the others.
 
-The guards, in order: normalization drops a buy whose `p_yes` and `p_no` don't add to 1 (within 3 points), and takes the side held for a sale, an exit change or a hold whatever side it names; the entry check *The side* refuses a buy whose probability makes the other side the cheap one; then the edge check.
+The guards, in order: normalization drops a buy whose `p_yes` and `p_no` don't add to 1 (within 3 points); the entry check *The side* refuses a buy whose probability makes the other side the cheap one; then the edge check.
 
 `normalizePredictionDecisions` (`@mb/prediction-core/agent`) checks the answer:
-- It bounds every number: `p_yes` and `p_no` 0.01–0.99, conviction 1–10, prices within 0.01–0.99. A stop must be below the take-profit and the max price; a take-profit must be above the max price.
-- It keeps the first decision per market and side.
+- It bounds every number: `p_yes` and `p_no` 0.01–0.99, conviction 1–10, a max price within 0.01–0.99.
+- It keeps the first decision per market (either side).
 - It drops:
   - unknown markets;
-  - a buy on a market already held, on either side;
-  - a sell, adjust or hold on a market that isn't held. On a held market it acts on the side held, whatever side it names: the first answer of prompt v2 held a Yes position at `p_yes` 0.998 and named the side No.
+  - a decision on a market already held, on either side: the position waits for its settlement.
 - It drops a buy whose `p_yes` and `p_no` don't add to 1 (within 3 points): its side is unclear.
 - It allows at most 4 buys.
 - It adds each decision's `probability`, of its own side (`p_yes` for Yes, `p_no` for No): what the execution path checks and sizes.
 
-**Acting** (`agent/act.ts`). Decisions run in order: sales first, then exit changes, holds, and buys by conviction. Each buy must pass, in turn:
+**Acting** (`agent/act.ts`). Buys run by conviction. Each must pass, in turn:
 1. the breakers' pause;
-2. the agent's **envelope**: 30 entries a day, 8 an hour, 30 of its own open positions, one action per market per 30 minutes, nothing for 6 hours after a stop-out, no re-entry within 2 hours of an exit;
+2. the agent's **envelope**: 30 entries a day, 8 an hour, 30 of its own open positions, one action per market per 30 minutes (the shared envelope's stop-out and flip rules never fire: the agent doesn't sell);
 3. the execution path: the side check, an edge of at least 5¢ against the probability of the side bought, sized by Kelly × conviction.
 
-Two rules limit what the agent can do:
-- **Edge-core positions** are sold only in an episode that news about them woke (or the owner's review).
-- **Owner questions** are read-only: nothing decided in one is acted on.
+**Owner questions** are read-only: nothing decided in one is acted on.
 
-Every decision has `trigger_kind: "agent"` and links its episode and the news items that woke it. A held position's price moves count from the agent's last decision on it. The prompt (`prediction-agent-v1`) asks for:
+Every decision has `trigger_kind: "agent"` and links its episode and the news items that woke it. The prompt (`prediction-agent-v4`) asks for:
 - calibrated probabilities that start from the market's price;
 - action only on evidence the price hasn't absorbed;
-- holding to settlement by default;
+- buying only what it would hold to settlement, since nothing is ever sold;
 - reading the rules;
 - never stacking the markets of one event.
 
@@ -608,7 +597,7 @@ The shared events (engine, wire, agent, the model feed, commands, errors, alerts
 | `markets` | the universe: one document per market. Its prices, volume, open interest, close, category, tags, event title, rules, entities, whether it is tradable and why not, the model's fair value and the better side's edge, and the result once settled. TTL: a week after the close |
 | `decisions` | each requested action: the decider, the model or episode, the probability, the market's price, the edge, every check, and what happened |
 | `orders` | every Alpaca order (`pmb-` client ids), synced; a refused order is kept under its client id with Alpaca's message |
-| `position_plans` | per market and side: the book (`core` or `agent`), the model, the probabilities at entry and now, the entry price, the take-profit and stop, the thesis, the close, and the agent's last review |
+| `position_plans` | per market and side: the book (`core` or `agent`), the model, the probabilities at entry and now, the entry price, the take-profit and stop (always null since 2026-12-03), the thesis, the close, and the agent's last review |
 | `settlements` | each resolved position: the result, won or lost, contracts, cost, fees, payout, P&L, and when Alpaca's cash caught up |
 | `forecasts` | every probability acted on, the market's Yes midpoint then, the result, and both Brier scores |
 | `daily_stats` | the New York day: equity, P&L, fills, settlements won and lost, fees, by category and by book, the best and worst market |
@@ -632,13 +621,13 @@ Live settings change only through the audited `settings.update` command, from Ad
 | --- | --- |
 | `account` | `starting_capital` $10,000 (first boot: `PREDICTION_STARTING_CAPITAL`) |
 | `risk` | `kelly_fraction` 0.5; `max_position_pct` 10, `max_event_pct` 20, `max_category_pct` 60; `max_open_positions` 60; `cash_reserve_pct` 5; `max_daily_loss_pct` 20; `max_book_take_pct` 50; `min_price` / `max_price` 0.04 / 0.96; `max_spread` 0.06; `min_minutes_to_close` 15, `max_days_to_close` 60; `quote_tolerance` 0.02; `min_order_usd` 5; `max_orders_per_day` 200; `reentry_cooldown_minutes` 60 |
-| `edge` (dollars per contract, after the fee) | `core_min` 0.04, `agent_min` 0.05, `exit` 0.03, `review_above` 0.15 |
+| `edge` (dollars per contract, after the fee) | `core_min` 0.04, `agent_min` 0.05, `review_above` 0.15 (`exit` went on 2026-12-03 with the core's sales) |
 | `core` | `enabled`; `models` sports and levels (weather scores first); `min_confidence` 0.6; `max_positions` 40; `skill_gate` on, `skill_window` 200, `skill_min_forecasts` 100 |
 | `models.sports` | `enabled`; `in_play_entries` off; `leagues` NFL, college football, NBA, men's college basketball, NHL, MLB, Premier League, La Liga, Champions League, MLS; `spreads_and_totals` on; `odds_api_daily_credits` 16 |
 | `models.weather` | `enabled`; `min_kernel_sd` 1.5 °F |
 | `models.levels` | `enabled`; `crypto_vol_floor_pct` 25, `index_vol_floor_pct` 8 |
 | `universe` | `categories` (above); `min_volume_24h` 200, `min_open_interest` 1,000; `refresh_minutes` 10; `watch_size` 600 |
-| `schedule` | `trigger_move` 0.08; `close_warning_hours` 2; `digest_hours` 3 |
+| `schedule` | `digest_hours` 3 (`trigger_move` and `close_warning_hours` went on 2026-12-03 with the wake-ups about held positions) |
 | `wire` | as in the other bots, except the caps of 6 an hour and 60 a day; no `emergency_action` and no scan settings |
 | `agent` | the shared section: `level` on; the local model; per-priority limits (P0 4 steps / 60 s, P1 6 / 120 s, P2 8 / 240 s with 1,024 thinking tokens, P3 12 / 600 s with 2,048); `wake_cooldown_minutes` 10; `sweep_minutes` 120; the envelope (30 entries a day, 8 an hour, 30 open, 30 minutes per market, 6 h after a stop, 2 h flip); `public_thinking` off |
 
@@ -656,7 +645,7 @@ The schema also checks the settings against each other:
   - a fake Alpaca paper account for event contracts (`test/helpers/broker.ts`): limit orders only, whole contracts, the outcome rules and Alpaca's 403 for the other side, fills at the touch ignoring depth, `ioc` and `fok` rejected as Alpaca does, the stock market's clock, settlement with a late payout activity;
   - an in-memory Kalshi (`test/helpers/kalshi.ts`).
 - **The clients**: the Alpaca client against the probe's payloads; the Kalshi client and parsers against real payloads captured on 2026-12-02.
-- **The trading core**: the universe and its filters, the watch set and bars, execution (every entry check, sizing, exits, adjust, hold, cancel, resting fills), risk, order sync, settlement and cash reconciliation, the forecast ledger and the skill gate, maintenance and the plan exits, the calibration table, site data, and the history backfill.
+- **The trading core**: the universe and its filters, the watch set and bars, execution (every entry check, sizing, the owner's sales and the refusal of any other, cancel, resting fills), risk, order sync, settlement and cash reconciliation, the forecast ledger and the skill gate, maintenance and the plan exits, the calibration table, site data, and the history backfill.
 - **The models**: each one against real ESPN, Odds API, Open-Meteo, NWS, Kraken and Yahoo payloads, on real Kalshi markets: team matching, de-vig, spreads, totals and the soccer Poisson, the weather brackets with observations, the lognormal and its inputs, `distrustFar`, and the edge core's passes.
 - **The agent**: acting on its answer, what wakes it, the brief and the tools.
 - **The news engine**: the entity parser on real Kalshi markets and the index, the lexicon, the policy, and every source parser on saved payloads.
@@ -694,7 +683,7 @@ The schema also checks the settings against each other:
   - Kalshi's public rate limits aren't published: the client paces itself to 5 requests a second for everything, the universe, quotes, settlement, charts, the calibration and the backfill. It backs off on 429 and 5xx, honoring `Retry-After`.
   - The Odds API's free plan has 500 credits a month. Its real cost per pull has not been checked against a live pull yet: the key's only check listed the sports, which costs nothing. The feed reads the cost from each answer's headers and stops at its daily cap.
 - **One Alpaca rate limit**: 200 requests a minute per account, trading and data alike. The client stays under 170. Prices come from Kalshi, so at rest the bot uses far fewer: the account and positions every 15 seconds and the order sync every minute; each order adds a handful (the account, positions, open orders, Alpaca's listing and quote, the order and its status).
-- **Exits need the engine.** Take-profits and stops are checked by the engine; while it is down, positions wait for settlement. That is safe, since a position can lose at most its cost.
+- **Holding to settlement puts a position's whole cost at risk.** Nothing cuts a loss early: a wrong buy loses all it cost. So the brakes are on the way in: the edge after costs, the skill gate, the sizing caps and the breakers.
 - **The kill switch's liquidation** sells at the bid, filled within 8 seconds or cancelled: on a thin book, part of a position may not sell; outside Alpaca's hours, nothing sells until the open.
 - **No in-play models.** Live games are left alone by default.
 

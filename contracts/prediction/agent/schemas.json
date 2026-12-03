@@ -249,7 +249,7 @@
           "properties": {
             "symbol": {
               "type": "string",
-              "description": "The market's ticker exactly as listed, e.g. KXNFLGAME-26DEC03KCLAR-LAR."
+              "description": "The market's ticker exactly as listed, e.g. KXNFLGAME-26DEC03KCLAR-LAR. Never one you hold."
             },
             "thesis": {
               "type": "string",
@@ -276,20 +276,10 @@
                 "yes",
                 "no"
               ],
-              "description": "The side. buy opens it, and must be the side whose own probability beats its price: yes when p_yes is above the Yes price, no when p_no is above the No price. sell, adjust_exits and hold act on the side you hold."
-            },
-            "action": {
-              "type": "string",
-              "enum": [
-                "buy",
-                "sell",
-                "adjust_exits",
-                "hold"
-              ],
-              "description": "buy: open a position on a market you don't hold (never adds). sell: sell the whole position at the bid. adjust_exits: set a take-profit or stop. hold: keep it."
+              "description": "The side to buy: the one whose own probability beats its price. yes when p_yes is above the Yes price, no when p_no is above the No price."
             },
             "max_price": {
-              "description": "buy only: the most you pay per contract of that side, in dollars (0.01-0.99). null = the current ask.",
+              "description": "The most you pay per contract of that side, in dollars (0.01-0.99). null = the current ask.",
               "type": [
                 "number",
                 "null"
@@ -298,28 +288,6 @@
             "conviction": {
               "type": "number",
               "description": "1-10: how sure you are that your probability is better than the market's."
-            },
-            "horizon": {
-              "type": "string",
-              "enum": [
-                "settlement",
-                "swing"
-              ],
-              "description": "settlement: hold until it resolves. swing: sell when the price moves to your take_profit or stop."
-            },
-            "take_profit": {
-              "description": "Sell when the bid of the side you hold reaches this price (dollars). null = none.",
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "stop": {
-              "description": "Sell when the bid of the side you hold falls to this price (dollars). null = hold to settlement.",
-              "type": [
-                "number",
-                "null"
-              ]
             }
           },
           "required": [
@@ -329,16 +297,12 @@
             "p_yes",
             "p_no",
             "outcome",
-            "action",
             "max_price",
-            "conviction",
-            "horizon",
-            "take_profit",
-            "stop"
+            "conviction"
           ],
           "additionalProperties": false
         },
-        "description": "Only about what woke you and what you hold: at most 4 new positions (buy), plus one decision for each held position that needs one. An empty list is right when no price is wrong."
+        "description": "Buys only, about what woke you: at most 4, each of one side of a market you don't hold. Positions are held until they settle (the bot never sells), so a market you hold needs no decision. An empty list is right when no price is wrong."
       },
       "watches": {
         "type": "array",

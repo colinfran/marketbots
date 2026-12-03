@@ -10,7 +10,6 @@ import { marketDetail, type PredictionAgentDeps } from "../src/agent/book"
 import { PredictionObserver, predictionBrief } from "../src/agent/observe"
 import { predictionAgentTools } from "../src/agent/tools"
 import type { AgentHost } from "../src/engine"
-import type { QuoteMove } from "../src/market/quotes"
 import { makeWorld, type World } from "./helpers/ctx"
 import { useTestDb } from "./helpers/db"
 import { account, fairValue, OTHER, TICKER } from "./helpers/factories"
@@ -62,20 +61,15 @@ const host = (): PredictionAgentDeps =>
     calibration: async () => null,
     pause: { get: () => null, set: async () => {} },
     promotion: { get: () => null, set: async () => {}, peak: async () => {} },
-    reviews: new Map(),
   }) as unknown as PredictionAgentDeps
 
 const decision = (over: Partial<PredictionDecision> = {}): PredictionDecision => ({
   symbol: TICKER,
   outcome: "yes",
-  action: "buy",
   p_yes: 0.6,
   p_no: 0.4,
   max_price: null,
   conviction: 7,
-  horizon: "settlement",
-  take_profit: null,
-  stop: null,
   thesis: "The books have Seattle at 60%; Kalshi lags.",
   evidence: ["DraftKings -150"],
   ...over,
@@ -107,7 +101,7 @@ beforeEach(async () => {
 
 describe("acting on the agent's answer", () => {
   it("buys through the execution path with its probability, as the agent", async () => {
-    const actions = await actOnAnswer(d, answer([decision()]), episode(), known, () => {})
+    const actions = await actOnAnswer(d, answer([decision()]), episode(), known)
     expect(actions).toEqual([expect.objectContaining({ symbol: TICKER, action: "buy yes", outcome: "filled" })])
     const dec = await db.col.decisions.findOne({ decider: "agent" })
     expect(dec).toMatchObject({ status: "executed", outcome: "yes", probability: 0.6, agent_episode_id: "ep1", trigger_kind: "agent" })
@@ -116,20 +110,20 @@ describe("acting on the agent's answer", () => {
   })
 
   it("refuses a buy whose probability doesn't beat the price by the agent's minimum edge", async () => {
-    const [a] = await actOnAnswer(d, answer([decision({ p_yes: 0.5, p_no: 0.5 })]), episode(), known, () => {})
+    const [a] = await actOnAnswer(d, answer([decision({ p_yes: 0.5, p_no: 0.5 })]), episode(), known)
     expect(a).toMatchObject({ outcome: "rejected" })
     expect(w.broker!.submitted).toHaveLength(0)
   })
 
   it("takes p_no for a No buy, and refuses a buy whose probabilities make the other side cheap", async () => {
     // 2026-12-03: "the model prices 97.8% Yes; buy Yes" answered as a No buy. Yes at 45/47¢, No at 55¢.
-    const [swapped] = await actOnAnswer(d, answer([decision({ outcome: "no", p_yes: 0.6, p_no: 0.4 })]), episode(), known, () => {})
+    const [swapped] = await actOnAnswer(d, answer([decision({ outcome: "no", p_yes: 0.6, p_no: 0.4 })]), episode(), known)
     expect(swapped).toMatchObject({ action: "buy no", outcome: "rejected" })
     expect(swapped!.detail).toMatch(/40% for No leaves 60% for Yes, which sells at 47¢: by this probability Yes is the cheap side, so the sides look swapped/)
     expect(w.broker!.submitted).toHaveLength(0)
     expect(await db.col.decisions.findOne({ decider: "agent" })).toMatchObject({ status: "rejected", checks: expect.arrayContaining([expect.objectContaining({ name: "side", ok: false })]) })
     // The same view with the right side: No wins with 70%, against 55¢.
-    const [bought] = await actOnAnswer(d, answer([decision({ outcome: "no", p_yes: 0.3, p_no: 0.7 })]), episode(), known, () => {})
+    const [bought] = await actOnAnswer(d, answer([decision({ outcome: "no", p_yes: 0.3, p_no: 0.7 })]), episode(), known)
     expect(bought).toMatchObject({ action: "buy no", outcome: "filled" })
     expect(await db.col.decisions.findOne({ decider: "agent", status: "executed" })).toMatchObject({ outcome: "no", probability: 0.7 })
     expect(w.broker!.submitted[0]).toMatchObject({ event_outcome: "no", side: "buy" })
@@ -144,56 +138,55 @@ describe("acting on the agent's answer", () => {
   })
 
   it("blocks buys while a breaker pauses entries, or the envelope refuses them", async () => {
-    const [paused] = await actOnAnswer(d, answer([decision()]), episode([], { entriesPaused: "a 20% drawdown" }), known, () => {})
+    const [paused] = await actOnAnswer(d, answer([decision()]), episode([], { entriesPaused: "a 20% drawdown" }), known)
     expect(paused).toMatchObject({ outcome: "blocked", detail: "a 20% drawdown" })
     w.settings.current.agent.envelope.entries_per_hour = 0
-    const [env] = await actOnAnswer(d, answer([decision()]), episode(), known, () => {})
+    const [env] = await actOnAnswer(d, answer([decision()]), episode(), known)
     expect(env!.outcome).toBe("blocked")
     expect(env!.detail).toMatch(/^envelope/)
   })
 
   it("acts on nothing when the owner only asked", async () => {
-    const [a] = await actOnAnswer(d, answer([decision()]), episode([], { readOnly: true }), known, () => {})
+    const [a] = await actOnAnswer(d, answer([decision()]), episode([], { readOnly: true }), known)
     expect(a!.outcome).toBe("read_only")
     expect(w.broker!.submitted).toHaveLength(0)
   })
 
-  it("never sells: an agent sale is refused, even of an edge-core position when news about it woke the agent", async () => {
+  it("never sells: a decision on a held position, even an edge-core one news about it woke the agent for, is dropped and the position stays", async () => {
     const core = await w.exec.enter({ symbol: TICKER, outcome: "yes", probability: 0.6, decider: "core", model: "sports", thesis: "Books 60%." })
     expect(core.status).toBe("executed")
     held = [heldPos({ book: "core", qty: core.qty! })]
-    const sell = decision({ action: "sell", p_yes: 0.3, p_no: 0.7, thesis: "The quarterback is out." })
-    const [blocked] = await actOnAnswer(d, answer([sell]), episode([{ id: "sweep:1", kind: "sweep", subject: "BOOK" }]), known, () => {})
-    expect(blocked!.outcome).toBe("blocked")
-    const [sold] = await actOnAnswer(d, answer([sell]), episode([{ id: "news:abc:held_event:team:nfl:dal", kind: "news", subject: KC }]), known, () => {})
-    expect(sold).toMatchObject({ action: "sell yes", outcome: "rejected", detail: "positions are held until their market settles: only the owner sells" })
+    const sent = w.broker!.submitted.length
+    const turned = decision({ outcome: "no", p_yes: 0.3, p_no: 0.7, thesis: "The quarterback is out." })
+    const [a] = await actOnAnswer(d, answer([turned]), episode([{ id: "news:abc:held_event:team:nfl:dal", kind: "news", subject: KC }]), known)
+    expect(a).toMatchObject({ outcome: "rejected", detail: `${TICKER}: already holds yes, which waits for its settlement; the bot never adds, sells or flips` })
+    expect(w.broker!.submitted.length).toBe(sent)
     expect(w.broker!.holdings.get(TICKER)).toMatchObject({ qty: core.qty })
+    expect(await db.col.decisions.countDocuments({ decider: "agent" })).toBe(0)
   })
 
-  it("drops a buy of the other side of a market it holds, and decisions on sides it doesn't hold", async () => {
+  it("drops a buy of either side of a market it holds, and buys another market of the event", async () => {
     held = [heldPos()]
-    const actions = await actOnAnswer(d, answer([decision({ outcome: "no" }), decision({ symbol: OTHER, action: "hold" })]), episode(), known, () => {})
-    expect(actions.map((a) => a.outcome)).toEqual(["rejected", "rejected"])
-    expect(w.broker!.submitted).toHaveLength(0)
+    const actions = await actOnAnswer(d, answer([decision({ outcome: "no", p_yes: 0.3, p_no: 0.7 }), decision(), decision({ symbol: OTHER, p_yes: 0.62, p_no: 0.38 })]), episode(), known)
+    expect(actions.map((a) => [a.symbol, a.outcome])).toEqual([
+      [TICKER, "rejected"],
+      [TICKER, "rejected"],
+      [OTHER, "filled"],
+    ])
+    expect(w.broker!.submitted.map((o) => o.symbol)).toEqual([OTHER])
   })
 })
 
 describe("what wakes the agent", () => {
-  const move = (bid: number, ask: number): QuoteMove => ({ ticker: TICKER, quote: { yes_bid: bid, yes_ask: ask, yes_bid_size: 100, yes_ask_size: 100, last: bid, at: new Date() }, prev: null, mid: (bid + ask) / 2, prevMid: null, status: "active" })
-
-  it("wakes on a held side moving the trigger since the last review: against it P0, for it P2, once per step", () => {
-    held = [heldPos({ avg_price: 0.47 })]
+  it("wakes on nothing about a held position: not its price, its game's start or its close", async () => {
+    await w.market(OTHER, { bid: 0.51, ask: 0.53, title: "Dallas wins", category: "sports", occurs_at: new Date(Date.now() + 10 * 60_000) })
+    held = [heldPos({ close_time: new Date(Date.now() + 3_600_000).toISOString() }), heldPos({ symbol: OTHER, title: "Dallas wins" })]
     const seen: Observation[] = []
-    const o = new PredictionObserver(d, (x) => seen.push(x))
-    o.onMoves([move(0.43, 0.45)])
-    expect(seen).toHaveLength(0)
-    o.onMoves([move(0.38, 0.4)])
-    expect(seen).toEqual([expect.objectContaining({ subject: TICKER, kind: "price", priority: 0 })])
-    o.onMoves([move(0.37, 0.39)])
-    expect(seen).toHaveLength(1)
-    o.reviewed(TICKER, "yes", 0.38)
-    o.onMoves([move(0.47, 0.49)])
-    expect(seen[1]).toMatchObject({ priority: 2 })
+    const o = new PredictionObserver(d, (x) => seen.push(x), () => Date.now())
+    await o.tick(new Date())
+    await o.tick(new Date(Date.now() + 61_000))
+    expect(seen).toEqual([])
+    expect("onMoves" in o).toBe(false)
   })
 
   it("hands it the core's large edges as P1 entry ideas", () => {
@@ -203,13 +196,12 @@ describe("what wakes the agent", () => {
     expect(seen[0]).toMatchObject({ subject: TICKER, kind: "setup", priority: 1 })
   })
 
-  it("warns once before a held market closes", async () => {
-    held = [heldPos({ close_time: new Date(Date.now() + 3_600_000).toISOString() })]
+  it("asks the quiet-time review for new trades, not for sales", async () => {
     const seen: Observation[] = []
     const o = new PredictionObserver(d, (x) => seen.push(x))
-    await o.tick(new Date())
-    await o.tick(new Date(Date.now() + 61_000))
-    expect(seen.filter((x) => x.id.startsWith("close:"))).toHaveLength(1)
+    await o.tick(new Date(Date.now() + (w.settings.current.agent.sweep_minutes + 1) * 60_000))
+    expect(seen).toEqual([expect.objectContaining({ kind: "sweep", priority: 2 })])
+    expect(seen[0]!.summary).not.toMatch(/sell|protect/i)
   })
 })
 
@@ -222,6 +214,9 @@ describe("the brief and the tools", () => {
     expect(entity.text).toContain("YOUR BOOK")
     expect(entity.text).toContain(`SUBJECT ${KC}`)
     expect(entity.text.indexOf(OTHER)).toBeLessThan(entity.text.lastIndexOf(TICKER))
+    expect(entity.text).toContain("held until it settles")
+    expect(entity.text).toContain("- Every position is held until its market settles: nothing is sold, and a market held takes no new buy.")
+    expect(entity.text).not.toMatch(/exits:|take-profit|Sales still go through|after an exit/)
     const market = await predictionBrief(d, wake(TICKER))
     expect(market.text).toContain(`SUBJECT ${TICKER}`)
     expect(market.text).toContain("Model (Sportsbook consensus): 60% Yes")

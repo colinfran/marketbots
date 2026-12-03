@@ -42,7 +42,6 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     fields: [
       { path: "edge.core_min", label: "Edge core: minimum edge to enter ($)", kind: "number", step: 0.005 },
       { path: "edge.agent_min", label: "Agent: minimum edge against its own probability ($)", kind: "number", step: 0.005 },
-      { path: "edge.exit", label: "The core sells once the price passes its fair value by ($)", kind: "number", step: 0.005 },
       { path: "edge.review_above", label: "A model edge above this goes to the agent instead ($)", kind: "number", step: 0.01 },
     ],
   },
@@ -97,8 +96,6 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     title: "Wake-ups",
     fields: [
-      { path: "schedule.trigger_move", label: "A held market moving this much since the agent's last review wakes it ($, 0.08 = 8 points)", kind: "number", step: 0.01 },
-      { path: "schedule.close_warning_hours", label: "Wake the agent this long before a held market closes (h)", kind: "number", step: 0.5 },
       { path: "schedule.digest_hours", label: "Digest of busy markets no model covers, every (h, 0 = none)", kind: "number", step: 0.5 },
     ],
   },

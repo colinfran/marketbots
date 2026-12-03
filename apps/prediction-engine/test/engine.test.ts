@@ -61,7 +61,6 @@ const command = async (c: Command): Promise<CommandView> => {
 
 /** A stand-in agent layer: records what the engine hands it. */
 const agentStub = () => {
-  const moves = vi.fn()
   const layer: AgentLayer = {
     agent: {
       on: true,
@@ -78,9 +77,8 @@ const agentStub = () => {
     },
     onCandidate: () => undefined,
     onReview: () => undefined,
-    onMoves: moves,
   }
-  return { layer, moves }
+  return { layer }
 }
 
 const boot = async ({ keys = true, agent = false }: { keys?: boolean; agent?: boolean } = {}) => {
@@ -231,12 +229,12 @@ describe("Engine", () => {
     expect(engine.status).toBe("halted")
   })
 
-  it("hands the agent layer its host, its moves and its controls; its watches join the watch set and the news engine's focus", async () => {
+  it("hands the agent layer its host and its controls; its watches join the watch set and the news engine's focus", async () => {
     const stub = await boot({ agent: true })
     expect(host).not.toBeNull()
     expect(host!.exec).toBe(engine.exec)
     expect(typeof host!.quotes.quote).toBe("function")
-    await until(() => stub.moves.mock.calls.length > 0)
+    await until(() => host!.quotes.quote(OTHER, 60_000) !== null)
     broker!.setPosition(TICKER, "yes", 10, 0.4)
     await (engine as unknown as { refreshAccount: () => Promise<void> }).refreshAccount()
     expect(engine.watchSources()).toEqual({ held: [TICKER], ordered: [], watched: [OTHER] })

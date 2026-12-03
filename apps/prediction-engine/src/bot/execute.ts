@@ -57,9 +57,6 @@ export type EntryRequest = {
   /** ioc (default): now at the touch or not at all. gtd: rests at the limit until `expiresAt` (the agent's). */
   tif?: "ioc" | "gtd"
   expiresAt?: Date | null
-  /** The plan's exits: sell when the outcome's bid reaches take_profit or falls to stop. */
-  takeProfit?: number | null
-  stop?: number | null
   triggerKind?: CycleKind
 }
 
@@ -76,9 +73,7 @@ export type ExitRequest = {
   triggerKind?: CycleKind
 }
 
-export type AdjustRequest = { symbol: string; outcome: EventOutcome; takeProfit: number | null; stop: number | null; decider: Decider; probability?: number | null; rationale: string; episodeId?: string }
 
-export type HoldRequest = { symbol: string; outcome: EventOutcome; probability?: number | null; decider: Decider; rationale: string; evidence?: string[]; episodeId?: string; wireItemIds?: string[] }
 
 export type ExecutionHooks = {
   /** Why new entries are paused (the agent's drawdown breaker…), or null. */
@@ -210,16 +205,6 @@ export class Execution {
    */
   exit(req: ExitRequest): Promise<DecisionDoc> {
     return this.serially(`sell ${req.outcome} ${req.symbol}`, () => this.guarded("sell", { ...req, thesis: req.reason }, (id) => this.doExit(req, id)))
-  }
-
-  /** Sets a held position's take-profit and stop (the plan's; maintenance sells on them). */
-  adjustExits(req: AdjustRequest): Promise<DecisionDoc> {
-    return this.serially(`adjust ${req.symbol}`, () => this.guarded("adjust_exits", { ...req, thesis: req.rationale }, () => this.doAdjust(req)))
-  }
-
-  /** Records a decision to keep a position (the agent's review), refreshing the plan's probability and review mark. */
-  hold(req: HoldRequest): Promise<DecisionDoc> {
-    return this.serially(`hold ${req.symbol}`, () => this.guarded("hold", { ...req, thesis: req.rationale }, () => this.doHold(req)))
   }
 
   private async guarded(action: DecisionAction, req: DecisionMeta, run: (id: string) => Promise<Outcome>) {
@@ -553,8 +538,6 @@ export class Execution {
     const { ctx } = this
     const now = nowOf(ctx)
     const o = req.outcome
-    const tp = req.takeProfit !== null && req.takeProfit !== undefined && req.takeProfit > price ? req.takeProfit : null
-    const stop = req.stop !== null && req.stop !== undefined && req.stop < price ? req.stop : null
     const plan: PositionPlanDoc = {
       _id: planId(req.symbol, o),
       symbol: req.symbol,
@@ -568,8 +551,9 @@ export class Execution {
       entry_probability: req.probability,
       probability: req.probability,
       entry_price: price,
-      take_profit: tp,
-      stop,
+      // Held until its market settles: never a take-profit or a stop (the owner's rule since 2026-12-03).
+      take_profit: null,
+      stop: null,
       thesis: req.thesis.slice(0, 2_000),
       close_time: m.close_time,
       opened_at: now,
@@ -600,7 +584,7 @@ export class Execution {
       .success(`Bought ${got} ${side(o)} on "${m.title}" at ${cents(price)}, ${who}`, `[paper] ${money(got * price)} (fees ${money(got * FEE_PER_CONTRACT)}). ${req.thesis.slice(0, 300)}`, {
         path: `/markets/${req.symbol}`,
         key: `buy|${order.id}`,
-        fields: { Event: m.event_title ?? m.event_ticker, Closes: m.close_time.toISOString().slice(0, 16).replace("T", " ") + " UTC", "Take profit": tp !== null ? cents(tp) : null, Stop: stop !== null ? cents(stop) : null },
+        fields: { Event: m.event_title ?? m.event_ticker, Closes: m.close_time.toISOString().slice(0, 16).replace("T", " ") + " UTC" },
       })
       .catch(() => undefined)
     this.hooks.onFill?.()
@@ -680,40 +664,6 @@ export class Execution {
       notional: round2(got * price),
       order_ids: [placed.id],
     }
-  }
-
-  private async doAdjust(req: AdjustRequest): Promise<Outcome> {
-    const plan = await this.ctx.col.plans.findOne({ _id: planId(req.symbol, req.outcome) })
-    const c = new CheckList()
-    c.check("held", !!plan, "a position on record", `no ${side(req.outcome)} position on this market`)
-    if (c.failed || !plan) return reject(c)
-    const ref = this.ctx.quotes.quote(req.symbol, 5 * MIN)
-    const mark = ref ? (req.outcome === "yes" ? ref.yes_bid : ref.yes_ask !== null ? round4(1 - ref.yes_ask) : null) : null
-    const tp = req.takeProfit !== null && (mark === null || req.takeProfit > mark) ? req.takeProfit : null
-    const stop = req.stop !== null && (mark === null || req.stop < mark) && (tp === null || req.stop < tp) ? req.stop : null
-    const notes = [
-      req.takeProfit !== null && tp === null ? `take-profit ${cents(req.takeProfit)} isn't above the bid ${cents(mark)}: none` : null,
-      req.stop !== null && stop === null ? `stop ${cents(req.stop)} isn't below the bid ${cents(mark)}: none` : null,
-    ].filter((x): x is string => x !== null)
-    const now = nowOf(this.ctx)
-    await this.ctx.col.plans.updateOne(
-      { _id: plan._id },
-      { $set: { take_profit: tp, stop, updated_at: now, ...(req.probability !== null && req.probability !== undefined ? { probability: req.probability } : {}), ...(req.decider === "agent" ? { last_review_at: now, last_review_price: mark ?? plan.last_review_price } : {}) } },
-    )
-    return { status: "executed", reason: [`take-profit ${tp !== null ? cents(tp) : "none"}, stop ${stop !== null ? cents(stop) : "none"}`, ...notes].join("; "), checks: c.checks, market_price: mark }
-  }
-
-  private async doHold(req: HoldRequest): Promise<Outcome> {
-    const plan = await this.ctx.col.plans.findOne({ _id: planId(req.symbol, req.outcome) })
-    if (!plan) return { status: "noop", reason: `hold on ${side(req.outcome)}, which isn't held` }
-    const ref = this.ctx.quotes.quote(req.symbol, 5 * MIN)
-    const mark = ref ? (req.outcome === "yes" ? ref.yes_bid : ref.yes_ask !== null ? round4(1 - ref.yes_ask) : null) : null
-    const now = nowOf(this.ctx)
-    await this.ctx.col.plans.updateOne(
-      { _id: plan._id },
-      { $set: { updated_at: now, ...(req.probability !== null && req.probability !== undefined ? { probability: req.probability } : {}), ...(req.decider === "agent" ? { last_review_at: now, last_review_price: mark ?? plan.last_review_price } : {}) } },
-    )
-    return { status: "noop", reason: "holding", market_price: mark }
   }
 
   /** Cancels one of the bot's open orders (the owner's command). */

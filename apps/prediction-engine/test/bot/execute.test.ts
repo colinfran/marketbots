@@ -277,12 +277,12 @@ describe("enter", () => {
     expect(await db.col.forecasts.countDocuments()).toBe(0)
   })
 
-  it("rests a gtd order at the agent's price with its plan and exits", async () => {
-    const d = await w.exec.enter({ symbol: TICKER, outcome: "yes", probability: 0.62, maxPrice: 0.44, decider: "agent", conviction: 6, thesis: "x", tif: "gtd", takeProfit: 0.6, stop: 0.3 })
+  it("rests a gtd order at the agent's price with its plan, held to settlement", async () => {
+    const d = await w.exec.enter({ symbol: TICKER, outcome: "yes", probability: 0.62, maxPrice: 0.44, decider: "agent", conviction: 6, thesis: "x", tif: "gtd" })
     expect(d).toMatchObject({ status: "executed", price: 0.44 })
     expect(d.reason).toMatch(/^resting: buy \d+ Yes at 44¢ until /)
     expect(broker.submitted[0]).toMatchObject({ time_in_force: "gtd", limit_price: "0.44", expires_at: expect.any(String) })
-    expect(await db.col.plans.findOne({})).toMatchObject({ book: "agent", entry_price: 0.44, take_profit: 0.6, stop: 0.3 })
+    expect(await db.col.plans.findOne({})).toMatchObject({ book: "agent", entry_price: 0.44, take_profit: null, stop: null })
     expect(eventsOf(w.events, "order.filled")).toHaveLength(0)
   })
 
@@ -351,17 +351,15 @@ describe("exit", () => {
   })
 })
 
-describe("adjust, hold and cancel", () => {
-  it("sets the plan's exits around the bid and records the agent's review", async () => {
+describe("plans and cancels", () => {
+  it("opens every plan held to settlement: no take-profit, no stop, whoever buys", async () => {
     await coreBuy()
-    const d = await w.exec.adjustExits({ symbol: TICKER, outcome: "yes", takeProfit: 0.7, stop: 0.5, decider: "agent", probability: 0.66, rationale: "x" })
-    // The stop above the 45¢ bid would sell at once: dropped.
-    expect(d).toMatchObject({ status: "executed", reason: "take-profit 70¢, stop none; stop 50¢ isn't below the bid 45¢: none" })
-    expect(await db.col.plans.findOne({})).toMatchObject({ take_profit: 0.7, stop: null, probability: 0.66, last_review_price: 0.45 })
-    const h = await w.exec.hold({ symbol: TICKER, outcome: "yes", probability: 0.64, decider: "agent", rationale: "nothing changed" })
-    expect(h).toMatchObject({ status: "noop", action: "hold", reason: "holding" })
-    expect((await db.col.plans.findOne({}))!.probability).toBe(0.64)
-    expect(await w.exec.hold({ symbol: TICKER, outcome: "no", decider: "agent", rationale: "x" })).toMatchObject({ status: "noop", reason: "hold on No, which isn't held" })
+    await w.exec.enter({ symbol: OTHER, outcome: "yes", probability: 0.62, decider: "agent", conviction: 6, thesis: "x" })
+    expect(await db.col.plans.find({}, { projection: { book: 1, take_profit: 1, stop: 1 } }).sort({ book: 1 }).toArray()).toEqual([
+      expect.objectContaining({ book: "agent", take_profit: null, stop: null }),
+      expect.objectContaining({ book: "core", take_profit: null, stop: null }),
+    ])
+    expect(w.alerts.filter((a) => a.title.startsWith("Bought")).every((a) => !("Take profit" in (a.fields ?? {})))).toBe(true)
   })
 
   it("cancels only the bot's own open orders", async () => {

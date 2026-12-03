@@ -72,8 +72,6 @@ export const edgeSettingsSchema = z.object({
   core_min: price(0.005, 0.5),
   /** The agent's minimum, against its own probability. */
   agent_min: price(0.005, 0.5),
-  /** The core sells a position once the price passes its fair value by this much. */
-  exit: price(0.005, 0.5),
   /** A model edge above this goes to the agent for a check instead of straight to an order. */
   review_above: price(0.05, 0.9),
 })
@@ -141,11 +139,11 @@ export const universeSettingsSchema = z.object({
   watch_size: int(50, 2_000),
 })
 
+/**
+ * Nothing wakes the agent about a held market (its moves, its close): positions are held until they
+ * settle (2026-12-03), so `trigger_move` and `close_warning_hours` went, like `edge.exit`.
+ */
 export const scheduleSettingsSchema = z.object({
-  /** A held market moving this many dollars (0.08 = 8 points) since the agent's last review wakes it. */
-  trigger_move: price(0.01, 0.5),
-  /** The agent is woken this many hours before a held market closes. */
-  close_warning_hours: z.number().min(0).max(48),
   /** Hours between digests of busy markets no model covers (0: none). */
   digest_hours: z.number().min(0).max(48),
 })
@@ -222,7 +220,7 @@ export const DEFAULT_SETTINGS: Settings = {
     reentry_cooldown_minutes: 60,
     alpaca_hours_only: true,
   },
-  edge: { core_min: 0.04, agent_min: 0.05, exit: 0.03, review_above: 0.15 },
+  edge: { core_min: 0.04, agent_min: 0.05, review_above: 0.15 },
   // Weather starts unproven (in places it disagreed with Kalshi by 60+ points on 2026-12-03): it scores before it trades.
   core: { enabled: true, models: ["sports", "levels"], min_confidence: 0.6, max_positions: 40, skill_gate: true, skill_window: 200, skill_min_forecasts: 100 },
   models: {
@@ -243,7 +241,7 @@ export const DEFAULT_SETTINGS: Settings = {
     refresh_minutes: 10,
     watch_size: 600,
   },
-  schedule: { trigger_move: 0.08, close_warning_hours: 2, digest_hours: 3 },
+  schedule: { digest_hours: 3 },
   wire: {
     mode: "live",
     thresholds: { annotate: 30, review: 55, evaluate: 70, critical: 85 },

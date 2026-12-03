@@ -142,11 +142,6 @@
             "minimum": 0.005,
             "maximum": 0.5
           },
-          "exit": {
-            "type": "number",
-            "minimum": 0.005,
-            "maximum": 0.5
-          },
           "review_above": {
             "type": "number",
             "minimum": 0.05,
@@ -156,7 +151,6 @@
         "required": [
           "core_min",
           "agent_min",
-          "exit",
           "review_above"
         ]
       },
@@ -371,16 +365,6 @@
       "schedule": {
         "type": "object",
         "properties": {
-          "trigger_move": {
-            "type": "number",
-            "minimum": 0.01,
-            "maximum": 0.5
-          },
-          "close_warning_hours": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 48
-          },
           "digest_hours": {
             "type": "number",
             "minimum": 0,
@@ -388,8 +372,6 @@
           }
         },
         "required": [
-          "trigger_move",
-          "close_warning_hours",
           "digest_hours"
         ]
       },
@@ -913,11 +895,6 @@
             "minimum": 0.005,
             "maximum": 0.5
           },
-          "exit": {
-            "type": "number",
-            "minimum": 0.005,
-            "maximum": 0.5
-          },
           "review_above": {
             "type": "number",
             "minimum": 0.05,
@@ -927,7 +904,6 @@
         "required": [
           "core_min",
           "agent_min",
-          "exit",
           "review_above"
         ],
         "additionalProperties": false
@@ -1149,16 +1125,6 @@
       "schedule": {
         "type": "object",
         "properties": {
-          "trigger_move": {
-            "type": "number",
-            "minimum": 0.01,
-            "maximum": 0.5
-          },
-          "close_warning_hours": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 48
-          },
           "digest_hours": {
             "type": "number",
             "minimum": 0,
@@ -1166,8 +1132,6 @@
           }
         },
         "required": [
-          "trigger_move",
-          "close_warning_hours",
           "digest_hours"
         ],
         "additionalProperties": false

@@ -37,7 +37,7 @@ import { CommandProcessor } from "./commands/processor"
 import type { Database } from "./db/mongo"
 import type { Env } from "./env"
 import type { Kalshi, KalshiHealth } from "./kalshi/client"
-import type { QuoteMove, Quotes } from "./market/quotes"
+import type { Quotes } from "./market/quotes"
 import type { FairValueModel, Universe } from "./market/universe"
 import type { EngineStateStore, SettingsStore } from "./state/stores"
 import type { StreamServer } from "./stream/server"
@@ -74,7 +74,7 @@ export type BrokerSnapshot = { account: AlpacaAccount; positions: AlpacaPosition
 /** What the engine hands the agent layer. */
 export type AgentHost = {
   ctx: EngineContext
-  /** The one execution path: enter, exit, adjustExits, hold (src/bot/execute.ts). */
+  /** The one execution path: enter, and exit for the owner (src/bot/execute.ts). */
   exec: Execution
   /** The universe in memory: `get(ticker)`, `list()`. */
   universe: Universe
@@ -129,8 +129,6 @@ export type AgentLayer = {
   onCandidate(item: WireItemDoc, c: Candidate): void
   /** A model edge the core won't take alone. */
   onReview(c: ReviewCandidate): void
-  /** Every watch-set poll: each market's quote and the one before (held markets' moves wake it). */
-  onMoves(moves: QuoteMove[]): void
 }
 
 export type AgentFactory = (host: AgentHost) => AgentLayer
@@ -578,16 +576,9 @@ export class Engine {
     this.orderedTickers = await this.d.db.col.orders.distinct("symbol", { status: { $nin: [...TERMINAL] } })
   }
 
-  /** One poll of the watch set; moves go to the agent. */
+  /** One poll of the watch set (fresh quotes for the core, the agent and the dashboard; nothing wakes on a held market's move). */
   private async pollQuotes() {
-    const moves = await this.d.quotes.poll()
-    if (moves.length) {
-      try {
-        this.agent?.onMoves(moves)
-      } catch (error) {
-        this.d.log.warn("the agent's move observer failed", { error: errorMessage(error) })
-      }
-    }
+    await this.d.quotes.poll()
   }
 
   /** The universe, every `universe.refresh_minutes` (or now, when forced). */

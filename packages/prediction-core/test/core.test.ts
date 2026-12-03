@@ -112,14 +112,10 @@ describe("the agent's decisions", () => {
   const d = (over: Partial<PredictionDecision>): PredictionDecision => ({
     symbol: "KXNFLGAME-26DEC03KCLAR-LAR",
     outcome: "yes",
-    action: "buy",
     p_yes: 0.6,
     p_no: 0.4,
     max_price: 0.5,
     conviction: 7,
-    horizon: "settlement",
-    take_profit: null,
-    stop: null,
     thesis: "t",
     evidence: ["e"],
     ...over,
@@ -127,8 +123,8 @@ describe("the agent's decisions", () => {
   const ctx = { known: () => true, held: () => null }
 
   it("bounds probabilities, convictions and prices", () => {
-    const { decisions } = normalizePredictionDecisions([d({ p_yes: 1.4, p_no: -0.4, conviction: 40, stop: 0.6, take_profit: 0.45 })], ctx)
-    expect(decisions[0]).toMatchObject({ p_yes: 0.99, p_no: 0.01, probability: 0.99, conviction: 10, stop: null, take_profit: null })
+    const { decisions } = normalizePredictionDecisions([d({ p_yes: 1.4, p_no: -0.4, conviction: 40, max_price: 1.2 })], ctx)
+    expect(decisions[0]).toMatchObject({ p_yes: 0.99, p_no: 0.01, probability: 0.99, conviction: 10, max_price: null })
   })
 
   it("takes both probabilities, each named by its side, and drops a buy whose two don't add to 1", () => {
@@ -150,28 +146,26 @@ describe("the agent's decisions", () => {
     expect(dropped).toEqual(["KXTEST-26DEC-C: p_yes 0.66 and p_no 0.66 don't add to 1, so the side is unclear; nothing bought"])
   })
 
-  it("acts on the side held whatever side a sale, exit change or hold names", () => {
-    // 2026-12-03, the first answer of prompt v2: a hold of a Yes position at p_yes 0.998, named No.
-    const { decisions, dropped } = normalizePredictionDecisions([d({ action: "hold", outcome: "no", p_yes: 0.998, p_no: 0.002 })], { known: () => true, held: () => "yes" })
-    expect(dropped).toEqual([])
-    expect(decisions[0]).toMatchObject({ action: "hold", outcome: "yes", p_yes: 0.99, probability: 0.99 })
-    const [sale] = normalizePredictionDecisions([d({ action: "sell", outcome: "yes", p_yes: 0.8, p_no: 0.2 })], { known: () => true, held: () => "no" }).decisions
-    expect(sale).toMatchObject({ outcome: "no", probability: 0.2 })
-    // A held position's decision keeps the probability named by its side, even when the two disagree.
-    const [hold] = normalizePredictionDecisions([d({ action: "hold", outcome: "no", p_yes: 0.66, p_no: 0.66 })], { known: () => true, held: () => "no" }).decisions
-    expect(hold).toMatchObject({ outcome: "no", probability: 0.66 })
+  it("only buys: the answer has no sale, exit, hold or horizon to give", () => {
+    // 2026-12-03: positions are held until they settle; the bot never sells.
+    expect(Object.keys(predictionDecisionSchema.shape)).toEqual(["symbol", "thesis", "evidence", "p_yes", "p_no", "outcome", "max_price", "conviction"])
+    const parsed = predictionDecisionSchema.safeParse({ ...d({}), action: "sell", take_profit: 0.9, stop: 0.2 })
+    expect(parsed.success && Object.keys(parsed.data)).toEqual(["symbol", "thesis", "evidence", "p_yes", "p_no", "outcome", "max_price", "conviction"])
   })
 
-  it("drops unknown markets, repeats, flips and extra entries", () => {
+  it("drops a decision on a market already held, whichever side it names: the position waits for its settlement", () => {
+    const yes = normalizePredictionDecisions([d({ outcome: "yes" })], { known: () => true, held: () => "yes" })
+    const no = normalizePredictionDecisions([d({ outcome: "no", p_yes: 0.3, p_no: 0.7 })], { known: () => true, held: () => "yes" })
+    expect([yes.decisions, no.decisions]).toEqual([[], []])
+    expect(no.dropped).toEqual(["KXNFLGAME-26DEC03KCLAR-LAR: already holds yes, which waits for its settlement; the bot never adds, sells or flips"])
+  })
+
+  it("drops unknown markets, repeats (either side of one market) and extra entries", () => {
     const many = Array.from({ length: MAX_NEW_ENTRIES + 2 }, (_, i) => d({ symbol: `KXTEST-26DEC-M${i}` }))
-    const { decisions, dropped } = normalizePredictionDecisions([...many, many[0]!], ctx)
+    const { decisions, dropped } = normalizePredictionDecisions([...many, many[0]!, d({ symbol: "KXTEST-26DEC-M0", outcome: "no", p_yes: 0.3, p_no: 0.7 })], ctx)
     expect(decisions).toHaveLength(MAX_NEW_ENTRIES)
+    expect(decisions[0]).toMatchObject({ symbol: "KXTEST-26DEC-M0", outcome: "yes" })
     expect(dropped).toHaveLength(2)
-    const held = normalizePredictionDecisions([d({ outcome: "no" })], { known: () => true, held: () => "yes" })
-    expect(held.decisions).toHaveLength(0)
-    const sell = normalizePredictionDecisions([d({ action: "sell" })], { known: () => true, held: () => "yes" })
-    expect(sell.decisions).toHaveLength(1)
-    expect(normalizePredictionDecisions([d({ action: "sell" })], ctx).dropped[0]).toContain("nothing is held")
     expect(normalizePredictionDecisions([d({})], { known: () => false, held: () => null }).dropped[0]).toContain("not a market")
   })
 

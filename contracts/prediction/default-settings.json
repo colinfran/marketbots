@@ -25,7 +25,6 @@
   "edge": {
     "core_min": 0.04,
     "agent_min": 0.05,
-    "exit": 0.03,
     "review_above": 0.15
   },
   "core": {
@@ -90,8 +89,6 @@
     "watch_size": 600
   },
   "schedule": {
-    "trigger_move": 0.08,
-    "close_warning_hours": 2,
     "digest_hours": 3
   },
   "wire": {

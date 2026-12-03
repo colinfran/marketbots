@@ -15,9 +15,9 @@ import { predictionAgentTools } from "./tools"
 /**
  * The prediction agent (docs/plans/PREDICTION.md §4.5): awake around the clock (Kalshi's markets
  * trade around the clock). It trades the paper account beside the edge core, through the bot's own
- * execution path. The engine feeds it news (the wire policy's observe hook, and every stored item
- * for news watches), the watch set's quotes (held positions' moves), the model edges the core won't
- * take alone, and asks it for its status.
+ * execution path, buying only: every position is held until its market settles. The engine feeds it
+ * news (the wire policy's observe hook, and every stored item for news watches), the model edges the
+ * core won't take alone, and asks it for its status.
  *
  * Its symbols are market tickers (decisions, price watches) and entity keys (news, news watches):
  * news about an entity wakes it about the entity, and the brief lists the entity's markets.
@@ -27,7 +27,7 @@ const isTicker = (s: string) => MARKET_TICKER_PATTERN.test(s) && !s.includes(":"
 
 export const createPredictionAgent: AgentFactory = (host: AgentHost): AgentLayer => {
   const { ctx } = host
-  const d: PredictionAgentDeps = { ...host, reviews: new Map() }
+  const d: PredictionAgentDeps = host
   let observer: PredictionObserver | null = null
   const held = () => new Set(d.held().map((h) => h.symbol))
   // A ticker in the universe or held, or an entity some market names.
@@ -44,7 +44,7 @@ export const createPredictionAgent: AgentFactory = (host: AgentHost): AgentLayer
     tools: predictionAgentTools(d),
     answer: predictionAgentAnswerSchema,
     known,
-    act: (answer, episode) => actOnAnswer(d, answer, episode, known, (s, o, p) => observer?.reviewed(s, o, p)),
+    act: (answer, episode) => actOnAnswer(d, answer, episode, known),
     tick: (now) => observer!.tick(now),
     // Entry ideas (a model edge) are not worth an episode while a buy can't happen.
     skip: async (wake) => {
@@ -97,9 +97,6 @@ export const createPredictionAgent: AgentFactory = (host: AgentHost): AgentLayer
     },
     onReview: (c) => {
       if (agent.on) observer?.onReview(c)
-    },
-    onMoves: (moves) => {
-      if (agent.on) observer?.moves(moves)
     },
   }
 }

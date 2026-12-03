@@ -190,9 +190,7 @@ export default async function MarketPage({ params }: Props) {
                 {prob(plan.probability)} (at entry {prob(plan.entry_probability)})
               </KV>
               <KV label="Entry">{price(plan.entry_price)}</KV>
-              <KV label="Take profit / stop">
-                {price(plan.take_profit)} / {price(plan.stop)}
-              </KV>
+              <KV label="Exit">held until the market settles</KV>
               <p className="text-muted-foreground">{plan.thesis || "No thesis recorded."}</p>
             </CardContent>
           )}

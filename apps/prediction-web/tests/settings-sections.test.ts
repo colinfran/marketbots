@@ -46,7 +46,7 @@ describe("Admin settings sections", () => {
         "models.weather.min_kernel_sd",
         "models.levels.crypto_vol_floor_pct",
         "universe.categories",
-        "schedule.trigger_move",
+        "schedule.digest_hours",
         "wire.mode",
         "agent.level",
         "agent.envelope.entries_per_day",
