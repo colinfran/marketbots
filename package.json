@@ -10,6 +10,8 @@
     "dev:crypto-web": "pnpm --filter @mb/crypto-web dev",
     "dev:stock-engine": "pnpm --filter @mb/stock-engine dev",
     "dev:stock-web": "pnpm --filter @mb/stock-web dev",
+    "dev:prediction-engine": "pnpm --filter @mb/prediction-engine dev",
+    "dev:prediction-web": "pnpm --filter @mb/prediction-web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

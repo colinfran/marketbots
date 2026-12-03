@@ -12,6 +12,8 @@ describe("scopeEnv", () => {
     CRYPTO_LOG_LEVEL: "debug",
     STOCK_MONGODB_DB_NAME: "stockmarketbot",
     STOCK_ALPACA_SECRET_KEY: "secret",
+    PREDICTION_MONGODB_DB_NAME: "predictionmarketbot",
+    PREDICTION_ALPACA_SECRET_KEY: "other-secret",
     HISTORY_CRYPTO_PASSWORD: "pw",
   }
 
@@ -27,6 +29,16 @@ describe("scopeEnv", () => {
       LOG_LEVEL: "info",
       MONGODB_DB_NAME: "stockmarketbot",
       ALPACA_SECRET_KEY: "secret",
+      HISTORY_CRYPTO_PASSWORD: "pw",
+    })
+  })
+
+  it("scopes the third bot the same way, and keeps its variables from the other two", () => {
+    expect(scopeEnv(vars, "prediction")).toEqual({
+      MONGODB_URI: "mongodb://shared",
+      LOG_LEVEL: "info",
+      MONGODB_DB_NAME: "predictionmarketbot",
+      ALPACA_SECRET_KEY: "other-secret",
       HISTORY_CRYPTO_PASSWORD: "pw",
     })
   })

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- *   mb-env <crypto|stock> <command> [args...]
+ *   mb-env <crypto|stock|prediction> <command> [args...]
  *
  * Runs a local dev command (the `dev` scripts) with one bot's variables from the repo's `.env` and
  * `.env.local`, under the names its code reads (./env.mjs). The shell's own variables win, as with
@@ -12,7 +12,7 @@ import { devEnv } from "./env.mjs"
 
 const [bot, ...command] = process.argv.slice(2)
 if (!bot || command.length === 0) {
-  console.error("usage: mb-env <crypto|stock> <command> [args...]")
+  console.error("usage: mb-env <crypto|stock|prediction> <command> [args...]")
   process.exit(2)
 }
 

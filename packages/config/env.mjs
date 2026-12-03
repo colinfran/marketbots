@@ -7,11 +7,11 @@ import { parseEnv } from "node:util"
  * sees it. compose does the same renaming for the containers, in compose.yml.
  */
 
-export const BOTS = ["crypto", "stock"]
+export const BOTS = ["crypto", "stock", "prediction"]
 
 /**
  * A bot's view of the file's variables: a shared one keeps its name, the bot's own CRYPTO_X (or
- * STOCK_X) becomes X and wins over a shared X, and the other bot's are left out.
+ * STOCK_X, PREDICTION_X) becomes X and wins over a shared X, and the other bots' are left out.
  */
 export const scopeEnv = (vars, bot) => {
   if (!BOTS.includes(bot)) throw new Error(`Unknown bot "${bot}": one of ${BOTS.join(", ")}`)

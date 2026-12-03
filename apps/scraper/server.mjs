@@ -21,7 +21,8 @@ import { createRobots } from "./robots.mjs"
  * pages whose table is filled from a JSON call. One browser is reused, with a fresh context per
  * render; at most MAX_CONCURRENT renders run at once and up to MAX_QUEUE wait (beyond that: 503).
  * Each caller (the `X-Client` header, else the engine container's address) may hold at most
- * MAX_QUEUE_PER_CALLER of the waiting places, so one bot can never starve the other.
+ * MAX_QUEUE_PER_CALLER of the waiting places, so one bot can never starve the others (three bots
+ * at 8 each fill the 24 places).
  * Images, media and fonts are never loaded, and BLOCKED_DOMAINS (extract.mjs) don't resolve in the
  * browser, so no page can reach them. The browser is replaced every 6 h once idle, and at
  * once if it dies. The container publishes no port: only the engines reach it, over the compose
@@ -30,7 +31,7 @@ import { createRobots } from "./robots.mjs"
 
 const PORT = Number(process.env.PORT ?? 8790)
 const MAX_CONCURRENT = 3
-const MAX_QUEUE = 16
+const MAX_QUEUE = 24
 const MAX_QUEUE_PER_CALLER = 8
 const RESTART_MS = 6 * 3_600_000
 const DEFAULT_TIMEOUT_MS = 30_000
