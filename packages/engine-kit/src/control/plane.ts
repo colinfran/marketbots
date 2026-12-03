@@ -1,5 +1,5 @@
 import type { BaseCommand } from "@mb/core/commands"
-import type { EngineStateDoc } from "@mb/core/db"
+import { BREAKER_EXPIRY_ACTOR, breakerLiftsAt, ENGINE_HALT_ACTOR, type EngineStateDoc } from "@mb/core/db"
 import type { BaseEventDataMap } from "@mb/core/events"
 import type { AlertLevel, AlertOptions } from "../alerts"
 import type { EmitMeta } from "../bus"
@@ -72,6 +72,24 @@ export class ControlPlane<S extends string, Item extends { title: string; severi
     const notes = liquidate ? await this.d.liquidate() : []
     await this.d.alerts.send("critical", "Kill switch engaged", `${reason}${notes.length ? `\nLiquidation: ${notes.join("; ")}` : ""}`)
     return notes
+  }
+
+  /**
+   * The engine's own safety halt (a kill switch it engaged, `by` ENGINE_HALT_ACTOR) lifts by itself
+   * once BREAKER_HOLD_MS has passed (the owner's rule): the kill switch is released and trading
+   * resumes, audited as BREAKER_EXPIRY_ACTOR. `reset` runs first: what the halt counted from (crypto:
+   * the drawdown's peak) starts afresh, or the halt would trip again at once. A kill switch the owner
+   * engaged stays until the owner releases it. Returns whether the halt lifted.
+   */
+  async liftExpiredHalt(now: Date, reset: () => Promise<void>): Promise<boolean> {
+    const ks = this.d.state.state.kill_switch
+    if (!ks.engaged || ks.by !== ENGINE_HALT_ACTOR || !ks.at || now < breakerLiftsAt(ks.at)) return false
+    await reset()
+    const why = `the engine's halt (${ks.reason ?? "no reason given"}) lifted by itself 24 h after it tripped`
+    await this.d.state.update({ status: "running", pause_reason: null, kill_switch: { engaged: false, reason: null, at: null, by: null, liquidate: false } }, BREAKER_EXPIRY_ACTOR, "kill_switch.release", { reason: why, resumed: true })
+    this.emitStatus(why)
+    await this.d.alerts.send("warning", "Kill switch released", `${why}; trading resumes.`, { key: `halt-lifted|${new Date(ks.at).toISOString()}` })
+    return true
   }
 
   /** Runs a command both bots share. Returns the result for the dashboard; throws to fail the command. */

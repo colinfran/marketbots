@@ -80,6 +80,9 @@ importers:
       '@colinfran/analytics':
         specifier: ^0.1.2
         version: 0.1.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@mb/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@mb/crypto-core':
         specifier: workspace:*
         version: link:../../packages/crypto-core

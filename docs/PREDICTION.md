@@ -340,7 +340,7 @@ The owner ruled this on 2026-12-03. Until then the core sold when its model turn
 **The day.** The New York day's P&L is measured from its starting equity, pending payouts included. That equity is recorded at the day's first account refresh, or after a restart taken from Alpaca's `last_equity`. At −`risk.max_daily_loss_pct` (20%), new entries stop for the rest of the New York day, with one Discord warning; positions are held, and exits carry on.
 
 **Breakers.** The agent's breakers come from `@mb/agent` unchanged:
-- Equity 20% below its peak since the agent was turned on or resumed pauses new entries, both the agent's and the core's, until the owner resumes them.
+- Equity 20% below its peak since the agent was turned on or resumed pauses new entries, both the agent's and the core's, for 24 h: then the pause lifts by itself and the drawdown counts afresh from the equity then (the owner's rule, 2026-12-03). The owner can resume them sooner from the Agent page. Positions held wait for their settlement either way.
 - A slow model, or a run of invalid answers, pauses the agent's entries only while it lasts.
 
 ## Settlement and reconciliation

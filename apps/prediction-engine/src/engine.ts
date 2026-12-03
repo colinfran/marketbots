@@ -1,5 +1,6 @@
 import type { AiCallLog } from "@mb/engine-kit/ai/call-log"
 import type { ModelCalls } from "@mb/engine-kit/ai/monitor"
+import { entriesPausedBy } from "@mb/agent/breakers"
 import { ControlPlane, type ControlWording } from "@mb/engine-kit/control/plane"
 import { StatusReporter } from "@mb/engine-kit/control/status"
 import { errorMessage, type Logger } from "@mb/engine-kit/log"
@@ -237,7 +238,7 @@ export class Engine {
       signal: this.abort.signal,
     }
     this.exec = new Execution(this.ctx, {
-      entriesPaused: () => (d.state.state.agent_pause ? `entries paused by a breaker until the owner resumes them: ${d.state.state.agent_pause.reason}` : null),
+      entriesPaused: () => entriesPausedBy(d.state.state.agent_pause),
       inPlay: (m) => d.models?.inPlay?.(m) ?? null,
       onFill: () => this.scheduleAccountRefresh(),
     })

@@ -1,3 +1,4 @@
+import { breakerLiftsAt, ENGINE_HALT_ACTOR } from "@mb/core/db"
 import { DEFAULT_SETTINGS, settingsSchema } from "@mb/crypto-core/settings"
 import { STRATEGIES, STRATEGY_IDS } from "@mb/crypto-core/strategies"
 import type { Metadata } from "next"
@@ -15,7 +16,7 @@ import { CommandButton } from "@/components/command"
 import { getViewer } from "@/lib/auth"
 import { listBans } from "@/lib/bans"
 import { getAiCallTimes, getAudit, getCommands, getDatabaseStorage, getEngine, getEngineState, getNotifications, getRecentEvents, getSettings, getTriggerTimes } from "@/lib/data"
-import { ago, dateTime, titleCase, usd } from "@/lib/format"
+import { ago, dateTime, titleCase, until, usd } from "@/lib/format"
 import { SETTINGS_SECTIONS } from "./settings-sections"
 import { SystemHealth } from "./system-health"
 
@@ -85,10 +86,16 @@ export default async function AdminPage() {
             <CardTitle className="text-base">Kill switch</CardTitle>
             <CardDescription>
               Immediately blocks every new order. Open positions stay protected by their stops and targets unless you also liquidate. Releasing it leaves the engine paused until you
-              resume.
+              resume. The engine&apos;s own drawdown halt lifts by itself 24 h after it trips, and trading resumes.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-3">
+            {ks?.engaged && ks.by === ENGINE_HALT_ACTOR && ks.at && (
+              <p className="w-full text-sm text-amber-700 dark:text-amber-300">
+                The engine halted itself {ago(ks.at)}: {ks.reason}. It releases the kill switch and resumes trading by itself {until(breakerLiftsAt(ks.at))}, the drawdown counting
+                afresh from the equity then.
+              </p>
+            )}
             {ks?.engaged ? (
               <CommandButton
                 command={{ type: "kill_switch.release", confirm: "RELEASE" }}

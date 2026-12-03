@@ -1,6 +1,7 @@
 import type { AiCallLog } from "@mb/engine-kit/ai/call-log"
 import type { ModelCalls } from "@mb/engine-kit/ai/monitor"
 import type { LocalResearch } from "@mb/wire/research/local"
+import { entriesPausedBy } from "@mb/agent/breakers"
 import { ControlPlane, type ControlWording } from "@mb/engine-kit/control/plane"
 import { StatusReporter } from "@mb/engine-kit/control/status"
 import { errorMessage, type Logger } from "@mb/engine-kit/log"
@@ -175,7 +176,7 @@ export class Engine {
     })
     this.core = new StockCore(this.ctx, {
       session: () => this.session,
-      entriesPaused: () => (d.state.state.agent_pause ? `entries paused by a breaker until the owner resumes them: ${d.state.state.agent_pause.reason}` : null),
+      entriesPaused: () => entriesPausedBy(d.state.state.agent_pause),
       busy: () => this.agent.agent.current !== null,
     })
     this.commands = new CommandProcessor(d.db.col, d.bus, d.log.child({ component: "commands" }), (c, doc) => this.handleCommand(c, doc))
@@ -472,7 +473,7 @@ export class Engine {
   /**
    * Before the agent-only bots a breaker dropped the agent to a "shadow" level (and stopped the
    * timed cycles). Such a drop becomes what a breaker does now: the agent on, its new entries paused
-   * until the owner resumes them.
+   * until 24 h after the drop (BREAKER_HOLD_MS) or until the owner resumes them sooner.
    */
   private async upgradeDemotion() {
     const { state, settings, log } = this.d

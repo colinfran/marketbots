@@ -1,5 +1,6 @@
 import type { AgentAction, AgentAnswerBase } from "@mb/core/agent"
 import { agentAnswerFields } from "@mb/core/agent"
+import { BREAKER_HOLD_MS } from "@mb/core/db"
 import type { AgentSettings } from "@mb/core/settings"
 import { silentLogger } from "@mb/engine-kit/log"
 import { describe, expect, it, vi } from "vitest"
@@ -26,6 +27,7 @@ describe("agent runtime", () => {
     outcomes,
     accountOf = () => null,
     promotion,
+    pause = null,
   }: {
     chat: ChatFn | null
     settings?: AgentSettings
@@ -36,11 +38,14 @@ describe("agent runtime", () => {
     outcomes?: Pick<AgentAction, "outcome" | "detail">[]
     accountOf?: () => AgentAccount | null
     promotion?: Promotion | null
+    /** A breaker's pause already in the engine's state. */
+    pause?: Pause | null
   }) => {
     let t = Date.parse("2026-10-28T14:00:00Z")
     let current = settings
     let promoted = promotion ?? null
-    let paused: Pause | null = null
+    let paused: Pause | null = pause
+    const alerts: { title: string; message: string; key: string }[] = []
     const pauseSet = vi.fn(async (p: Pause | null) => {
       paused = p
     })
@@ -70,7 +75,9 @@ describe("agent runtime", () => {
       settingsVersion: () => 7,
       chat,
       calls,
-      alert: async () => undefined,
+      alert: async (title, message, key) => {
+        alerts.push({ title, message, key })
+      },
       blocked: () => blocked,
       price: (s) => prices[s] ?? null,
       bot,
@@ -95,6 +102,7 @@ describe("agent runtime", () => {
     return {
       agent,
       events,
+      alerts,
       acted,
       calls,
       archive,
@@ -235,7 +243,7 @@ describe("agent runtime", () => {
     })
     const ON = SETTINGS
 
-    it("records the equity when turned on, follows its peak, and pauses entries at a 20% drawdown from it until the owner resumes them", async () => {
+    it("records the equity when turned on, follows its peak, and pauses entries at a 20% drawdown from it, which the owner can resume sooner", async () => {
       let equity = 12_000
       const { chat } = scriptedChat([reply({ kind: "answer", answer: answer() })])
       const { agent, advance, at, run, events, pauseSet, paused, promoted, setLevel, acted } = setup({ chat, settings: { ...SETTINGS, level: "off" }, accountOf: () => account(equity) })
@@ -264,12 +272,13 @@ describe("agent runtime", () => {
       await run()
       expect(pauseSet).toHaveBeenCalledWith({ at: at(), reason: expect.stringMatching(/^drawdown: the paper account is 20.38% below its peak/) }, "engine:agent-breaker")
       expect(agent.status()).toMatchObject({ level: "on", pause: { reason: expect.stringMatching(/^drawdown: /) } })
-      expect(events.find((e) => e.type === "agent.breaker")?.summary).toMatch(/new entries pause until you resume them; its exits carry on$/)
+      // It lifts by itself 24 h after it tripped (2026-10-28 14:01:04 UTC).
+      expect(events.find((e) => e.type === "agent.breaker")?.summary).toMatch(/new entries pause until 2026-10-29 14:01 UTC, when they resume by themselves; its exits carry on$/)
       // The agent keeps working, with its entries paused.
       agent.observe(obs({ subject: "ETH/USD", at: at() }))
       advance(11_000)
       await run()
-      expect(acted.at(-1)?.entriesPaused).toMatch(/^entries paused by a breaker until the owner resumes them: drawdown/)
+      expect(acted.at(-1)?.entriesPaused).toMatch(/^entries paused by a breaker until 2026-10-29 14:01 UTC \(or until the owner resumes them sooner\): drawdown/)
       // Resuming lifts the pause and counts the drawdown afresh from the equity now.
       expect(await agent.resumeEntries("owner@example.com")).toMatch(/^the agent's entries resumed/)
       expect(paused()).toBeNull()
@@ -279,6 +288,51 @@ describe("agent runtime", () => {
       await run()
       expect(paused()).toBeNull()
       await expect(agent.resumeEntries("owner@example.com")).rejects.toThrow("the agent's entries aren't paused")
+    })
+
+    it("lifts a drawdown's pause by itself 24 h after it tripped, the drawdown counting afresh from the equity then", async () => {
+      let equity = 10_000
+      const { advance, at, run, alerts, pauseSet, paused, promoted, setLevel, agent } = setup({ chat: scriptedChat([]).chat, settings: { ...SETTINGS, level: "off" }, accountOf: () => account(equity) })
+      await run()
+      setLevel("on")
+      await run()
+      equity = 7_900
+      advance(16_000)
+      await run()
+      const tripped = at()
+      expect(paused()).toEqual({ at: tripped, reason: expect.stringMatching(/^drawdown: the paper account is 21.00% below its peak/) })
+      expect(alerts.at(-1)).toMatchObject({ title: "Agent breaker: drawdown", message: expect.stringMatching(/until 2026-10-29 14:00 UTC, when they resume by themselves; its exits carry on\. Resume them sooner from Admin/) })
+      // Still paused a minute before the 24 h are up, though the account has recovered a little.
+      equity = 8_100
+      advance(BREAKER_HOLD_MS - 60_000)
+      await run()
+      expect(paused()).not.toBeNull()
+      // Then it lifts, as if the owner had resumed the entries: the drawdown counts from the equity now.
+      advance(60_000)
+      await run()
+      expect(paused()).toBeNull()
+      expect(pauseSet).toHaveBeenLastCalledWith(null, "engine:breaker-expiry")
+      expect(promoted()).toEqual({ at: at(), equity_usd: 8_100 })
+      expect(agent.entriesPaused()).toBeNull()
+      expect(alerts.at(-1)).toEqual({
+        title: "Agent breaker lifted",
+        message: "New entries resume 24 h after the breaker paused them (drawdown: the paper account is 21.00% below its peak); the drawdown breaker counts from the equity now ($8100.00).",
+        key: `agent-breaker-lifted|${tripped.toISOString()}`,
+      })
+      // A day lower still doesn't trip it again: 8,000 is 1.2% below the new peak.
+      equity = 8_000
+      advance(16_000)
+      await run()
+      expect(paused()).toBeNull()
+    })
+
+    it("lifts a pause by itself even while the agent is off (it holds the cores' entries too)", async () => {
+      const pause = { at: new Date(Date.parse("2026-10-28T14:00:00Z") - BREAKER_HOLD_MS), reason: "drawdown: the paper account is 26.60% below its peak" }
+      const { run, paused, pauseSet, alerts } = setup({ chat: null, settings: { ...SETTINGS, level: "off" }, accountOf: () => account(9_000), pause })
+      await run()
+      expect(paused()).toBeNull()
+      expect(pauseSet).toHaveBeenCalledWith(null, "engine:breaker-expiry")
+      expect(alerts.map((a) => a.title)).toEqual(["Agent breaker lifted"])
     })
 
     it("keeps a promotion recorded before a restart", async () => {

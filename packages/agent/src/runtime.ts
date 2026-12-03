@@ -16,7 +16,7 @@ import {
   type Observation,
   type Priority,
 } from "@mb/core/agent"
-import type { AiCallDoc } from "@mb/core/db"
+import { BREAKER_EXPIRY_ACTOR, breakerLiftsAt, type AiCallDoc } from "@mb/core/db"
 import type { AgentEventDataMap, AgentEventType } from "@mb/core/events"
 import type { AgentSettings } from "@mb/core/settings"
 import type { WireItemDoc } from "@mb/core/wire"
@@ -26,7 +26,7 @@ import { errorMessage, type Logger } from "@mb/engine-kit/log"
 import { cleanLine, fenceUntrusted } from "@mb/engine-kit/util/text"
 import type { Collection } from "mongodb"
 import type { z } from "zod"
-import { selfClearing, trippedBreakers, type Breaker, type BreakerHistory } from "./breakers"
+import { entriesPausedBy, liftsAtText, selfClearing, trippedBreakers, type Breaker, type BreakerHistory } from "./breakers"
 import type { ChatFn } from "./client"
 import { runEpisode } from "./episode"
 import { compactEpisode, episodeExpiry, type EpisodeArchive } from "./journal"
@@ -45,9 +45,9 @@ import { describeWatch, newsWatchFires, normalizeNote, normalizeWatch, watchFire
  * the bot's own execution to the paper account. An owner's question is read-only: its decisions are
  * recorded, never acted on.
  *
- * The breakers are for extreme cases: a drawdown pauses the agent's new entries until the owner
- * resumes them (`pause`, kept in the engine's state); a slow model or a run of invalid answers
- * pauses them only while it lasts. Exits carry on either way. The drawdown counts from the highest
+ * The breakers are for extreme cases: a drawdown pauses the agent's new entries (`pause`, kept in
+ * the engine's state) for 24 h (BREAKER_HOLD_MS), when the pause lifts by itself, or until the owner
+ * resumes them sooner; a slow model or a run of invalid answers pauses them only while it lasts. Exits carry on either way. The drawdown counts from the highest
  * equity since the agent was turned on or its entries last resumed, which outlives a restart
  * (`promotion`), and is checked whenever the account is read, not only after episodes.
  *
@@ -216,16 +216,31 @@ export class Agent<A extends AgentAnswerBase> {
 
   /** Why the agent may not open positions now: a breaker's pause, or one that lasts only while its condition does (its exits carry on). */
   entriesPaused(): string | null {
-    const pause = this.d.pause?.get()
-    if (pause) return `entries paused by a breaker until the owner resumes them: ${pause.reason}`
+    const paused = entriesPausedBy(this.d.pause?.get())
+    if (paused) return paused
     const passing = selfClearing(this.breakers, this.now().getTime())
     return passing ? `entries paused: ${passing.detail}` : null
   }
 
-  /** The owner lifts a breaker's pause (Admin): the breakers count afresh, the drawdown from the account's equity now. */
+  /** The owner lifts a breaker's pause (Admin) before it lifts by itself: the breakers count afresh, the drawdown from the account's equity now. */
   async resumeEntries(by: string): Promise<string> {
     if (!this.d.pause?.get()) throw new Error("the agent's entries aren't paused")
-    await this.d.pause.set(null, by)
+    await this.liftPause(by)
+    return "the agent's entries resumed; its drawdown breaker counts from the account's equity now"
+  }
+
+  /** A breaker's pause lifts by itself once BREAKER_HOLD_MS has passed since it tripped, as if the owner resumed the entries then. */
+  private async expirePause(now: Date) {
+    const pause = this.d.pause?.get()
+    if (!pause || now < breakerLiftsAt(pause.at)) return
+    const equity = await this.liftPause(BREAKER_EXPIRY_ACTOR)
+    const counts = equity === null ? "the drawdown breaker counts afresh" : `the drawdown breaker counts from the equity now ($${equity.toFixed(2)})`
+    await this.d.alert("Agent breaker lifted", `New entries resume 24 h after the breaker paused them (${pause.reason}); ${counts}.`, `agent-breaker-lifted|${new Date(pause.at).toISOString()}`)
+  }
+
+  /** Lifts a breaker's pause: the breakers count afresh, the drawdown from the account's equity now (returned, null when unknown). */
+  private async liftPause(by: string): Promise<number | null> {
+    await this.d.pause!.set(null, by)
     this.breakers = { episodes: [], speeds: [] }
     this.today.breakers.clear()
     const account = await this.d.bot.account().catch(() => null)
@@ -233,7 +248,7 @@ export class Agent<A extends AgentAnswerBase> {
     this.peakSeen = account?.account.equity_usd ?? 0
     if (account) await this.d.promotion?.set({ at: this.now(), equity_usd: account.account.equity_usd })
     this.d.log.info("agent entries resumed", { by, equity: account?.account.equity_usd })
-    return "the agent's entries resumed; its drawdown breaker counts from the account's equity now"
+    return account?.account.equity_usd ?? null
   }
 
   /** Every stored wire item: news watches. */
@@ -297,6 +312,8 @@ export class Agent<A extends AgentAnswerBase> {
     this.ticking = true
     try {
       this.rollDay()
+      // Even while the agent is off: the pause holds the bot's other entries (its core's) too.
+      await this.expirePause(this.now()).catch((e) => this.d.log.warn("lifting the agent's breaker pause failed", { error: errorMessage(e) }))
       if (!this.on) {
         this.queue.clear()
         this.levelSeen = this.d.settings().level
@@ -572,7 +589,7 @@ export class Agent<A extends AgentAnswerBase> {
     return this.peakSeen > 0 ? (equity / this.peakSeen - 1) * 100 : 0
   }
 
-  /** After an episode (`doc`) and on every read of the account: what tripped is alerted once a day, and a drawdown pauses entries until the owner resumes them. */
+  /** After an episode (`doc`) and on every read of the account: what tripped is alerted once a day, and a drawdown pauses entries for 24 h or until the owner resumes them sooner. */
   private async checkBreakers(doc: AgentEpisodeDoc | null) {
     const t = this.now().getTime()
     const b = this.breakers
@@ -584,10 +601,11 @@ export class Agent<A extends AgentAnswerBase> {
   private async trip(br: Breaker) {
     if (this.today.breakers.has(br.name)) return
     this.today.breakers.add(br.name)
-    const effect = br.owner ? "the agent's new entries pause until you resume them; its exits carry on" : "the agent's entries pause until this clears by itself; its exits carry on"
+    const lifts = liftsAtText(this.d.pause?.get()?.at ?? this.now())
+    const effect = br.owner ? `the agent's new entries pause until ${lifts}, when they resume by themselves; its exits carry on` : "the agent's entries pause until this clears by itself; its exits carry on"
     const name = br.name.replace(/_/g, " ")
     this.d.bus.emit("agent.breaker", { name: br.name, detail: br.detail }, { summary: `Agent breaker tripped: ${name} (${br.detail}); ${effect}`, level: "warn" })
-    await this.d.alert(`Agent breaker: ${name}`, `${br.detail}. ${effect[0].toUpperCase()}${effect.slice(1)}.${br.owner ? " Resume them from Admin once you've looked." : ""}`, `agent-breaker|${br.name}|${this.today.day}`)
+    await this.d.alert(`Agent breaker: ${name}`, `${br.detail}. ${effect[0].toUpperCase()}${effect.slice(1)}.${br.owner ? " Resume them sooner from Admin once you've looked." : ""}`, `agent-breaker|${br.name}|${this.today.day}`)
     if (br.owner && !this.d.pause?.get()) {
       await this.d.pause?.set({ at: this.now(), reason: `${name}: ${br.detail}` }, "engine:agent-breaker").catch((e) => this.d.log.error("pausing the agent's entries failed", { error: errorMessage(e) }))
     }

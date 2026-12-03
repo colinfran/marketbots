@@ -400,7 +400,7 @@ The owner asked for the agent to take over: no timed cycles, running all day on 
 
 The owner's call after level auto's first day: only the agent, no shadow mode, and the dashboards show everything that happens, the model's thinking included, as it happens. Five decisions came with it:
 
-1. **A breaker trip pauses new entries** until the owner resumes them (Agent page, `agent.resume_entries`, audited); exits, stops and targets go on. The pause is in the engine's state (`agent_pause`). An earlier demotion to shadow was turned into such a pause on the first boot after the deploy.
+1. **A breaker trip pauses new entries** until the owner resumes them (Agent page, `agent.resume_entries`, audited; since 2026-12-03, at most 24 h: the drawdown pause then lifts by itself, and crypto's own drawdown halt too); exits, stops and targets go on. The pause is in the engine's state (`agent_pause`). An earlier demotion to shadow was turned into such a pause on the first boot after the deploy.
 2. **A research tool** (`research`, `@mb/agent/wire-tools`) for P2 and P3 episodes only: one question, the search service's free engines only (never the metered providers or the proxy), the scraper, a memo with its sources, 45 s to 3 minutes within the episode's time.
 3. **Removed**: the stock core book, the crypto backtester and the one-time seed, with their commands, events, pages and collections. The crypto strategy toggles stay, in Admin.
 4. **Live thinking is owner-only** unless `agent.public_thinking` is on.

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto"
 import type { Command } from "@mb/crypto-core/commands"
+import { BREAKER_HOLD_MS } from "@mb/core/db"
 import { utcDay, type EngineStatusDoc } from "@mb/crypto-core/db"
 import type { EngineEvent } from "@mb/crypto-core/events"
 import { AiCallLog } from "@mb/engine-kit/ai/call-log"
@@ -61,6 +62,8 @@ const command = async (c: Command): Promise<CommandView> => {
 
 
 type Internals = {
+  /** Every 15 s: the books marked to market, and the drawdown halt engaged or lifted. */
+  markAndMonitor: () => Promise<void>
   /** At startup: an earlier breaker's drop to the old shadow level becomes a pause on entries. */
   upgradeDemotion: () => Promise<void>
 }
@@ -168,7 +171,7 @@ describe("Engine", () => {
     // Audited just after the change.
     await until(async () => (await db.col.audit.findOne({ action: "agent.entries_paused" })) !== null)
     expect(await db.col.audit.findOne({ action: "agent.entries_paused" })).toMatchObject({ actor: "engine:migration" })
-    expect(engine.agent.agent.entriesPaused()).toBe(`entries paused by a breaker until the owner resumes them: ${reason}`)
+    expect(engine.agent.agent.entriesPaused()).toMatch(/^entries paused by a breaker until \d{4}-\d\d-\d\d \d\d:\d\d UTC \(or until the owner resumes them sooner\): daily loss: the shadow book is down -3\.01% today$/)
 
     expect(await command({ type: "agent.resume_entries" })).toMatchObject({ status: "done", result: expect.stringMatching(/^the agent's entries resumed/) })
     expect(await db.col.engineState.findOne({ _id: "engine" })).toMatchObject({ agent_pause: null, agent_promotion: { equity_usd: expect.any(Number) } })
@@ -202,6 +205,37 @@ describe("Engine", () => {
     expect(engine.status).toBe("paused")
     expect(await command({ type: "kill_switch.engage", reason: "again", liquidate: true })).toMatchObject({ status: "done", result: "halted and liquidated: no positions" })
     expect(await db.col.notifications.countDocuments({ title: "Kill switch engaged" })).toBe(2)
+  })
+
+  it("lifts its own drawdown halt by itself 24 h after it tripped, the drawdown counting afresh from the equity then", async () => {
+    const state = (engine as unknown as { d: { state: EngineStateStore } }).d.state
+    const account = (await db.col.accounts.findOne({ _id: "kraken:paper" }))!
+    // 30% below its peak: past the 25% limit, the engine halts itself.
+    await db.col.accounts.updateOne({ _id: account._id }, { $set: { peak_equity_usd: account.equity_usd / 0.7 } })
+    await internals().markAndMonitor()
+    expect(engine.status).toBe("halted")
+    expect(state.state.kill_switch).toMatchObject({ engaged: true, by: "engine", reason: "drawdown -30.00% reached the 25% limit" })
+    // Within its 24 h it stays.
+    await internals().markAndMonitor()
+    expect(engine.status).toBe("halted")
+    // Once they are up: released, trading resumes, and the peak is the equity now, so it doesn't trip again.
+    await state.update({ kill_switch: { ...state.state.kill_switch, at: new Date(Date.now() - BREAKER_HOLD_MS) } }, "test", "test")
+    await internals().markAndMonitor()
+    expect(engine.status).toBe("running")
+    expect(state.state).toMatchObject({ status: "running", kill_switch: { engaged: false, by: null } })
+    const after = (await db.col.accounts.findOne({ _id: account._id }))!
+    expect(after.peak_equity_usd).toBe(after.equity_usd)
+    await internals().markAndMonitor()
+    expect(engine.status).toBe("running")
+    await until(async () => (await db.col.audit.findOne({ action: "kill_switch.release" })) !== null)
+    expect(await db.col.audit.findOne({ action: "kill_switch.release" })).toMatchObject({ actor: "engine:breaker-expiry" })
+    expect(await db.col.notifications.countDocuments({ title: "Kill switch released" })).toBe(1)
+
+    // The owner's kill switch is the owner's to release.
+    expect(await command({ type: "kill_switch.engage", reason: "mine", liquidate: false })).toMatchObject({ status: "done" })
+    await state.update({ kill_switch: { ...state.state.kill_switch, at: new Date(Date.now() - 2 * BREAKER_HOLD_MS) } }, "test", "test")
+    await internals().markAndMonitor()
+    expect(engine.status).toBe("halted")
   })
 
   it("replays news items only if they exist", async () => {

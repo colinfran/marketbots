@@ -1,6 +1,7 @@
 "use client"
 
 import type { AgentStatusView, EpisodeRowView, EpisodeView, NoteView, StepView, WatchView } from "@mb/core/agent-views"
+import { breakerLiftsAt } from "@mb/core/db"
 import { cn } from "cn"
 import { LoaderIcon, MessageCircleQuestionIcon } from "lucide-react"
 import Link from "next/link"
@@ -14,7 +15,7 @@ import { LocalDayCount } from "./local-day-count"
 import { CommandButton, CommandResult, useCommand } from "./command"
 import { Step, type StepStatus } from "./steps"
 import { useKit } from "./kit"
-import { ago, latestTime, num, usd } from "./lib/format"
+import { ago, latestTime, num, until, usd } from "./lib/format"
 import { useNow } from "./live"
 import { ModelCallCard } from "./model-feed"
 import { useStream } from "./stream"
@@ -152,9 +153,10 @@ export function AgentStatusCard({
         {status.pause ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2">
             <p className="text-amber-800 dark:text-amber-300">
-              A breaker paused its new entries {ago(status.pause.at, now)}: {status.pause.reason}. Exits carry on.
+              A breaker paused its new entries {ago(status.pause.at, now)}: {status.pause.reason}. They resume by themselves {until(breakerLiftsAt(status.pause.at), now)} (24 h after the
+              trip). Exits carry on.
             </p>
-            {owner && <CommandButton command={{ type: "agent.resume_entries" }} label="Resume entries" confirm={{ title: "Resume the agent's entries?", description: "It may open positions again. Its loss breakers count afresh from the account's equity now." }} />}
+            {owner && <CommandButton command={{ type: "agent.resume_entries" }} label="Resume entries now" confirm={{ title: "Resume the agent's entries now?", description: "It may open positions again before the 24 h are up. Its loss breakers count afresh from the account's equity now." }} />}
           </div>
         ) : (
           status.entries_paused && <p className="text-amber-700 dark:text-amber-300">New entries paused: {status.entries_paused.replace(/^entries paused: /, "")}. Exits carry on.</p>

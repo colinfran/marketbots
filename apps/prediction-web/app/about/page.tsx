@@ -51,7 +51,7 @@ export default async function AboutPage() {
     `Orders are limits at the touch, immediate or cancel: they fill now at that price or not at all. Every position is held until its market settles: the bot never sells, whatever the price does (no take-profits, no stops); only the owner can close a position.`,
     `A New York day's loss of ${r.max_daily_loss_pct}% stops new entries for the rest of the day. The worst a position can do is lose what it cost: there is no margin and no shorting (No is bought, not sold short).`,
     `The agent has limits of its own: ${env.entries_per_day} new positions a day and ${env.entries_per_hour} an hour, ${env.max_open_positions} open positions it opened, at most 4 new positions per wake-up, one action per market every ${env.symbol_action_minutes} minutes. Its stake scales with its conviction, from 0.75× to 1.25× the core's.`,
-    "Circuit breakers for extreme cases: the account 20% below its peak since the agent took over (or was last resumed) pauses new entries until the owner resumes them; a slow model or a run of invalid answers pauses the agent's entries while it lasts. Positions already held wait for their settlement either way.",
+    "Circuit breakers for extreme cases: the account 20% below its peak since the agent took over (or was last resumed) pauses new entries for 24 h, when they resume by themselves (the owner can resume them sooner); a slow model or a run of invalid answers pauses the agent's entries while it lasts. Positions already held wait for their settlement either way.",
   ]
 
   const categories = u.categories.map((x) => CATEGORY_LABEL[x] ?? x).join(", ")

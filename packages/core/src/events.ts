@@ -70,7 +70,7 @@ export type BaseEventDataMap<Category extends string, RunStatus extends string, 
     duration_ms: number
   }
   "agent.watch": { watch_id: string; status: "set" | "fired" | "expired" | "canceled"; kind: WatchKind; symbol: string | null; note: string }
-  /** A circuit breaker tripped: the agent's new entries pause (until the owner resumes them, or for a slow model until it is fast again). */
+  /** A circuit breaker tripped: the agent's new entries pause (a drawdown for 24 h or until the owner resumes them sooner; a slow model until it is fast again). */
   "agent.breaker": { name: string; detail: string }
   /** A call to the local model began: what it is for (an agent step, an article summary, research). */
   "llm.call": { call_id: string; kind: ModelCallKind; label: string; model: string; subject: string | null; episode_id: string | null; step: number | null; started_at: string }

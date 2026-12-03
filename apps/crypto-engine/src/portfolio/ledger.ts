@@ -273,6 +273,11 @@ export class Ledger {
     return this.writePositions(() => this.col.positions.updateOne({ _id: id }, { $set: set }), { id, fields: set })
   }
 
+  /** The drawdown counts afresh from `equity`: the engine's drawdown halt lifting by itself (src/engine.ts). */
+  async resetPeak(equity: number, now = new Date()) {
+    await this.col.accounts.updateOne({ _id: ACCOUNT_ID }, { $set: { peak_equity_usd: equity, updated_at: now } })
+  }
+
   /**
    * Marks positions to market, refreshes equity, exposure and peak, and rolls the UTC day
    * (closing out the previous day's stats). `priceOf` returns null for an unpriceable instrument,

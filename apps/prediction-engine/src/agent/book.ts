@@ -1,5 +1,6 @@
 import { checkEntry, type EnvelopeHistory } from "@mb/agent/envelope"
 import type { AgentAccount } from "@mb/agent/runtime"
+import { breakerLiftsAt } from "@mb/core/db"
 import type { HeldPosition, PositionPlanDoc } from "@mb/prediction-core/db"
 import { buyPrice, CATEGORY_LABEL, type MarketDoc, MODEL_LABEL, type Quote, round2, sellPrice, spreadOf, yesMid } from "@mb/prediction-core/markets"
 import { formatDateTime } from "@mb/prediction-core/time"
@@ -150,7 +151,7 @@ export const limitsText = async (d: PredictionAgentDeps, now = new Date()): Prom
   const paused = d.pause.get()
   if (paused) {
     blocked = paused.reason
-    lines.push(`- Your new entries are paused by a breaker: ${paused.reason}. Until the owner resumes them, every buy is refused.`)
+    lines.push(`- Your new entries are paused by a breaker: ${paused.reason}. Until ${formatDateTime(breakerLiftsAt(paused.at))}, when the pause lifts by itself (or the owner resumes them sooner), every buy is refused.`)
   }
   const h = await envelopeHistory(d, now.getTime())
   const e = checkEntry("", h, env, now.getTime())

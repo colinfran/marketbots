@@ -14,7 +14,8 @@ import type { TokenUsage } from "./db"
 /**
  * on = the agent trades the paper account through the bot's own risk checks and execution, inside
  * its envelope; off = nothing decides (stops, targets and the risk halts still protect positions).
- * A tripped breaker pauses its new entries until the owner resumes them; it never turns it off.
+ * A tripped breaker pauses its new entries for 24 h (BREAKER_HOLD_MS) or until the owner resumes them
+ * sooner; it never turns it off.
  */
 export const AGENT_LEVELS = ["off", "on"] as const
 export type AgentLevel = (typeof AGENT_LEVELS)[number]
@@ -250,7 +251,7 @@ export type AgentStatus = {
   tokens_per_s: number | null
   /** The paper account it trades. */
   account: BookAccount | null
-  /** Circuit breakers tripped today: each pauses its new entries until the owner resumes them, except a slow model, which pauses them until it is fast again. */
+  /** Circuit breakers tripped today: a drawdown pauses its new entries for 24 h or until the owner resumes them sooner; a slow model or a run of invalid answers, while it lasts. */
   breakers: string[]
   /** Why the agent's new entries are paused (a breaker, a slow model), or null. Its exits carry on. */
   entries_paused: string | null

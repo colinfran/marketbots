@@ -7,6 +7,8 @@ import type { WireCategory, WireItemDoc } from "@mb/crypto-core/wire"
 import type { AiCallLog } from "@mb/engine-kit/ai/call-log"
 import type { ModelCalls } from "@mb/engine-kit/ai/monitor"
 import type { LocalResearch } from "@mb/wire/research/local"
+import { entriesPausedBy } from "@mb/agent/breakers"
+import { ENGINE_HALT_ACTOR } from "@mb/core/db"
 import { ControlPlane, type ControlWording } from "@mb/engine-kit/control/plane"
 import { StatusReporter } from "@mb/engine-kit/control/status"
 import { errorMessage, type Logger } from "@mb/engine-kit/log"
@@ -158,12 +160,12 @@ export class Engine {
     })
     this.core = new CryptoCore(
       this.ctx,
-      () => (d.state.state.agent_pause ? `entries paused by a breaker until the owner resumes them: ${d.state.state.agent_pause.reason}` : null),
+      () => entriesPausedBy(d.state.state.agent_pause),
       () => this.agent.agent.current !== null,
     )
     this.longTerm = new CryptoLongTerm(
       this.ctx,
-      () => (d.state.state.agent_pause ? `entries paused by a breaker until the owner resumes them: ${d.state.state.agent_pause.reason}` : null),
+      () => entriesPausedBy(d.state.state.agent_pause),
       () => this.agent.agent.current !== null,
     )
     this.commands = new CommandProcessor(d.db.col, d.bus, d.log.child({ component: "commands" }), (c, doc) => this.handleCommand(c, doc))
@@ -244,7 +246,7 @@ export class Engine {
   /**
    * Before the agent-only bots a breaker dropped the agent to a "shadow" level (and stopped the
    * timed cycles). Such a drop becomes what a breaker does now: the agent on, its new entries paused
-   * until the owner resumes them.
+   * until 24 h after the drop (BREAKER_HOLD_MS) or until the owner resumes them sooner.
    */
   private async upgradeDemotion() {
     const { state, settings, log } = this.d
@@ -385,11 +387,13 @@ export class Engine {
     const account = await ledger.markToMarket((p) => hub.quote(p.symbol)?.mid ?? null)
     this.heldSymbols = (await ledger.openPositions()).map((p) => p.symbol)
     if (!account) return
+    // The drawdown halt lifts by itself 24 h after it tripped, the drawdown counting afresh from the equity now.
+    if (await this.control.liftExpiredHalt(new Date(), () => ledger.resetPeak(account.equity_usd))) return
     const dd = drawdownPct({ equityUsd: account.equity_usd, peakEquityUsd: account.peak_equity_usd, cashUsd: 0, dayStartEquityUsd: 0, positions: [], tradesToday: 0, lastExitAt: new Map() })
     const p = settings.current.portfolio
     if (dd <= -p.max_drawdown_pct && !state.state.kill_switch.engaged) {
       const liquidate = p.drawdown_action === "halt_and_liquidate"
-      await this.control.engageKillSwitch(`drawdown ${dd.toFixed(2)}% reached the ${p.max_drawdown_pct}% limit`, "engine", liquidate)
+      await this.control.engageKillSwitch(`drawdown ${dd.toFixed(2)}% reached the ${p.max_drawdown_pct}% limit`, ENGINE_HALT_ACTOR, liquidate)
     }
   }
 

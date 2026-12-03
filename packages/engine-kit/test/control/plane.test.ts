@@ -1,5 +1,6 @@
 import type { EngineEvent } from "@mb/core/events"
-import { describe, expect, it } from "vitest"
+import { BREAKER_HOLD_MS } from "@mb/core/db"
+import { describe, expect, it, vi } from "vitest"
 import { ControlPlane, type ControlWording } from "../../src/control/plane"
 import { EngineStateStore } from "../../src/state/stores"
 import { makeTestBus } from "../../src/testing/bus"
@@ -118,6 +119,36 @@ describe("ControlPlane", () => {
     expect(quiet.state.state.kill_switch).toMatchObject({ engaged: true, by: "engine", reason: "drawdown 9% reached the 8% limit" })
     expect(state.state.kill_switch.engaged).toBe(true)
     await quiet.bus.stop()
+  })
+
+  it("lifts the engine's own halt by itself 24 h after it tripped, never the owner's kill switch", async () => {
+    const { bus, alerts, events, state, control } = await setup()
+    control.emitStatus("startup complete")
+    const reset = vi.fn(async () => undefined)
+    await control.engageKillSwitch("drawdown 26% reached the 25% limit", "engine", false)
+    const at = state.state.kill_switch.at!.getTime()
+    // Not before the 24 h are up.
+    expect(await control.liftExpiredHalt(new Date(at + BREAKER_HOLD_MS - 1_000), reset)).toBe(false)
+    expect(reset).not.toHaveBeenCalled()
+    expect(control.status).toBe("halted")
+    // Then the drawdown counts afresh (the bot's reset, first) and trading resumes.
+    expect(await control.liftExpiredHalt(new Date(at + BREAKER_HOLD_MS), reset)).toBe(true)
+    expect(reset).toHaveBeenCalledOnce()
+    expect(control.status).toBe("running")
+    expect(state.state).toMatchObject({ status: "running", pause_reason: null, kill_switch: { engaged: false, reason: null, at: null, by: null, liquidate: false } })
+    const why = "the engine's halt (drawdown 26% reached the 25% limit) lifted by itself 24 h after it tripped"
+    expect(events.filter((e) => e.type === "engine.status").at(-1)).toMatchObject({ summary: `Engine running: ${why}`, data: { status: "running", kill_switch: false } })
+    expect(alerts.at(-1)).toEqual({ level: "warning", title: "Kill switch released", message: `${why}; trading resumes.`, path: undefined })
+    expect(await control.liftExpiredHalt(new Date(at + 2 * BREAKER_HOLD_MS), reset)).toBe(false)
+    expect(await state.settle(5_000)).toBe(true)
+    expect(await db.col.audit.findOne({ action: "kill_switch.release" })).toMatchObject({ actor: "engine:breaker-expiry", details: { reason: why, resumed: true } })
+
+    // A kill switch the owner engaged stays until the owner releases it.
+    await control.handle({ type: "kill_switch.engage", reason: "my call", liquidate: false }, "owner")
+    expect(await control.liftExpiredHalt(new Date(Date.now() + 10 * BREAKER_HOLD_MS), reset)).toBe(false)
+    expect(state.state.kill_switch).toMatchObject({ engaged: true, by: "owner" })
+    expect(reset).toHaveBeenCalledOnce()
+    await bus.stop()
   })
 
   it("applies settings patches through the store and reports its version", async () => {

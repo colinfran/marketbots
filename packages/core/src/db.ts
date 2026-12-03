@@ -91,6 +91,23 @@ export type SettingsDoc<S> = { _id: "current"; settings: S; version: number; upd
  */
 export type SearchUsageDoc = { _id: string; spent: Record<string, number>; updated_at: Date }
 
+/**
+ * A circuit breaker lifts by itself this long after it tripped (the owner's rule, 2026-12-03): the
+ * agent's drawdown pause on new entries (`agent_pause`) and the engine's own safety halt (a kill
+ * switch the engine engaged, `by` ENGINE_HALT_ACTOR). The owner can lift either sooner; a kill switch
+ * the owner engaged stays until the owner releases it.
+ */
+export const BREAKER_HOLD_MS = 24 * 3_600_000
+
+/** When a breaker that tripped at `at` lifts by itself. */
+export const breakerLiftsAt = (at: Date | string) => new Date(new Date(at).getTime() + BREAKER_HOLD_MS)
+
+/** Who engages the engine's own safety halt (the kill switch's `by`). */
+export const ENGINE_HALT_ACTOR = "engine"
+
+/** Who lifts a breaker once its BREAKER_HOLD_MS has passed (the audit log's actor). */
+export const BREAKER_EXPIRY_ACTOR = "engine:breaker-expiry"
+
 /** Desired state, changed only by commands (or the engine's own risk halt). Survives restarts. */
 export type EngineStateDoc = {
   _id: "engine"
@@ -99,7 +116,7 @@ export type EngineStateDoc = {
   kill_switch: { engaged: boolean; reason: string | null; at: Date | null; by: string | null; liquidate: boolean }
   /** When the agent was last turned on or its entries resumed, the account's equity then, and its highest equity since: the drawdown breaker counts from that peak. */
   agent_promotion?: { at: Date; equity_usd: number; peak_usd?: number } | null
-  /** A circuit breaker's pause on the agent's new entries, until the owner resumes them (Admin). */
+  /** A circuit breaker's pause on the agent's new entries, until BREAKER_HOLD_MS has passed or the owner resumes them sooner (Admin). */
   agent_pause?: { at: Date; reason: string } | null
   /** Legacy: a breaker's drop to the old shadow level. Read once at startup and turned into `agent_pause`. */
   agent_demotion?: { at: Date; reason: string } | null

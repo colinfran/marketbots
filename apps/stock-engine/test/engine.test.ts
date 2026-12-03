@@ -157,7 +157,7 @@ describe("Engine", () => {
     // Audited just after the change.
     await until(async () => (await db.col.audit.findOne({ action: "agent.entries_paused" })) !== null)
     expect(await db.col.audit.findOne({ action: "agent.entries_paused" })).toMatchObject({ actor: "engine:migration" })
-    expect(engine.agent.agent.entriesPaused()).toBe(`entries paused by a breaker until the owner resumes them: ${reason}`)
+    expect(engine.agent.agent.entriesPaused()).toMatch(/^entries paused by a breaker until \d{4}-\d\d-\d\d \d\d:\d\d UTC \(or until the owner resumes them sooner\): daily loss: the shadow book is down -3\.10% today$/)
     expect(await command({ type: "agent.resume_entries" })).toMatchObject({ status: "done", result: expect.stringMatching(/^the agent's entries resumed/) })
     expect(await db.col.engineState.findOne({ _id: "engine" })).toMatchObject({ agent_pause: null })
     expect(engine.agent.agent.entriesPaused()).toBeNull()

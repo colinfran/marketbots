@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.13",
+    "@mb/core": "workspace:*",
     "@mb/crypto-core": "workspace:*",
     "@mb/ui": "workspace:*",
     "@mb/web-kit": "workspace:*",
