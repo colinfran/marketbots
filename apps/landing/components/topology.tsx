@@ -8,7 +8,6 @@ import {
   EyeIcon,
   GlobeIcon,
   HistoryIcon,
-  LandmarkIcon,
   LayoutDashboardIcon,
   type LucideIcon,
   NewspaperIcon,
@@ -18,11 +17,11 @@ import {
   SearchIcon,
   ShieldCheckIcon,
   SparklesIcon,
-  WalletIcon,
 } from "lucide-react"
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
-import { CryptoMark, StockMark } from "@/components/marks"
+import { CryptoMark, PredictionMark, StockMark } from "@/components/marks"
 import {
+  type Account,
   type Bot,
   BOTS,
   type Box,
@@ -50,6 +49,7 @@ import {
 /**
  * The runtime chart from the README, live: code in each engine wakes its bot's agent when something
  * matters, and the agent looks things up through the stack, decides and trades the paper account.
+ * The three bots take turns, a third of a loop apart, each in its own color.
  * The diagram is SVG (crisp, themed by the CSS tokens, rendered on the server); the packets, glows
  * and meters are drawn on a canvas over it. Pauses off screen, starts paused for reduced motion,
  * and has a pause button.
@@ -64,18 +64,23 @@ const title = (...spans: Span[]): Row => ({ title: true, spans })
 const detail = (...spans: Span[]): Row => ({ spans })
 const hot = (text: string, key: HotKey): Span => ({ text, hot: key })
 
+const STOCK_SITE = hot("stockmarketbot.app", "dashboards:stock")
+const CRYPTO_SITE = hot("cryptomarketbot.app", "dashboards:crypto")
+const PREDICTION_SITE = hot("predictionmarketbot.app", "dashboards:prediction")
+
 /** Each node's text, from the chart. Hot words light up while data reaches them. */
 const NODES: Record<Exclude<NodeId, Bot | "services">, { Icon: LucideIcon; rows: Row[]; tall?: Row[] }> = {
   browser: { Icon: AppWindowIcon, rows: [title("Browser")] },
   dashboards: {
     Icon: LayoutDashboardIcon,
-    rows: [title("Dashboards"), detail(hot("stockmarketbot.app", "dashboards:stock"), " · ", hot("cryptomarketbot.app", "dashboards:crypto"))],
-    tall: [title("Dashboards"), detail(hot("stockmarketbot.app", "dashboards:stock")), detail(hot("cryptomarketbot.app", "dashboards:crypto"))],
+    rows: [title("Dashboards"), detail(STOCK_SITE, " · ", CRYPTO_SITE), detail(PREDICTION_SITE)],
+    tall: [title("Dashboards"), detail(STOCK_SITE), detail(CRYPTO_SITE), detail(PREDICTION_SITE)],
   },
   db: { Icon: DatabaseIcon, rows: [title("MongoDB"), detail("separate database per bot")] },
   llm: {
     Icon: SparklesIcon,
     rows: [title("Local LLM"), detail("Qwen 3.6 on two GPUs"), detail(hot("the agents", "llm:agents"), ", ", hot("summaries", "llm:summaries"), ", research")],
+    tall: [title("Local LLM"), detail("Qwen 3.6 on two GPUs"), detail(hot("agents", "llm:agents"), ", ", hot("summaries", "llm:summaries"), ", research")],
   },
   history: { Icon: HistoryIcon, rows: [title("History store"), detail(hot("price bars", "history:bars"), " and ", hot("news archive", "history:archive"))] },
   search: { Icon: SearchIcon, rows: [title("Web search"), detail("SearXNG")] },
@@ -84,18 +89,55 @@ const NODES: Record<Exclude<NodeId, Bot | "services">, { Icon: LucideIcon; rows:
   news: { Icon: NewspaperIcon, rows: [title(hot("News sources", "news:sources"))] },
 }
 
-/** The paper accounts, one segment each: stock's on its side, crypto's on the other. */
-const SERVICES: { key: HotKey; Icon: LucideIcon; wide: string; tall: [string, string] }[] = [
-  { key: "services:alpaca", Icon: LandmarkIcon, wide: "Alpaca paper account", tall: ["Alpaca", "paper account"] },
-  { key: "services:kraken", Icon: WalletIcon, wide: "Kraken paper wallet", tall: ["Kraken", "paper wallet"] },
-]
-
-const ENGINES: Record<Bot, { name: string; Mark: typeof CryptoMark; tone: string }> = {
-  stock: { name: "Stock engine", Mark: StockMark, tone: "text-bot-stock" },
-  crypto: { name: "Crypto engine", Mark: CryptoMark, tone: "text-bot-crypto" },
+/** The paper accounts, one segment each (the layout places them): stock's Alpaca account, the prediction bot's, crypto's Kraken wallet. */
+const SERVICES: Record<Account, { key: HotKey; name: string; kind: string }> = {
+  alpaca: { key: "services:alpaca", name: "Alpaca · stocks", kind: "paper account" },
+  kalshi: { key: "services:kalshi", name: "Alpaca · Kalshi", kind: "paper account" },
+  kraken: { key: "services:kraken", name: "Kraken", kind: "paper wallet" },
 }
 
-/** An episode of either bot's agent, one line each. */
+/**
+ * Each bot's look: its engine's name and mark, its site's name in the legend, and its color (the
+ * CSS variable the canvas reads, and the classes for the SVG and the step tracks). `phase` offsets
+ * its comet around the model and its status dot's breathing.
+ */
+const BOT_STYLE: Record<Bot, { engine: string; site: string; Mark: typeof CryptoMark; color: string; tone: string; dot: string; trail: string; pip: string; phase: number }> = {
+  stock: {
+    engine: "Stock engine",
+    site: "StockMarketBot",
+    Mark: StockMark,
+    color: "--bot-stock",
+    tone: "text-bot-stock",
+    dot: "data-[on=true]:fill-bot-stock",
+    trail: "to-bot-stock",
+    pip: "bg-bot-stock",
+    phase: 0.5,
+  },
+  crypto: {
+    engine: "Crypto engine",
+    site: "CryptoMarketBot",
+    Mark: CryptoMark,
+    color: "--bot-crypto",
+    tone: "text-bot-crypto",
+    dot: "data-[on=true]:fill-bot-crypto",
+    trail: "to-bot-crypto",
+    pip: "bg-bot-crypto",
+    phase: 0,
+  },
+  prediction: {
+    engine: "Prediction engine",
+    site: "PredictionMarketBot",
+    Mark: PredictionMark,
+    color: "--bot-prediction",
+    tone: "text-bot-prediction",
+    dot: "data-[on=true]:fill-bot-prediction",
+    trail: "to-bot-prediction",
+    pip: "bg-bot-prediction",
+    phase: 0.25,
+  },
+}
+
+/** An episode of any bot's agent, one line each. */
 const STEPS = [
   { Icon: EyeIcon, title: "Watch", text: "code reads about 150 news sources and live prices" },
   { Icon: SearchIcon, title: "Look up", text: "the agent wakes and checks prices, news and history" },
@@ -107,11 +149,12 @@ const NAMES: Record<NodeId, string> = {
   browser: "Browser",
   dashboards: "Dashboards, one per bot",
   db: "MongoDB, a separate database per bot",
-  services: "the Alpaca paper account and the Kraken paper wallet",
+  services: "the Alpaca paper accounts and the Kraken paper wallet",
   news: "news sources",
   internet: "search engines and article pages",
   stock: "Stock engine",
   crypto: "Crypto engine",
+  prediction: "Prediction engine",
   llm: "Local LLM, Qwen 3.6 on two GPUs, for the agents, news summaries and research",
   search: "Web search, SearXNG",
   scraper: "Shared scraper",
@@ -213,7 +256,7 @@ function NodeCard({ box, id, layout, dim, strong, children }: { box: Box; id: No
 }
 
 function Diagram({ layout, hover, onHover, className }: { layout: Layout; hover: NodeId | null; onHover: (id: NodeId | null) => void; className?: string }) {
-  const { id, w, h, type, nodes, routes, labels, server, legend } = layout
+  const { id, w, h, type, nodes, accounts, routes, labels, server, legend } = layout
   const near = hover ? NEIGHBOURS.get(hover) : undefined
   const dimNode = (n: NodeId) => !!hover && n !== hover && !near?.has(n)
   const dimEdge = (e: EdgeId) => !!hover && EDGES[e].from !== hover && EDGES[e].to !== hover
@@ -282,19 +325,17 @@ function Diagram({ layout, hover, onHover, className }: { layout: Layout; hover:
         ))}
 
         <NodeCard id="services" layout={id} box={nodes.services} dim={dimNode("services")}>
-          {SERVICES.map((s, i) => {
+          {(Object.entries(accounts) as [Account, Box][]).map(([account, seg]) => {
+            const { key, name, kind } = SERVICES[account]
             const b = nodes.services
-            const seg = { x: b.x + (b.w / SERVICES.length) * i, y: b.y, w: b.w / SERVICES.length, h: b.h }
             return (
-              <g key={s.key}>
-                {i > 0 && <path d={`M${seg.x} ${seg.y + 10}V${seg.y + seg.h - 10}`} className={NODE_STROKE} />}
-                {id === "wide" ? (
-                  <Rows box={seg} rows={[title(hot(s.wide, s.key))]} type={type} Icon={s.Icon} />
-                ) : (
-                  <g textAnchor="middle">
-                    <Rows box={seg} rows={[title(hot(s.tall[0], s.key)), detail(s.tall[1])]} type={type} x={seg.x + seg.w / 2} />
-                  </g>
-                )}
+              <g key={key}>
+                {/* Dividers: left of a segment that has one beside it, under one that has one below. */}
+                {seg.x > b.x && <path d={`M${seg.x} ${seg.y + 10}V${seg.y + seg.h - 10}`} className={NODE_STROKE} />}
+                {seg.y + seg.h < b.y + b.h && <path d={`M${seg.x + 10} ${seg.y + seg.h}H${seg.x + seg.w - 10}`} className={NODE_STROKE} />}
+                <g textAnchor="middle">
+                  <Rows box={seg} rows={[title(hot(name, key)), detail(kind)]} type={type} x={seg.x + seg.w / 2} />
+                </g>
               </g>
             )
           })}
@@ -302,7 +343,7 @@ function Diagram({ layout, hover, onHover, className }: { layout: Layout; hover:
 
         {BOTS.map((bot) => {
           const b = nodes[bot]
-          const { name, Mark, tone } = ENGINES[bot]
+          const { engine, Mark, tone, dot: dotOn } = BOT_STYLE[bot]
           const [nameY, statusY] = baselines(b, [{ title: true }, {}], type)
           const dot = statusDot(b, type)
           return (
@@ -311,7 +352,7 @@ function Diagram({ layout, hover, onHover, className }: { layout: Layout; hover:
                 <Mark size={16} />
               </g>
               <text x={b.x + 34} y={nameY} fontSize={type.title} className="fill-foreground font-sans font-medium">
-                {name}
+                {engine}
               </text>
               <circle
                 data-dot={bot}
@@ -319,7 +360,7 @@ function Diagram({ layout, hover, onHover, className }: { layout: Layout; hover:
                 cy={dot.y}
                 r={2.75}
                 strokeWidth={1.3}
-                className={cn("fill-muted-foreground/40 transition-[fill] duration-300", bot === "crypto" ? "data-[on=true]:fill-bot-crypto" : "data-[on=true]:fill-bot-stock")}
+                className={cn("fill-muted-foreground/40 transition-[fill] duration-300", dotOn)}
               />
               <text data-status={bot} x={b.x + 46.5} y={statusY} fontSize={type.detail} className="fill-muted-foreground font-mono transition-[fill] duration-300 data-[on=true]:fill-foreground">
                 {REST}
@@ -351,8 +392,8 @@ function Steps() {
           <div className="bg-border relative mb-2.5 h-px">
             {BOTS.map((bot) => (
               <span key={bot} data-pip={`${bot}-${i}`} className="absolute top-0 left-0 opacity-0 transition-opacity duration-300">
-                <span className={cn("absolute top-0 right-0 h-px w-10 bg-linear-to-r from-transparent", bot === "crypto" ? "to-bot-crypto" : "to-bot-stock")} />
-                <span className={cn("ring-background absolute top-0 left-0 size-1.5 -translate-1/2 rounded-full ring-2", bot === "crypto" ? "bg-bot-crypto" : "bg-bot-stock")} />
+                <span className={cn("absolute top-0 right-0 h-px w-10 bg-linear-to-r from-transparent", BOT_STYLE[bot].trail)} />
+                <span className={cn("ring-background absolute top-0 left-0 size-1.5 -translate-1/2 rounded-full ring-2", BOT_STYLE[bot].pip)} />
               </span>
             ))}
           </div>
@@ -416,11 +457,11 @@ export function Topology({ embedded = false }: { embedded?: boolean }) {
         {/* On phones the legend takes its own row, under the title and the pause button. */}
         <ul aria-label="Legend" className="text-muted-foreground order-last flex basis-full flex-wrap gap-x-3 gap-y-1 pb-1.5 text-xs md:order-none md:basis-auto md:pb-0">
           {BOTS.map((bot) => {
-            const { Mark, tone } = ENGINES[bot]
+            const { Mark, tone, site } = BOT_STYLE[bot]
             return (
               <li key={bot} className="flex items-center gap-1.5">
                 <Mark className={cn("size-3.5", tone)} />
-                {bot === "crypto" ? "CryptoMarketBot" : "StockMarketBot"}
+                {site}
               </li>
             )
           })}
@@ -440,8 +481,8 @@ export function Topology({ embedded = false }: { embedded?: boolean }) {
       <Steps />
       <div className="sr-only">
         <p>
-          The marketbots Docker stack, on the owner&apos;s server, runs both dashboards, their MongoDB, the stock engine, the crypto engine, the local LLM, web
-          search, the shared scraper and the history store. Its connections:
+          The marketbots Docker stack, on the owner&apos;s server, runs the three dashboards, their MongoDB, the stock, crypto and prediction engines, the
+          local LLM, web search, the shared scraper and the history store. Its connections:
         </p>
         <ul>
           {(Object.keys(EDGES) as EdgeId[]).map((e) => (
@@ -480,8 +521,9 @@ const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3
 /** a < t <= b on the loop, wrapping. */
 const crossed = (t: number, a: number, b: number) => (a <= b ? t > a && t <= b : t > a || t <= b)
 /**
- * Whether a bot's first episode has begun by `T` seconds into the loops. Crypto's starts half a loop
- * in, so the first loop opens with stock alone instead of crypto caught mid-episode.
+ * Whether a bot's first episode has begun by `T` seconds into the loops. Crypto's starts a third of
+ * a loop in and the prediction bot's two thirds, so the first loop opens with stock alone instead of
+ * the others caught mid-episode.
  */
 const started = (bot: Bot, T: number) => T >= OFFSET[bot] - 1e-3
 
@@ -500,7 +542,9 @@ function animate(root: HTMLElement, live: { playing: boolean; hover: NodeId | nu
   const steps = [0, 1, 2].map((i) => root.querySelector<HTMLElement>(`[data-step="${i}"]`))
   const read = () => {
     const css = getComputedStyle(root)
-    return { crypto: hex(css.getPropertyValue("--bot-crypto")), stock: hex(css.getPropertyValue("--bot-stock")), ink: hex(css.getPropertyValue("--chart-ink")), dark: document.documentElement.classList.contains("dark") }
+    const tones = { ink: hex(css.getPropertyValue("--chart-ink")) } as Record<Tone, RGB>
+    for (const bot of BOTS) tones[bot] = hex(css.getPropertyValue(BOT_STYLE[bot].color))
+    return { tones, dark: document.documentElement.classList.contains("dark") }
   }
   let colors = read()
   let visible = false
@@ -512,7 +556,7 @@ function animate(root: HTMLElement, live: { playing: boolean; hover: NodeId | nu
   let effects: Effect[] = []
   const lit = new Map<HotKey, { bot: Bot; t0: number; dur: number }>()
   const checks = new Map<Bot, number>()
-  const busy: Record<Bot, boolean> = { crypto: false, stock: false }
+  const busy = Object.fromEntries(BOTS.map((bot) => [bot, false])) as Record<Bot, boolean>
   let words: Partial<Record<Layout["id"], Map<HotKey, Pt & { w: number }>>> = {}
 
   const each = (selector: string, fn: (el: Element) => void) => root.querySelectorAll(selector).forEach(fn)
@@ -527,7 +571,7 @@ function animate(root: HTMLElement, live: { playing: boolean; hover: NodeId | nu
     })
     each(`[data-dot="${bot}"]`, (el) => el.setAttribute("data-on", on))
   }
-  const color = (tone: Tone) => colors[tone]
+  const color = (tone: Tone) => colors.tones[tone]
 
   /** Where the hot words sit in a layout, measured once its SVG is on screen and its fonts are in. */
   const measure = (id: Layout["id"]) => {
@@ -664,7 +708,7 @@ function animate(root: HTMLElement, live: { playing: boolean; hover: NodeId | nu
 
     if (clock < INTRO) {
       ctx.globalCompositeOperation = additive
-      for (const edge of Object.keys(EDGES) as EdgeId[]) packet(ctx, l.routes[edge], (clock - DEPTH[edge] * 0.55) / 0.7, false, colors.ink, false, 0.8 * faded(edge), 0.7)
+      for (const edge of Object.keys(EDGES) as EdgeId[]) packet(ctx, l.routes[edge], (clock - DEPTH[edge] * 0.55) / 0.7, false, colors.tones.ink, false, 0.8 * faded(edge), 0.7)
     } else {
       const T = clock - INTRO
       const t = T % LOOP
@@ -689,7 +733,7 @@ function animate(root: HTMLElement, live: { playing: boolean; hover: NodeId | nu
         ctx.restore()
 
         const ring = OUTLINES[l.id]
-        const head = (((clock * 0.9 + (c.bot === "stock" ? 0.5 : 0)) % 1) + 1) % 1
+        const head = (((clock * 0.9 + BOT_STYLE[c.bot].phase) % 1) + 1) % 1
         const span = 0.32
         const n = 48
         // Butt caps: round ones overlap between segments and bead the comet under additive blending.
@@ -717,6 +761,7 @@ function animate(root: HTMLElement, live: { playing: boolean; hover: NodeId | nu
         ctx.lineCap = "round"
       }
       if (thinking.length) {
+        // The GPUs take the color of the bot that started thinking last.
         const env = Math.max(...thinking.map(({ u }) => Math.min(1, u * 6, (1 - u) * 5)))
         const rgb = color(thinking[thinking.length - 1].c.bot)
         gpuMeters(llm).forEach((m, i) => {
@@ -746,7 +791,7 @@ function animate(root: HTMLElement, live: { playing: boolean; hover: NodeId | nu
       for (const bot of BOTS) {
         if (!busy[bot]) continue
         const p = statusDot(l.nodes[bot], l.type)
-        const u = (clock / 1.6 + (bot === "stock" ? 0.5 : 0)) % 1
+        const u = (clock / 1.6 + BOT_STYLE[bot].phase) % 1
         ctx.strokeStyle = rgba(color(bot), 0.5 * (1 - u) * fadedNode(bot))
         ctx.lineWidth = 1.2
         ctx.beginPath()

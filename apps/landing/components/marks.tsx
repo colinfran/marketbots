@@ -1,7 +1,9 @@
 /**
  * The marks, as plain SVG with no hooks so the page, the share card and the app icons (rendered by
- * next/og) all draw the same shapes. Each bot's mark is copied from its dashboard so the link
- * lands on the logo it shows: apps/crypto-web/components/bot-mark.tsx, apps/stock-web/lib/og.tsx.
+ * next/og) all draw the same shapes. Each bot's mark matches its dashboard so the link lands on the
+ * logo it shows: CryptoMark and StockMark are copied from apps/crypto-web/components/bot-mark.tsx
+ * and apps/stock-web/lib/og.tsx; PredictionMark starts here and is copied by
+ * apps/prediction-web/components/bot-mark.tsx.
  */
 
 type MarkProps = { className?: string; size?: number; color?: string }
@@ -48,6 +50,23 @@ export function StockMark({ className, size, color = "currentColor" }: MarkProps
       <path d="M20 14h2" />
       <path d="M15 13v2" />
       <path d="M9 13v2" />
+    </svg>
+  )
+}
+
+/**
+ * PredictionMarketBot's robot: lucide's Bot (StockMark) with a gauge for a face, the probability it
+ * puts on every contract. Copied by apps/prediction-web/components/bot-mark.tsx.
+ */
+export function PredictionMark({ className, size, color = "currentColor" }: MarkProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 8V4H8" />
+      <rect width="16" height="12" x="4" y="8" rx="2" />
+      <path d="M2 14h2" />
+      <path d="M20 14h2" />
+      <path d="M8 16.5a4 4 0 0 1 8 0" />
+      <path d="m12 16.5 2-2.5" />
     </svg>
   )
 }
