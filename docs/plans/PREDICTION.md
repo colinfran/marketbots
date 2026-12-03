@@ -41,6 +41,7 @@ Everything in §0–§14 was built as planned, in the order of §14, with these 
    - The agent stated the probability of its own side, while every price and model figure it reads is of Yes. It now states `p_yes`, the probability of Yes, whichever side it trades; code derives the side's probability.
    - The side came before the reasoning in the answer, and the model writes the fields in order. The thesis now comes first, then `p_yes`, then the side.
    - And a backstop: the entry check *The side* refuses a buy whose probability makes the other side the cheap one.
+   - The first answer under the new prompt had the reasoning first and `p_yes` right (0.998 on a Yes position, "99.8% p_yes"), and still named the side No for its hold. So the model slips on the side word itself. A sale, an exit change or a hold now acts on the side held, whatever side it names (a market has only one); for buys, the side check refuses a side that contradicts `p_yes`.
 
 **Decided during the build** (the owner's or within the plan's latitude):
 - **Weather doesn't trade yet** (`core.models`, default sports and levels). On the first live data its biggest edges on the day's temperatures (Kalshi 72–78¢ against the model's 28%) were its own errors: the market sees the observed temperatures. It records its edges as forecasts, scored at resolution, never trades and wakes nobody, until the owner adds it to `core.models` (Admin) once Analytics shows it beats the market.

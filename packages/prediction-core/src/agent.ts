@@ -66,10 +66,11 @@ const priceOrNull = (n: number | null) => (n === null || !Number.isFinite(n) ? n
 
 /**
  * Bounds every decision (p_yes 0.01–0.99, conviction 1–10, prices inside 0.01–0.99, a stop below
- * and a take-profit above any max price) and adds the probability of the side it names. Keeps the
- * first decision per market and side, drops unknown markets, and allows at most MAX_NEW_ENTRIES
- * buys. A buy of the side opposite to one held is dropped too (Alpaca refuses holding both sides of
- * a market).
+ * and a take-profit above any max price) and adds the probability of its side. A sale, an exit change
+ * or a hold acts on the side held, whatever side it names; one on a market not held is dropped. Keeps
+ * the first decision per market and side, drops unknown markets, and allows at most MAX_NEW_ENTRIES
+ * buys. A buy on a market already held is dropped too (the bot never adds, and Alpaca refuses holding
+ * both sides of a market).
  */
 export const normalizePredictionDecisions = (
   decisions: PredictionAgentAnswer["decisions"],
@@ -81,8 +82,6 @@ export const normalizePredictionDecisions = (
   let entries = 0
   for (const raw of decisions) {
     const symbol = raw.symbol.trim().toUpperCase()
-    const key = `${symbol}:${raw.outcome}`
-    if (seen.has(key)) continue
     if (!ctx.known(symbol)) {
       dropped.push(`${symbol}: not a market the agent may trade`)
       continue
@@ -92,10 +91,15 @@ export const normalizePredictionDecisions = (
       dropped.push(`${symbol}: already holds ${holding}; a buy never adds or flips`)
       continue
     }
-    if (raw.action !== "buy" && holding !== raw.outcome) {
-      dropped.push(`${symbol}: ${raw.action} on ${raw.outcome}, which isn't held`)
+    if (raw.action !== "buy" && !holding) {
+      dropped.push(`${symbol}: ${raw.action}, but nothing is held on this market`)
       continue
     }
+    // A held market has one side: a sale, an exit change or a hold acts on it, whatever side the
+    // answer names (the model slips on that word: a hold of a Yes position at p_yes 0.998 named No).
+    const outcome = raw.action === "buy" ? raw.outcome : holding!
+    const key = `${symbol}:${outcome}`
+    if (seen.has(key)) continue
     seen.add(key)
     if (raw.action === "buy" && ++entries > MAX_NEW_ENTRIES) {
       dropped.push(`${symbol}: more than ${MAX_NEW_ENTRIES} new positions`)
@@ -111,8 +115,9 @@ export const normalizePredictionDecisions = (
     out.push({
       ...raw,
       symbol,
+      outcome,
       p_yes: pYes,
-      probability: sideProbability(pYes, raw.outcome),
+      probability: sideProbability(pYes, outcome),
       max_price: maxPrice,
       conviction: clamp(Math.round(Number.isFinite(raw.conviction) ? raw.conviction : 5), 1, 10),
       take_profit: takeProfit,

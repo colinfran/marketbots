@@ -466,7 +466,7 @@ Why `p_yes` (since 2026-12-03, prompt v2): with a probability of its own side, o
 - It drops:
   - unknown markets;
   - a buy on a market already held, on either side;
-  - a sell, adjust or hold on a side that isn't held.
+  - a sell, adjust or hold on a market that isn't held. On a held market it acts on the side held, whatever side it names: the first answer of prompt v2 held a Yes position at `p_yes` 0.998 and named the side No.
 - It allows at most 4 buys.
 - It adds each decision's `probability`, of its own side (`p_yes` for Yes, 1 − `p_yes` for No): what the execution path checks and sizes.
 

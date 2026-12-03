@@ -141,6 +141,15 @@ describe("the agent's decisions", () => {
     expect(sideProbability(0.3, "no")).toBe(0.7)
   })
 
+  it("acts on the side held whatever side a sale, exit change or hold names", () => {
+    // 2026-12-03, the first answer of prompt v2: a hold of a Yes position at p_yes 0.998, named No.
+    const { decisions, dropped } = normalizePredictionDecisions([d({ action: "hold", outcome: "no", p_yes: 0.998 })], { known: () => true, held: () => "yes" })
+    expect(dropped).toEqual([])
+    expect(decisions[0]).toMatchObject({ action: "hold", outcome: "yes", p_yes: 0.99, probability: 0.99 })
+    const [sale] = normalizePredictionDecisions([d({ action: "sell", outcome: "yes", p_yes: 0.8 })], { known: () => true, held: () => "no" }).decisions
+    expect(sale).toMatchObject({ outcome: "no", probability: 0.2 })
+  })
+
   it("drops unknown markets, repeats, flips and extra entries", () => {
     const many = Array.from({ length: MAX_NEW_ENTRIES + 2 }, (_, i) => d({ symbol: `KXTEST-26DEC-M${i}` }))
     const { decisions, dropped } = normalizePredictionDecisions([...many, many[0]!], ctx)
@@ -150,6 +159,7 @@ describe("the agent's decisions", () => {
     expect(held.decisions).toHaveLength(0)
     const sell = normalizePredictionDecisions([d({ action: "sell" })], { known: () => true, held: () => "yes" })
     expect(sell.decisions).toHaveLength(1)
+    expect(normalizePredictionDecisions([d({ action: "sell" })], ctx).dropped[0]).toContain("nothing is held")
     expect(normalizePredictionDecisions([d({})], { known: () => false, held: () => null }).dropped[0]).toContain("not a market")
   })
 
