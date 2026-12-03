@@ -1,6 +1,6 @@
 # Plan: PredictionMarketBot, a third bot for prediction markets
 
-Status: **proposal, 2026-12-02**, waiting for the owner's approval. Nothing in this repo is built yet. Already done tonight at the owner's request: the bot's section in `.env` (secrets generated; the owner added the new paper account's keys and The Odds API key), Caddy's three new sites (installed by the owner; certificates valid, 502 until the containers run), and a read-only probe of the new paper account and Alpaca's event-contract data (§1). §16 lists the decisions, each with the default the build will use unless the owner says otherwise. §17 lists what the owner provides.
+Status: **built and live, 2026-12-03** (approved 2026-12-02 ~23:30 PT; see *As built* and *Progress*). Already done tonight at the owner's request: the bot's section in `.env` (secrets generated; the owner added the new paper account's keys and The Odds API key), Caddy's three new sites (installed by the owner; certificates valid, 502 until the containers run), and a read-only probe of the new paper account and Alpaca's event-contract data (§1). §16 lists the decisions, each with the default the build will use unless the owner says otherwise. §17 lists what the owner provides.
 
 Researched from Alpaca's launch post, guide, FAQ and changelog (all dated 2026-12-02), Alpaca's MCP server repo, Kalshi's public API (probed 2026-12-02: the whole open-market list, order books, candles, trades, settled markets), ESPN's, Polymarket's, Open-Meteo's, NWS's and Kraken's public APIs (probed the same night), and this repo (three read-only surveys: the stock engine, the dashboards and landing page, the shared packages and infrastructure). Sources at the end.
 
@@ -20,9 +20,30 @@ Ticked only when the work is committed (or, for server steps, done and verified)
 - [x] Step 11a, the landing page: third card, mark, color, the animation with three engines (commit 6d1f17d; live on Vercel at the push, step 11b)
 - [x] Whole-repo gate: typecheck, test (1,617 tests, from 1,282), lint, build, all green, no warnings; crypto and stock contract snapshots unchanged; autodeploy with prediction-web (commit 5bc90ed)
 - [x] Step 9b, boot test with `compose.smoke.yml`: healthy; 2,999 tradable markets, 548 priced by the models within 3 minutes. Also: the owner asked for a new robot mark (commit 857cdf1)
-- [ ] Step 10b, go live: `docker compose up -d --build prediction-engine`; prediction-web deployed by the commit; scraper redeployed (queue 24); check https://predictionmarketbot.app, the stream, the first universe, quotes, a first paper order
-- [ ] Step 11b, `docs/PREDICTION.md` (the design doc), SERVER.md §12 (the third bot's runbook), contracts/README.md; push `main` (Vercel deploys the landing page)
+- [x] Step 10b, go live (2026-12-03 00:37 PT): the engine, the dashboard, the scraper (queue 24); https://predictionmarketbot.app and its stream live; the first paper orders taught two things (§ As built): Alpaca's paper rejects `ioc`, and leaves every order pending outside the stock market's hours (commits fa6fdba, 9dc8591, 2274a3e)
+- [x] Step 11b, `docs/PREDICTION.md` (the design doc), SERVER.md §12 (the third bot's runbook), contracts/README.md (commit 9dc8591)
+- [ ] Push `main` (Vercel deploys the landing page)
+- [ ] At the US open (9:30 ET, 6:30 PT): check that paper orders fill in Alpaca's hours (the hours gate's assumption); if not, investigate
 - [ ] Step 12, *As built* in this plan, and the morning note (what was verified, what waits on the Discord webhook)
+
+## As built (2026-12-03, overnight)
+
+Everything in §0–§14 was built as planned, in the order of §14, with these differences and discoveries. The bot's design as it runs is [docs/PREDICTION.md](../PREDICTION.md) (its last section lists where the code differs from this plan); its runbook is [SERVER.md §12](../SERVER.md#12-predictionmarketbot-the-third-bot).
+
+**Live**: https://predictionmarketbot.app (dashboard), `wss://engine.predictionmarketbot.app/v1/stream`, the engine on 127.0.0.1:8791, the dashboard on 3103. The paper account reads $10,000. The universe: ~150,800 open Kalshi markets, of which ~89,800 are combos (never traded) and ~2,950 pass the filters (the rest: one-sided books 17.9k, spreads over 6¢ 16.9k, thin 12.3k, closing beyond 60 days 8.5k, priced outside 4–96¢ 2.5k). About 550 are priced by the models within minutes of a start; the sportsbook model sits within 1–3¢ of Kalshi on NFL games, as an efficient market should.
+
+**What the first real paper orders showed** (2026-12-03, 3:39–4:00 am New York time):
+1. **Alpaca's paper simulator rejects `ioc` and `fok` on event contracts** within milliseconds and with no reason, though its docs list them (the first order, 18 HOU4 Yes at the 42¢ ask, and probes). `day`, `gtc` and `gtd` are accepted. So the engine sends a `day` limit at the touch, waits 8 s, and cancels what's left.
+2. **Outside the stock market's hours nothing fills**: a 1-contract buy at the ask of the busiest market (KC–LAR, 10,000 contracts offered) stayed `pending_new` for 90 s, and so did every other order. Alpaca's clock said the market was closed. So `risk.alpaca_hours_only` (on) sends no order while the stock market is closed: the core keeps pricing, exits wait for the open, the agent is told. **To verify at 9:30 ET** (the checklist's last item); if fills work around the clock, turn the setting off in Admin.
+
+**Decided during the build** (the owner's or within the plan's latitude):
+- **Weather doesn't trade yet** (`core.models`, default sports and levels). On the first live data its biggest edges on the day's temperatures (Kalshi 72–78¢ against the model's 28%) were its own errors: the market sees the observed temperatures. It records its edges as forecasts, scored at resolution, never trades and wakes nobody, until the owner adds it to `core.models` (Admin) once Analytics shows it beats the market.
+- **A new robot mark** at the owner's request: a dome-headed robot with a visor, black and white like the other two.
+- **The scraper's queue** is 24 (8 per caller), redeployed at go-live.
+
+**Server, as done**: `.env`'s PREDICTION section (secrets generated by the build; the owner added the Alpaca and The Odds API keys), Caddy's three sites (installed by the owner), `mongo` recreated with the new users (`init.js`), `history` recreated and `prediction_history` created by hand, `llm` with four slots (65 tok/s single stream, GPU memory unchanged). The live bots' engines were not redeployed; their dashboards rebuilt on the commits that touched `@mb/ui`'s lockfile and their About pages. Tests: 1,282 → 1,620, all green.
+
+**Known gaps** (left for later, none blocks trading): the Discord webhook (the owner's, in the morning); The Odds API's first live pull is unverified (watch the log for "odds api pulled"); the `nws:forecasts` news source needs a `forecastReadings()` on the models that wasn't built; news wake-ups use the shared priorities (a review of anything held is P0); Polymarket isn't a sports input; the weather model's kernel width isn't learned per station yet; gold, silver and WTI aren't priced.
 
 ## 0. Summary
 
