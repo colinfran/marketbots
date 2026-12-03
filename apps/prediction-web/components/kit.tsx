@@ -24,7 +24,6 @@ import Link from "next/link"
 import { STATUS_STYLES } from "@/components/bits"
 import { BotMark } from "@/components/bot-mark"
 import { dayClock, edge, marketHref, outcomeLabel, pct, price, prob, time, tone, usd, wireSource } from "@/lib/format"
-import { cn } from "@/lib/utils"
 
 /**
  * PredictionMarketBot's kit for the shared dashboard components (@mb/ui/kit): brand, formatting,
@@ -127,14 +126,9 @@ const links = (e: EngineEvent): React.ReactNode => {
   )
 }
 
-/** The mark in the brand color (--series-3). */
-function PredictionMark({ className }: { className?: string }) {
-  return <BotMark className={cn("text-series-3", className)} />
-}
-
 export const kit: BotKit<EngineEvent> = {
   name: "PredictionMarketBot",
-  Mark: PredictionMark,
+  Mark: BotMark,
   stream: {
     maxEvents: 500,
     // `price` is the Yes midpoint. Its change is in dollars, not a percentage, so it isn't shown as one.
