@@ -1,8 +1,8 @@
-import type { AlpacaOrder, EventOutcome, TradeUpdate } from "@mb/prediction-core/alpaca"
+import type { EventOutcome, TradeUpdate } from "@mb/prediction-core/alpaca"
 import type { EventBus } from "../bus/event-bus"
 import type { TradingContext } from "./context"
 import { cents, side as sideLabel } from "./format"
-import { isEventOrder, saveOrders } from "./orders"
+import { isEventOrder, orderOutcome, saveOrders } from "./orders"
 
 /**
  * Alpaca's trade updates into the books and the live feed: the order is saved, and fills, cancels
@@ -27,20 +27,20 @@ export const announceFill = (bus: Pick<EventBus, "emit">, f: { id: string; symbo
   return true
 }
 
-const outcomeOf = (order: AlpacaOrder): EventOutcome => (order.event_outcome === "no" ? "no" : "yes")
-
 export const handleTradeUpdate = async (ctx: Pick<TradingContext, "col" | "bus">, update: TradeUpdate): Promise<{ filled: boolean }> => {
   const { col, bus } = ctx
   const order = update.order
   if (!order || !isEventOrder(order)) return { filled: false }
   await saveOrders(col, [order])
-  const label = `${order.side} ${sideLabel(outcomeOf(order))} ${order.symbol}`
+  // The stream's orders don't name their side: the one this bot sent, else the one on record.
+  const outcome: EventOutcome = orderOutcome(order) ?? (await col.orders.findOne({ _id: order.id }, { projection: { outcome: 1 } }))?.outcome ?? "yes"
+  const label = `${order.side} ${sideLabel(outcome)} ${order.symbol}`
   switch (update.event) {
     case "fill":
     case "partial_fill": {
       const filled = Number(order.filled_qty ?? update.qty ?? 0)
       const price = Number(order.filled_avg_price ?? update.price ?? 0)
-      announceFill(bus, { id: order.id, symbol: order.symbol, outcome: outcomeOf(order), side: order.side, filled_qty: filled, price, qty: Number(order.qty ?? filled) })
+      announceFill(bus, { id: order.id, symbol: order.symbol, outcome, side: order.side, filled_qty: filled, price, qty: Number(order.qty ?? filled) })
       return { filled: true }
     }
     case "canceled":

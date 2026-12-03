@@ -14,7 +14,7 @@ import { isOpenStatus as isMarketOpen } from "../market/markets"
 import { type EngineContext, nowOf } from "./context"
 import { cents, edgeCents, money, pct, side } from "./format"
 import { recordForecast } from "./ledger"
-import { clientId, isOpenStatus, isOurs, openOrders, saveOrders, saveRejectedOrder, waitForFill } from "./orders"
+import { clientId, isOpenStatus, isOurs, openOrders, rememberSide, saveOrders, saveRejectedOrder, waitForFill } from "./orders"
 import { computeRiskState, dayStartEquity, exposureOf, pendingPayouts, positionOutcome, type RiskState } from "./risk"
 import { announceFill } from "./trade-updates"
 
@@ -501,6 +501,7 @@ export class Execution {
     const alpaca = ctx.alpaca!
     let placed: AlpacaOrder
     const immediate = order.time_in_force === "ioc"
+    rememberSide(order.client_order_id, order.event_outcome)
     try {
       placed = await alpaca.submitOrder(immediate ? { ...order, time_in_force: "day" } : order)
     } catch (error) {

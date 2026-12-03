@@ -48,13 +48,33 @@ export const waitForFill = async (alpaca: Pick<Alpaca, "getOrder">, order: Alpac
 const toNumber = (value: string | null | undefined) => (value === null || value === undefined || value === "" ? null : Number(value))
 const toDate = (value: string | null | undefined) => (value ? new Date(value) : null)
 
+/**
+ * The side of each order this bot sent, by client order id. Alpaca's trade_updates stream leaves
+ * `event_outcome` out of event-contract orders, and reports a fill within milliseconds, before the
+ * execution path saves its order (2026-12-03): the stream's copy takes its side from here. Bounded:
+ * only orders just sent matter.
+ */
+const sentSides = new Map<string, EventOutcome>()
+
+/** Records the side of an order about to be sent. */
+export const rememberSide = (clientOrderId: string, outcome: EventOutcome) => {
+  sentSides.set(clientOrderId, outcome)
+  if (sentSides.size > 2_000) sentSides.delete(sentSides.keys().next().value!)
+}
+
+/** The side an order names itself (Alpaca's REST copies do; its stream's don't). */
+const namedSide = (order: Pick<AlpacaOrder, "event_outcome">): EventOutcome | null => (order.event_outcome === "yes" || order.event_outcome === "no" ? order.event_outcome : null)
+
+/** An order's side: the one it names, else the one this bot sent it with, else `fallback`. */
+export const orderOutcome = (order: Pick<AlpacaOrder, "event_outcome" | "client_order_id">, fallback: EventOutcome | null = null): EventOutcome | null =>
+  namedSide(order) ?? sentSides.get(order.client_order_id) ?? fallback
+
 export type OrderLinks = { decisionId?: string | null; decider?: Decider | null; outcome?: EventOutcome; role?: OrderRole }
 
-/** Fields that describe what the order is (set once). */
+/** Fields that describe what the order is (set once; the side is set by `saveOrders`). */
 const identity = (order: AlpacaOrder, links: OrderLinks) => ({
   client_order_id: order.client_order_id,
   symbol: order.symbol,
-  outcome: order.event_outcome ?? links.outcome ?? ("yes" as EventOutcome),
   side: order.side,
   role: links.role ?? (order.side === "buy" ? ("entry" as const) : ("exit" as const)),
   time_in_force: order.time_in_force,
@@ -79,28 +99,37 @@ const progress = (order: AlpacaOrder) => {
   }
 }
 
-/** Upserts Alpaca orders. `links` ties newly placed orders to the decision (and decider) that caused them. */
+/**
+ * Upserts Alpaca orders. `links` ties newly placed orders to the decision (and decider) that caused
+ * them. The side an order names is always written (so a REST sync corrects a side the stream's copy
+ * left to a guess); without it, the side is set only on insert.
+ */
 export const saveOrders = async (col: Pick<Collections, "orders">, orders: AlpacaOrder[], links: OrderLinks = {}) => {
   if (!orders.length) return
-  const ops: AnyBulkWriteOperation<OrderDoc>[] = orders.map((order) => ({
-    updateOne: {
-      filter: { _id: order.id },
-      update: {
-        $set: {
-          ...progress(order),
-          ...(links.decisionId ? { decision_id: links.decisionId } : {}),
-          ...(links.decider ? { decider: links.decider } : {}),
+  const ops: AnyBulkWriteOperation<OrderDoc>[] = orders.map((order) => {
+    const named = namedSide(order)
+    return {
+      updateOne: {
+        filter: { _id: order.id },
+        update: {
+          $set: {
+            ...progress(order),
+            ...(named ? { outcome: named } : {}),
+            ...(links.decisionId ? { decision_id: links.decisionId } : {}),
+            ...(links.decider ? { decider: links.decider } : {}),
+          },
+          $setOnInsert: {
+            ...identity(order, links),
+            ...(named ? {} : { outcome: orderOutcome(order, links.outcome ?? null) ?? ("yes" as EventOutcome) }),
+            reject_reason: null,
+            ...(links.decisionId ? {} : { decision_id: null }),
+            ...(links.decider ? {} : { decider: null }),
+          },
         },
-        $setOnInsert: {
-          ...identity(order, links),
-          reject_reason: null,
-          ...(links.decisionId ? {} : { decision_id: null }),
-          ...(links.decider ? {} : { decider: null }),
-        },
+        upsert: true,
       },
-      upsert: true,
-    },
-  }))
+    }
+  })
   await col.orders.bulkWrite(ops, { ordered: false })
 }
 

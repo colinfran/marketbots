@@ -77,7 +77,7 @@ Browser ─https─▶ Caddy ─▶ prediction-web (127.0.0.1:3103) ─▶ Mongo
 | continuous | The news engine, and the history store: the watch set's 1-minute bars, the news archive and the backfill from Kalshi's candles. |
 | 1 s | The agent: its observations, its watches and the next episode. |
 
-Kalshi's markets trade around the clock and settle on New York time, so the bot's day is New York's calendar day, weekends included; there is no session. Fills arrive over Alpaca's `trade_updates` stream, if it carries them for event contracts; that is unknown until the first orders. Nothing depends on it: the execution path waits for its own fills, and the REST sync every minute catches the rest.
+Kalshi's markets trade around the clock and settle on New York time, so the bot's day is New York's calendar day, weekends included; there is no session. Fills arrive over Alpaca's `trade_updates` stream, within milliseconds of the order. Its orders don't name their side (`event_outcome` is missing; seen 2026-12-03), so the engine remembers the side of each order it sends (`rememberSide` in `bot/orders.ts`), and the side Alpaca's REST copy names is always written over a guess. Nothing else depends on the stream: the execution path waits for its own fills, and the REST sync every minute catches the rest.
 
 ## The universe
 
@@ -322,7 +322,7 @@ Two figures behind the caps:
 - **Equity** is Alpaca's, plus the settled payouts Alpaca hasn't paid yet.
 - **Cash** is Alpaca's `cash`: event contracts are cash only. (`buying_power` reads twice the cash: it is the stock margin multiplier.)
 
-**Alpaca's hours** (`risk.alpaca_hours_only`, on by default). On 2026-12-03 at 3–4 am New York time, every event-contract order the bot or a probe sent stayed `pending_new` (a one-contract buy at the ask of the busiest market, for 90 seconds), `ioc` and `fok` were rejected within milliseconds with no reason, and `day`, `gtc` and `gtd` were accepted but never worked; Alpaca's clock said the stock market was closed. So, until shown otherwise, no order (entry or exit) goes to Alpaca while its clock says the stock market is closed: the check *Alpaca's hours* refuses it, the agent's LIMITS say so, and the core's entry ideas wait. The setting turns this off once fills work around the clock.
+**Alpaca's hours** (`risk.alpaca_hours_only`, on by default). On 2026-12-03 at 3–4 am New York time, every event-contract order the bot or a probe sent stayed `pending_new` (a one-contract buy at the ask of the busiest market, for 90 seconds), `ioc` and `fok` were rejected within milliseconds with no reason, and `day`, `gtc` and `gtd` were accepted but never worked; Alpaca's clock said the stock market was closed. So, until shown otherwise, no order (entry or exit) goes to Alpaca while its clock says the stock market is closed: the check *Alpaca's hours* refuses it, the agent's LIMITS say so, and the core's entry ideas wait. Verified at the open the same day: in the stock market's hours, 13 of 14 buys filled within 0.2 s (one in 3 s), and the 14th was cancelled after 8 s when the price moved. The setting turns this off if fills ever work around the clock.
 
 **The order** is a limit at Alpaca's ask that fills now or not at all: Alpaca's paper simulator rejects `ioc` and `fok` on event contracts though its docs list them, so `submit` sends a `day` limit, waits 8 seconds (`IMMEDIATE_WAIT_MS`) for the fill, cancels what's left and reads the final state. Nothing rests. The path also supports `gtd` resting orders with an expiry, but no decider sends one yet: the agent's answer has no expiry field.
 
@@ -663,7 +663,7 @@ The schema also checks the settings against each other:
 
 - **Alpaca's event-contract API was one day old at launch.** The data endpoints have no reference documentation, and the shapes come from the guide and the read-only probe of 2026-12-02. Things to watch on the first orders:
   - the order and position shapes;
-  - whether `trade_updates` carries their fills;
+  - whether `trade_updates` carries their fills (it does, but without the order's side: see *The engine's loops*);
   - the settlement activity's type (logged on first sight);
   - whether paper charges the fees;
   - the price tick.

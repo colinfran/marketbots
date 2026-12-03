@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { clientId, isEventOrder, loadFills, openOrders, saveOrders, saveRejectedOrder, syncOrders } from "../../src/bot/orders"
+import { clientId, isEventOrder, loadFills, openOrders, orderOutcome, rememberSide, saveOrders, saveRejectedOrder, syncOrders } from "../../src/bot/orders"
 import { handleTradeUpdate } from "../../src/bot/trade-updates"
 import { fakeBroker } from "../helpers/broker"
 import { eventsOf, makeWorld } from "../helpers/ctx"
@@ -22,6 +22,22 @@ describe("orders", () => {
     expect(await db.col.orders.findOne({ _id: "o1" })).toMatchObject({ outcome: "no", side: "buy", role: "entry", decision_id: "d1", decider: "agent", status: "filled", filled_qty: 10, filled_avg_price: 0.53, time_in_force: "gtd", expires_at: new Date("2026-12-04T00:00:00Z"), reject_reason: null })
     expect(await openOrders(db.col)).toEqual([])
     expect(await loadFills(db.col)).toEqual([expect.objectContaining({ symbol: TICKER, outcome: "no", side: "buy", qty: 10, price: 0.53, order_id: "o1" })])
+  })
+
+  it("takes the side the bot sent when an order doesn't name one, and the side Alpaca names over a guess", async () => {
+    // A stream copy of an order this bot sent: the side it was sent with.
+    rememberSide("pmb-agent-sent", "no")
+    await saveOrders(db.col, [alpacaOrder({ id: "sent", client_order_id: "pmb-agent-sent", event_outcome: undefined })])
+    expect((await db.col.orders.findOne({ _id: "sent" }))!.outcome).toBe("no")
+    expect(orderOutcome({ client_order_id: "pmb-agent-sent", event_outcome: undefined })).toBe("no")
+    // An order the bot didn't send (placed by hand at Alpaca) is guessed Yes, until Alpaca's REST copy names its side.
+    const byHand = alpacaOrder({ id: "hand", client_order_id: "web-1", event_outcome: "no" })
+    await saveOrders(db.col, [{ ...byHand, event_outcome: undefined }])
+    expect((await db.col.orders.findOne({ _id: "hand" }))!.outcome).toBe("yes")
+    const broker = fakeBroker()
+    broker.orders.push(byHand)
+    await syncOrders(db.col, broker.client)
+    expect((await db.col.orders.findOne({ _id: "hand" }))!.outcome).toBe("no")
   })
 
   it("keeps an order Alpaca refused outright under its client id, with Alpaca's message", async () => {

@@ -2,6 +2,8 @@ import { planId } from "@mb/prediction-core/db"
 import { beforeEach, describe, expect, it } from "vitest"
 import { AlpacaError } from "../../src/alpaca/client"
 import { Execution } from "../../src/bot/execute"
+import { loadFills } from "../../src/bot/orders"
+import { handleTradeUpdate } from "../../src/bot/trade-updates"
 import { dayStartKey } from "../../src/bot/risk"
 import { fakeBroker, type FakeBroker } from "../helpers/broker"
 import { eventsOf, makeWorld, type World } from "../helpers/ctx"
@@ -102,6 +104,20 @@ describe("enter", () => {
     expect(broker.submitted[0]).toMatchObject({ event_outcome: "no", limit_price: "0.55" })
     expect((await db.col.forecasts.findOne({}))!.p_yes).toBeCloseTo(0.35)
     expect(await db.col.plans.findOne({ _id: planId(TICKER, "no") })).toMatchObject({ outcome: "no", entry_probability: 0.65 })
+  })
+
+  it("books a No fill as No when Alpaca's trade stream reports it first, without the side", async () => {
+    const submit = broker.submitOrder
+    broker.submitOrder = async (req) => {
+      const placed = await submit(req)
+      // Alpaca's stream (2026-12-03): the fill arrives before the order comes back, and names no side.
+      await handleTradeUpdate(w.ctx, { event: "fill", order: { ...placed, event_outcome: undefined } })
+      return placed
+    }
+    expect(await coreBuy({ outcome: "no", probability: 0.65 })).toMatchObject({ status: "executed", outcome: "no" })
+    expect(await db.col.orders.find().toArray()).toEqual([expect.objectContaining({ outcome: "no", side: "buy", decider: "core" })])
+    expect(eventsOf(w.events, "order.filled")).toEqual([expect.objectContaining({ outcome: "no", side: "buy" })])
+    expect(await loadFills(db.col, { symbol: TICKER, outcome: "no" })).toHaveLength(1)
   })
 
   it("rejects without the broker, and never calls one", async () => {
