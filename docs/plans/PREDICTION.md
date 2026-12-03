@@ -16,7 +16,7 @@ Ticked only when the work is committed (or, for server steps, done and verified)
 - [x] Step 10a, server (2026-12-02 23:47–23:52 PT, between episodes): `mongo` recreated + `init.js` (prediction users and role); `history` recreated + `prediction_history` created; `llm` with four slots (65 tok/s, GPU memory unchanged)
 - [ ] Steps 3–6, `apps/prediction-engine`: trading core (Kalshi and Alpaca clients, universe, quotes, execution, risk, settlement, ledger, maintenance, site data, engine and main), news engine (entities, lexicon, policy, catalog, sources), models and feeds (sports, weather, levels) — three agents in parallel
 - [ ] Step 7, the agent layer (`src/agent/*`: prompt written, tools, observations, execution adapter)
-- [ ] Step 8, `apps/prediction-web` (dashboard agent in progress), About-page links in the other two dashboards
+- [x] Step 8, `apps/prediction-web` and the About-page links in the other two dashboards (commit 5bc90ed; deployed by the commit, shows the engine offline until step 10b)
 - [x] Step 11a, the landing page: third card, mark, color, the animation with three engines (commit 6d1f17d; live on Vercel at the push, step 11b)
 - [ ] Whole-repo gate (typecheck, test, lint, build; crypto and stock contract snapshots unchanged), `docker/web/autodeploy.mjs` with prediction-web, the lockfile; commit
 - [ ] Step 9b, boot test with `compose.smoke.yml`
