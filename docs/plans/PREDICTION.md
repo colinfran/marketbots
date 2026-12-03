@@ -4,6 +4,26 @@ Status: **proposal, 2026-12-02**, waiting for the owner's approval. Nothing in t
 
 Researched from Alpaca's launch post, guide, FAQ and changelog (all dated 2026-12-02), Alpaca's MCP server repo, Kalshi's public API (probed 2026-12-02: the whole open-market list, order books, candles, trades, settled markets), ESPN's, Polymarket's, Open-Meteo's, NWS's and Kraken's public APIs (probed the same night), and this repo (three read-only surveys: the stock engine, the dashboards and landing page, the shared packages and infrastructure). Sources at the end.
 
+## Progress (the build, as it happens; resume from the first unticked item)
+
+Ticked only when the work is committed (or, for server steps, done and verified). The order follows §14.
+
+- [x] Plan approved (2026-12-02 ~23:30 PT); the probe of the new paper account (§1); the calibration study (§3.4)
+- [x] Server, before the build: `.env` PREDICTION section (owner added the Alpaca and Odds API keys), Caddy's three sites (owner installed; certificates valid)
+- [x] Step 1, platform for a third bot: ESLint boundaries, `mb-env`, root scripts, scraper queue 24 (commit 4a8caa6)
+- [x] Step 2, `@mb/prediction-core` (commit 1cba661)
+- [x] Step 9a, stack config and docs: compose, smoke file, `init.js`, `.env.example`, engine Dockerfiles, README / AGENTS / ARCHITECTURE / SERVER tables (commit d05695b)
+- [x] Step 10a, server (2026-12-02 23:47–23:52 PT, between episodes): `mongo` recreated + `init.js` (prediction users and role); `history` recreated + `prediction_history` created; `llm` with four slots (65 tok/s, GPU memory unchanged)
+- [ ] Steps 3–6, `apps/prediction-engine`: trading core (Kalshi and Alpaca clients, universe, quotes, execution, risk, settlement, ledger, maintenance, site data, engine and main), news engine (entities, lexicon, policy, catalog, sources), models and feeds (sports, weather, levels) — three agents in parallel
+- [ ] Step 7, the agent layer (`src/agent/*`: prompt written, tools, observations, execution adapter)
+- [ ] Step 8, `apps/prediction-web` (dashboard agent in progress), About-page links in the other two dashboards
+- [ ] Step 11a, the landing page: third card, mark, color, the animation with three engines (agent in progress)
+- [ ] Whole-repo gate (typecheck, test, lint, build; crypto and stock contract snapshots unchanged), `docker/web/autodeploy.mjs` with prediction-web, the lockfile; commit
+- [ ] Step 9b, boot test with `compose.smoke.yml`
+- [ ] Step 10b, go live: `docker compose up -d --build prediction-engine`; prediction-web deployed by the commit; scraper redeployed (queue 24); check https://predictionmarketbot.app, the stream, the first universe, quotes, a first paper order
+- [ ] Step 11b, `docs/PREDICTION.md` (the design doc), SERVER.md §12 (the third bot's runbook), contracts/README.md; push `main` (Vercel deploys the landing page)
+- [ ] Step 12, *As built* in this plan, and the morning note (what was verified, what waits on the Discord webhook)
+
 ## 0. Summary
 
 - **What:** PredictionMarketBot trades Kalshi's Yes/No event contracts (sports, politics, economics, weather, entertainment, crypto and index levels) in its **own Alpaca paper account, started at $10,000**, through the same Trading API the stock bot uses. Dashboard at **predictionmarketbot.app**, live stream at `engine.predictionmarketbot.app`.
