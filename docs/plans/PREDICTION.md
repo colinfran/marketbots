@@ -17,7 +17,7 @@ Ticked only when the work is committed (or, for server steps, done and verified)
 - [ ] Steps 3–6, `apps/prediction-engine`: trading core (Kalshi and Alpaca clients, universe, quotes, execution, risk, settlement, ledger, maintenance, site data, engine and main), news engine (entities, lexicon, policy, catalog, sources), models and feeds (sports, weather, levels) — three agents in parallel
 - [ ] Step 7, the agent layer (`src/agent/*`: prompt written, tools, observations, execution adapter)
 - [ ] Step 8, `apps/prediction-web` (dashboard agent in progress), About-page links in the other two dashboards
-- [ ] Step 11a, the landing page: third card, mark, color, the animation with three engines (agent in progress)
+- [x] Step 11a, the landing page: third card, mark, color, the animation with three engines (commit 6d1f17d; live on Vercel at the push, step 11b)
 - [ ] Whole-repo gate (typecheck, test, lint, build; crypto and stock contract snapshots unchanged), `docker/web/autodeploy.mjs` with prediction-web, the lockfile; commit
 - [ ] Step 9b, boot test with `compose.smoke.yml`
 - [ ] Step 10b, go live: `docker compose up -d --build prediction-engine`; prediction-web deployed by the commit; scraper redeployed (queue 24); check https://predictionmarketbot.app, the stream, the first universe, quotes, a first paper order
