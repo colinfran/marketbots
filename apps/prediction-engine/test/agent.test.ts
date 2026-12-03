@@ -110,7 +110,7 @@ describe("acting on the agent's answer", () => {
     expect(actions).toEqual([expect.objectContaining({ symbol: TICKER, action: "buy yes", outcome: "filled" })])
     const dec = await db.col.decisions.findOne({ decider: "agent" })
     expect(dec).toMatchObject({ status: "executed", outcome: "yes", probability: 0.6, agent_episode_id: "ep1", trigger_kind: "agent" })
-    expect(w.broker!.submitted[0]).toMatchObject({ event_outcome: "yes", side: "buy", time_in_force: "ioc" })
+    expect(w.broker!.submitted[0]).toMatchObject({ event_outcome: "yes", side: "buy", time_in_force: "day" })
     expect(w.broker!.submitted[0]!.client_order_id).toMatch(/^pmb-agent-/)
   })
 

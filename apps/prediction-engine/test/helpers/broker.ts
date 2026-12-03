@@ -21,7 +21,8 @@ import { type Alpaca, AlpacaError } from "../../src/alpaca/client"
  * - limit orders only, whole contracts, `event_outcome` required, prices 0.01–0.99
  * - a buy fills at the lowest ask when its limit is at or above it, a sell at the highest bid,
  *   ignoring the size shown (paper fills ignore depth); a buy with no ask (a sell with no bid) is
- *   rejected; `ioc` that doesn't cross is canceled, `day`/`gtc`/`gtd` rest until they cross
+ *   rejected; `day`/`gtc`/`gtd` rest until they cross; `ioc` and `fok` are rejected, as Alpaca's
+ *   paper simulator does on event contracts (probed 2026-12-03), though its docs list them
  * - cash only, long only: no selling what isn't held, no holding both sides of a market or an open
  *   order on the other side (403: "cannot open no while yes is held for this market")
  * - settlement: the position closes by itself; the payout arrives later as a non-trade activity
@@ -263,7 +264,7 @@ export class FakeBroker {
       expires_at: req.expires_at ?? null,
     }
     this.orders.push(order)
-    if (price === null) {
+    if (price === null || req.time_in_force === "ioc" || req.time_in_force === "fok") {
       order.status = "rejected"
       order.failed_at = now
       return clone(order)
@@ -275,7 +276,6 @@ export class FakeBroker {
     }
     const crosses = req.side === "buy" ? limit >= price - 1e-9 : limit <= price + 1e-9
     if (this.fillMode === "fill" && crosses) this.fill(order, price)
-    else if (req.time_in_force === "ioc" || req.time_in_force === "fok") this.markCanceled(order)
     return clone(order)
   }
 

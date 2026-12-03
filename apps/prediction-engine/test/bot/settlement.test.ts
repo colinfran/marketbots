@@ -79,7 +79,7 @@ describe("settleHeld", () => {
     w.move(TICKER, 0.5, 0.51)
     broker.holdings.get(TICKER)!.qty = 2_040
     // Sell part by hand at Alpaca, then sync the order into the books.
-    const sold = await broker.client.submitOrder({ symbol: TICKER, qty: "1040", side: "sell", type: "limit", limit_price: "0.50", time_in_force: "ioc", event_outcome: "yes", client_order_id: "pmb-owner-1" })
+    const sold = await broker.client.submitOrder({ symbol: TICKER, qty: "1040", side: "sell", type: "limit", limit_price: "0.50", time_in_force: "day", event_outcome: "yes", client_order_id: "pmb-owner-1" })
     const { saveOrders } = await import("../../src/bot/orders")
     await saveOrders(db.col, [sold])
     w.kalshi.settle(TICKER, "yes")

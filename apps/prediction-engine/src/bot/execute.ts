@@ -87,7 +87,17 @@ export type ExecutionHooks = {
   inPlay?: (m: MarketDoc) => boolean | null
   /** After any fill (the engine refreshes the account snapshot). */
   onFill?: () => void
+  /** How long an immediate order rests before what's left is cancelled (IMMEDIATE_WAIT_MS; tests pass 0). */
+  immediateWaitMs?: number
 }
+
+/**
+ * Alpaca's paper simulator rejects `ioc` and `fok` on event contracts (probed 2026-12-03: an `ioc`
+ * buy at the ask was rejected in 9 ms with no reason, while `day` and `gtc` are accepted), though its
+ * docs list them. So an immediate order is sent as a `day` limit at the touch, given this long to
+ * fill, and what's left is cancelled: `ioc`'s behavior.
+ */
+export const IMMEDIATE_WAIT_MS = 8_000
 
 /** Alpaca lists a market and it's active: answers kept this long per event. */
 const LISTING_TTL_MS = 10 * 60_000
@@ -463,8 +473,9 @@ export class Execution {
     const { ctx } = this
     const alpaca = ctx.alpaca!
     let placed: AlpacaOrder
+    const immediate = order.time_in_force === "ioc"
     try {
-      placed = await alpaca.submitOrder(order)
+      placed = await alpaca.submitOrder(immediate ? { ...order, time_in_force: "day" } : order)
     } catch (error) {
       if (!(error instanceof AlpacaError)) throw error
       await saveRejectedOrder(ctx.col, order, error.reason, { decisionId, decider, role }, nowOf(ctx))
@@ -477,7 +488,12 @@ export class Execution {
       { order_id: placed.id, symbol: order.symbol, outcome: order.event_outcome, side: order.side, qty: Number(order.qty), limit_price: Number(order.limit_price), time_in_force: order.time_in_force, purpose: role },
       { summary: `Order sent: ${order.side} ${order.qty} ${side(order.event_outcome)} ${order.symbol} at ${cents(Number(order.limit_price))} (${order.time_in_force})`, instrument: order.symbol },
     )
-    const done = order.time_in_force === "gtd" ? await waitForFill(alpaca, placed, 1_500) : await waitForFill(alpaca, placed)
+    let done = order.time_in_force === "gtd" ? await waitForFill(alpaca, placed, 1_500) : await waitForFill(alpaca, placed, immediate ? (this.hooks.immediateWaitMs ?? IMMEDIATE_WAIT_MS) : undefined)
+    if (immediate && isOpenStatus(done.status)) {
+      // What didn't fill in time is cancelled; then the order's final state (a fill can race the cancel).
+      await alpaca.cancelOrder(done.id).catch(() => undefined)
+      done = await waitForFill(alpaca, await alpaca.getOrder(done.id).catch(() => done), 5_000)
+    }
     await saveOrders(ctx.col, [done], { decisionId, decider, outcome: order.event_outcome, role })
     if (done.status === "rejected") {
       ctx.log.warn("Alpaca rejected an order", { symbol: order.symbol, outcome: order.event_outcome, side: order.side, order_id: done.id })

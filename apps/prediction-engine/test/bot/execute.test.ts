@@ -26,7 +26,7 @@ const coreBuy = (over: Partial<Parameters<World["exec"]["enter"]>[0]> = {}) =>
 const failedCheck = (d: { checks: { name: string; ok: boolean }[] }) => d.checks.find((c) => !c.ok)?.name
 
 describe("enter", () => {
-  it("buys at Alpaca's ask with ioc, sized by half Kelly within the position cap, and records everything", async () => {
+  it("buys at Alpaca's ask (a day limit, cancelled if it rests), sized by half Kelly within the position cap, and records everything", async () => {
     const d = await coreBuy()
     expect(d).toMatchObject({ status: "executed", action: "buy", decider: "core", model: "sports", outcome: "yes", probability: 0.6, price: 0.47, trigger_kind: "core" })
     // Half Kelly is 10.8% of $10,000; the 10% position cap makes it $1,000 at 47¢ + 2¢ fee: 2,040 contracts.
@@ -56,7 +56,7 @@ describe("enter", () => {
       "book depth",
       "size",
     ])
-    expect(broker.submitted[0]).toMatchObject({ symbol: TICKER, side: "buy", type: "limit", limit_price: "0.47", time_in_force: "ioc", event_outcome: "yes", qty: "2040" })
+    expect(broker.submitted[0]).toMatchObject({ symbol: TICKER, side: "buy", type: "limit", limit_price: "0.47", time_in_force: "day", event_outcome: "yes", qty: "2040" })
     expect(broker.submitted[0]!.client_order_id).toMatch(/^pmb-core-[0-9a-f-]{36}$/)
     expect(broker.holdings.get(TICKER)).toMatchObject({ outcome: "yes", qty: 2_040, avg: 0.47 })
 
@@ -156,7 +156,7 @@ describe("enter", () => {
       outcome: "yes",
       side: "sell",
       role: "exit",
-      time_in_force: "ioc",
+      time_in_force: "day",
       qty: 10,
       filled_qty: 10,
       filled_avg_price: 0.5,
@@ -259,12 +259,12 @@ describe("enter", () => {
 })
 
 describe("exit", () => {
-  it("sells the whole position at Alpaca's bid with ioc, closes the plan and reports the P&L after fees", async () => {
+  it("sells the whole position at Alpaca's bid (a day limit, cancelled if it rests), closes the plan and reports the P&L after fees", async () => {
     await coreBuy()
     w.move(TICKER, 0.55, 0.56)
     const d = await w.exec.exit({ symbol: TICKER, outcome: "yes", reason: "take-profit", decider: "rules" })
     expect(d).toMatchObject({ status: "executed", action: "sell", qty: 2_040, price: 0.55, trigger_kind: "price_move" })
-    expect(broker.submitted.at(-1)).toMatchObject({ side: "sell", limit_price: "0.55", time_in_force: "ioc", event_outcome: "yes", qty: "2040" })
+    expect(broker.submitted.at(-1)).toMatchObject({ side: "sell", limit_price: "0.55", time_in_force: "day", event_outcome: "yes", qty: "2040" })
     expect(broker.holdings.size).toBe(0)
     expect(await db.col.plans.countDocuments()).toBe(0)
     // 2,040 × (55¢ − 2¢ − (47¢ + 2¢)) = $81.60.

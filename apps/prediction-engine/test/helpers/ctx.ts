@@ -85,7 +85,7 @@ export const makeWorld = async (col: Collections, o: WorldOptions = {}) => {
     broker?.setQuote(ticker, bid, ask)
     universe.update(ticker, { yes_bid: bid, yes_ask: ask, quote_at: new Date() })
   }
-  return { ctx, bus, events, alerts, settings, state, kalshi, broker, universe, quotes, watch, cycleStates, market, move, exec: new Execution(ctx, o.hooks) }
+  return { ctx, bus, events, alerts, settings, state, kalshi, broker, universe, quotes, watch, cycleStates, market, move, exec: new Execution(ctx, { immediateWaitMs: 0, ...o.hooks }) }
 }
 
 export type World = Awaited<ReturnType<typeof makeWorld>>
