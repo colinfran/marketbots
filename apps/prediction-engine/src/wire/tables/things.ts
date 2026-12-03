@@ -1,0 +1,90 @@
+/**
+ * Assets, organizations and topics: entities a market names by its series (`KXBTCD` is Bitcoin) or
+ * by a word in its title ("the Fed"). `series` tests the series ticker, `spot` the market's title
+ * and sub-titles; either one is enough. `aliases` are what news says; an alias written all in
+ * lowercase matches in any case ("gas prices", "Gas Prices"), any other only as written.
+ */
+
+export type Thing = { key: string; label: string; aliases: string[]; series?: RegExp; spot?: RegExp }
+
+export const ASSETS: Thing[] = [
+  { key: "asset:btc", label: "Bitcoin", aliases: ["Bitcoin", "BTC"], series: /^KXBTC/, spot: /\bBitcoin\b|\bBTC\b/ },
+  { key: "asset:eth", label: "Ethereum", aliases: ["Ethereum", "Ether", "ETH"], series: /^KXETH/, spot: /\bEthereum\b|\bETH\b/ },
+  { key: "asset:sol", label: "Solana", aliases: ["Solana"], series: /^KXSOL/, spot: /\bSolana\b/ },
+  { key: "asset:xrp", label: "XRP", aliases: ["XRP", "Ripple"], series: /^KXXRP/, spot: /\bXRP\b|\bRipple\b/ },
+  { key: "asset:doge", label: "Dogecoin", aliases: ["Dogecoin"], series: /^KXDOGE/, spot: /\bDogecoin\b/ },
+  { key: "asset:bnb", label: "BNB", aliases: ["BNB"], series: /^KXBNB/ },
+  { key: "asset:hype", label: "Hyperliquid", aliases: ["Hyperliquid"], series: /^KXHYPE/ },
+  { key: "asset:zec", label: "Zcash", aliases: ["Zcash"], series: /^KXZEC/ },
+  { key: "asset:near", label: "NEAR Protocol", aliases: ["NEAR Protocol"], series: /^KXNEAR/ },
+  { key: "asset:shib", label: "Shiba Inu", aliases: ["Shiba Inu"], series: /^KXSHIBA/ },
+  { key: "asset:spx", label: "S&P 500", aliases: ["S&P 500", "S&P"], series: /^KXINX/, spot: /\bS&P 500\b/ },
+  { key: "asset:ndx", label: "Nasdaq-100", aliases: ["Nasdaq-100", "Nasdaq 100", "Nasdaq"], series: /^KXNASDAQ100/, spot: /\bNasdaq\b/ },
+  { key: "asset:dji", label: "Dow Jones", aliases: ["Dow Jones", "the Dow"], series: /^KXDJI/, spot: /\bDow Jones\b/ },
+  { key: "asset:gold", label: "Gold", aliases: ["gold price", "gold prices", "gold futures", "bullion"], series: /^KXGOLD/ },
+  { key: "asset:silver", label: "Silver", aliases: ["silver price", "silver prices", "silver futures"], series: /^KXSILVER/ },
+  { key: "asset:wti", label: "WTI crude oil", aliases: ["crude oil", "oil prices", "WTI"], series: /^KXWTI/ },
+  { key: "asset:brent", label: "Brent crude oil", aliases: ["Brent crude", "Brent"], series: /^KXBRENT/ },
+  { key: "asset:platinum", label: "Platinum", aliases: ["platinum price", "platinum prices"], series: /^KXPLATINUM/ },
+  { key: "asset:palladium", label: "Palladium", aliases: ["palladium price", "palladium prices"], series: /^KXPALLADIUM/ },
+  { key: "asset:natgas", label: "Natural gas", aliases: ["natural gas"], series: /^KXNATGAS/ },
+  { key: "asset:copper", label: "Copper", aliases: ["copper price", "copper prices"], series: /^KXCOPPER/ },
+  { key: "asset:ust", label: "US Treasury yields", aliases: ["Treasury yields", "Treasury yield", "10-year yield", "bond yields"], series: /^KX(UST|\d+YRDIR|\d+YRRATE)/ },
+]
+
+export const ORGS: Thing[] = [
+  { key: "org:fed", label: "Federal Reserve", aliases: ["Federal Reserve", "Fed", "FOMC"], series: /^KXFED/, spot: /\bFed\b|\bFOMC\b|\bFederal Reserve\b/ },
+  { key: "org:scotus", label: "Supreme Court", aliases: ["Supreme Court", "SCOTUS"], spot: /(?<![A-Z][a-z]+ )\bSupreme Court\b|\bSCOTUS\b/ },
+  { key: "org:opec", label: "OPEC", aliases: ["OPEC"], spot: /\bOPEC\b/ },
+  { key: "org:nvidia", label: "Nvidia", aliases: ["Nvidia", "NVIDIA"], spot: /\bNvidia\b|\bNVIDIA\b|\bNVDA\b/ },
+  { key: "org:openai", label: "OpenAI", aliases: ["OpenAI", "ChatGPT"], spot: /\bOpenAI\b|\bChatGPT\b|\bGPT\b/ },
+  { key: "org:anthropic", label: "Anthropic", aliases: ["Anthropic"], spot: /\bAnthropic\b|\bClaude\b/ },
+  { key: "org:google", label: "Google", aliases: ["Google", "Alphabet", "Gemini"], spot: /\bGoogle\b|\bAlphabet\b|\bGemini\b/ },
+  { key: "org:xai", label: "xAI", aliases: ["xAI", "Grok"], spot: /\bxAI\b|\bGrok\b/ },
+  { key: "org:deepseek", label: "DeepSeek", aliases: ["DeepSeek"], spot: /\bDeepSeek\b/ },
+  { key: "org:spacex", label: "SpaceX", aliases: ["SpaceX", "Starship"], spot: /\bSpaceX\b|\bStarship\b/ },
+  { key: "org:tesla", label: "Tesla", aliases: ["Tesla"], spot: /\bTesla\b/ },
+  { key: "org:apple", label: "Apple", aliases: ["Apple"], spot: /\bApple\b/ },
+  { key: "org:microsoft", label: "Microsoft", aliases: ["Microsoft"], spot: /\bMicrosoft\b/ },
+  { key: "org:meta", label: "Meta", aliases: ["Meta Platforms", "Meta"], spot: /\bMeta\b/ },
+  { key: "org:amazon", label: "Amazon", aliases: ["Amazon"], spot: /\bAmazon\b/ },
+  { key: "org:netflix", label: "Netflix", aliases: ["Netflix"], spot: /\bNetflix\b/ },
+  { key: "org:disney", label: "Disney", aliases: ["Disney"], spot: /\bDisney\b/ },
+  { key: "org:rockstar", label: "Rockstar Games", aliases: ["Rockstar Games", "GTA VI", "GTA 6", "Grand Theft Auto VI"], spot: /\bRockstar\b|\bGTA (VI|6)\b/ },
+  { key: "org:starbucks", label: "Starbucks", aliases: ["Starbucks"], spot: /\bStarbucks\b/ },
+  { key: "org:costco", label: "Costco", aliases: ["Costco"], spot: /\bCostco\b/ },
+  { key: "org:walmart", label: "Walmart", aliases: ["Walmart"], spot: /\bWalmart\b/ },
+  { key: "org:chipotle", label: "Chipotle", aliases: ["Chipotle"], spot: /\bChipotle\b/ },
+  { key: "org:tiktok", label: "TikTok", aliases: ["TikTok"], spot: /\bTikTok\b/ },
+  { key: "org:boeing", label: "Boeing", aliases: ["Boeing"], spot: /\bBoeing\b/ },
+  { key: "org:toyota", label: "Toyota", aliases: ["Toyota"], spot: /\bToyota\b/ },
+  { key: "org:spotify", label: "Spotify", aliases: ["Spotify"], spot: /\bSpotify\b/ },
+  { key: "org:youtube", label: "YouTube", aliases: ["YouTube"], spot: /\bYouTube\b/ },
+]
+
+export const TOPICS: Thing[] = [
+  { key: "topic:cpi", label: "US inflation (CPI)", aliases: ["CPI", "consumer price index", "inflation report"], series: /^KX(CPI|USGASCPI|USEDCARCPI|EGGS)/ },
+  { key: "topic:jobs", label: "US jobs report", aliases: ["jobs report", "nonfarm payrolls", "payrolls", "unemployment rate", "jobless claims"], series: /^KX(PAYROLLS|U3|JOBLESSCLAIMS|CONTCLAIMS)/ },
+  { key: "topic:gdp", label: "US GDP", aliases: ["GDP"], series: /^KXGDP/ },
+  { key: "topic:recession", label: "Recession", aliases: ["recession"], series: /^KXREC/ },
+  { key: "topic:gas-prices", label: "US gas prices (AAA)", aliases: ["gas prices", "gas price", "gasoline prices", "AAA national average"], series: /^KXAAAGAS/ },
+  { key: "topic:diesel", label: "Diesel prices", aliases: ["diesel prices", "diesel price", "diesel"], series: /^KXDIESEL/ },
+  { key: "topic:mortgage-rates", label: "Mortgage rates", aliases: ["mortgage rates", "mortgage rate"], series: /MORT/ },
+  { key: "topic:shutdown", label: "Government shutdown and funding", aliases: ["government shutdown", "shutdown", "stopgap", "continuing resolution", "funding bill"], series: /SHUTDOWN|STOPGAP|GOVTFULLFUND|GOVTFUND/ },
+  { key: "topic:tariffs", label: "Tariffs", aliases: ["tariffs", "tariff"], series: /TARIFF/ },
+  { key: "topic:hormuz", label: "Strait of Hormuz", aliases: ["Strait of Hormuz", "Hormuz"], series: /^KXHORMUZ/ },
+  { key: "topic:suez", label: "Suez Canal", aliases: ["Suez Canal", "Suez"], series: /^KXSUEZ/ },
+  { key: "topic:panama-canal", label: "Panama Canal", aliases: ["Panama Canal"], series: /^KXPANAMA/ },
+  { key: "topic:bab-el-mandeb", label: "Bab el-Mandeb", aliases: ["Bab el-Mandeb", "Bab al-Mandab"], series: /^KXBABELMANDEB/ },
+  { key: "topic:epstein", label: "Epstein files", aliases: ["Epstein"], spot: /\bEpstein\b/ },
+  { key: "topic:tsa", label: "TSA screenings", aliases: ["TSA"], series: /^KXTSA/ },
+  { key: "topic:measles", label: "Measles", aliases: ["measles"], series: /MEASLES/ },
+  { key: "topic:ebola", label: "Ebola", aliases: ["Ebola"], series: /EBOLA/ },
+  { key: "topic:earthquakes", label: "Earthquakes", aliases: ["earthquake", "magnitude"], series: /QUAKE/ },
+  { key: "topic:hurricanes", label: "Hurricanes", aliases: ["hurricane", "tropical storm"], series: /HURRICANE|^KXHURR|^KXTROPSTORM/ },
+  { key: "topic:game-awards", label: "The Game Awards", aliases: ["The Game Awards", "Game Awards"], series: /^KXGAMEAWARDS/ },
+  { key: "topic:grammys", label: "Grammys", aliases: ["Grammys", "Grammy", "Grammy Awards"], series: /^KXGRAM/ },
+  { key: "topic:oscars", label: "Oscars", aliases: ["Oscars", "Oscar", "Academy Awards"], series: /^KXOSCAR/ },
+  { key: "topic:golden-globes", label: "Golden Globes", aliases: ["Golden Globes", "Golden Globe"], series: /^KXGOLDENGLOBE/ },
+  { key: "topic:person-of-the-year", label: "Person of the Year", aliases: ["Person of the Year"], spot: /\bPerson of the Year\b/ },
+]

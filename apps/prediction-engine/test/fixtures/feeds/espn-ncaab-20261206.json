@@ -1,0 +1,236 @@
+{
+ "leagues": [
+  {
+   "id": "41",
+   "name": "NCAA Men's Basketball",
+   "abbreviation": "NCAAM",
+   "slug": "mens-college-basketball"
+  }
+ ],
+ "events": [
+  {
+   "id": "401920812",
+   "date": "2026-12-06T21:00Z",
+   "name": "Arkansas-Pine Bluff Golden Lions at Texas A&M Aggies",
+   "shortName": "UAPB @ TA&M",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 4:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401920812",
+     "date": "2026-12-06T21:00Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 4:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "245",
+        "abbreviation": "TA&M",
+        "displayName": "Texas A&M Aggies",
+        "shortDisplayName": "Texas A&M",
+        "location": "Texas A&M",
+        "name": "Aggies"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "2029",
+        "abbreviation": "UAPB",
+        "displayName": "Arkansas-Pine Bluff Golden Lions",
+        "shortDisplayName": "AR-Pine Bluff",
+        "location": "Arkansas-Pine Bluff",
+        "name": "Golden Lions"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  },
+  {
+   "id": "401909791",
+   "date": "2026-12-06T22:00Z",
+   "name": "Kansas Jayhawks at Missouri Tigers",
+   "shortName": "KU VS MIZ",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 5:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401909791",
+     "date": "2026-12-06T22:00Z",
+     "neutralSite": true,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 5:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "142",
+        "abbreviation": "MIZ",
+        "displayName": "Missouri Tigers",
+        "shortDisplayName": "Missouri",
+        "location": "Missouri",
+        "name": "Tigers"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "2305",
+        "abbreviation": "KU",
+        "displayName": "Kansas Jayhawks",
+        "shortDisplayName": "Kansas",
+        "location": "Kansas",
+        "name": "Jayhawks"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  },
+  {
+   "id": "401906855",
+   "date": "2026-12-07T00:00Z",
+   "name": "NC State Wolfpack at Tennessee Volunteers",
+   "shortName": "NCSU VS TENN",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 7:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401906855",
+     "date": "2026-12-07T00:00Z",
+     "neutralSite": true,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "2633",
+        "abbreviation": "TENN",
+        "displayName": "Tennessee Volunteers",
+        "shortDisplayName": "Tennessee",
+        "location": "Tennessee",
+        "name": "Volunteers"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "152",
+        "abbreviation": "NCSU",
+        "displayName": "NC State Wolfpack",
+        "shortDisplayName": "NC State",
+        "location": "NC State",
+        "name": "Wolfpack"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  },
+  {
+   "id": "401918059",
+   "date": "2026-12-07T01:00Z",
+   "name": "Vanderbilt Commodores at California Golden Bears",
+   "shortName": "VAN @ CAL",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 8:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401918059",
+     "date": "2026-12-07T01:00Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 8:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "25",
+        "abbreviation": "CAL",
+        "displayName": "California Golden Bears",
+        "shortDisplayName": "California",
+        "location": "California",
+        "name": "Golden Bears"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "238",
+        "abbreviation": "VAN",
+        "displayName": "Vanderbilt Commodores",
+        "shortDisplayName": "Vanderbilt",
+        "location": "Vanderbilt",
+        "name": "Commodores"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  }
+ ]
+}

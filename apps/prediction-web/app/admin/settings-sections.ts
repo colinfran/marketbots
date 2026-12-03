@@ -1,5 +1,5 @@
 import { CATEGORIES } from "@mb/prediction-core/markets"
-import { SPORTS_LEAGUES } from "@mb/prediction-core/settings"
+import { CORE_MODELS, SPORTS_LEAGUES } from "@mb/prediction-core/settings"
 import { AGENT_SETTINGS_SECTIONS, type SettingsSection } from "@mb/ui/lib/settings-fields"
 
 /**
@@ -49,6 +49,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     title: "Edge core (rules)",
     fields: [
       { path: "core.enabled", label: "On", kind: "boolean" },
+      { path: "core.models", label: `Models it trades on (comma-separated: ${CORE_MODELS.join(", ")}); the others record forecasts to be scored first`, kind: "idlist" },
       { path: "core.min_confidence", label: "A model's confidence needed to act (0–1)", kind: "number", step: 0.05 },
       { path: "core.max_positions", label: "Max core positions", kind: "number" },
       { path: "core.skill_gate", label: "Skill gate: a model worse than the market stops opening positions", kind: "boolean" },

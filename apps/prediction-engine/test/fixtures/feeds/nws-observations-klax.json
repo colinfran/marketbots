@@ -1,0 +1,232 @@
+{
+ "features": [
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T07:20:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T07:15:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T07:10:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T07:05:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T07:00:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T06:55:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T06:53:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16.1,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T06:45:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T06:35:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T05:53:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 16.7,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T05:50:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 17,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KLAX",
+    "timestamp": "2026-12-03T05:45:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 17,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  }
+ ]
+}

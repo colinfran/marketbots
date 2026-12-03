@@ -1,0 +1,29 @@
+{
+ "events": [
+  {
+   "exchange": "kalshi",
+   "series_symbol": "KXNFLGAME",
+   "subtitle": "JAC vs BAL (Nov 5)",
+   "symbol": "KXNFLGAME-26NOV05JACBAL",
+   "title": "Jacksonville vs Baltimore",
+   "updated_at": "2026-11-06T04:08:15.594091Z"
+  },
+  {
+   "exchange": "kalshi",
+   "series_symbol": "KXNFLGAME",
+   "subtitle": "CIN vs ATL (Nov 8)",
+   "symbol": "KXNFLGAME-26NOV08CINATL",
+   "title": "Cincinnati vs Atlanta",
+   "updated_at": "2026-11-08T17:36:29.819223Z"
+  },
+  {
+   "exchange": "kalshi",
+   "series_symbol": "KXNFLGAME",
+   "subtitle": "DET vs MIA (Nov 8)",
+   "symbol": "KXNFLGAME-26NOV08DETMIA",
+   "title": "Detroit vs Miami",
+   "updated_at": "2026-11-08T20:50:57.582142Z"
+  }
+ ],
+ "next_page_token": null
+}

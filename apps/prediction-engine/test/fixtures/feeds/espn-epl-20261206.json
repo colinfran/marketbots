@@ -1,0 +1,448 @@
+{
+ "leagues": [
+  {
+   "id": "700",
+   "name": "English Premier League",
+   "abbreviation": "Premier League",
+   "slug": "eng.1"
+  }
+ ],
+ "events": [
+  {
+   "id": "401879212",
+   "date": "2026-12-06T14:00Z",
+   "name": "Fulham at Everton",
+   "shortName": "FUL @ EVE",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 9:00 AM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401879212",
+     "date": "2026-12-06T14:00Z",
+     "neutralSite": null,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 9:00 AM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "368",
+        "abbreviation": "EVE",
+        "displayName": "Everton",
+        "shortDisplayName": "Everton",
+        "location": "Everton",
+        "name": "Everton"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "370",
+        "abbreviation": "FUL",
+        "displayName": "Fulham",
+        "shortDisplayName": "Fulham",
+        "location": "Fulham",
+        "name": "Fulham"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "overUnder": 2.5,
+       "provider": {
+        "id": "100",
+        "name": "DraftKings",
+        "priority": 1,
+        "displayName": "DraftKings"
+       },
+       "drawOdds": {
+        "moneyLine": 240
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "open": {
+          "line": "o2.5",
+          "odds": "-110"
+         },
+         "close": {
+          "line": "o2.5",
+          "odds": "-110"
+         }
+        },
+        "under": {
+         "open": {
+          "line": "u2.5",
+          "odds": "-115"
+         },
+         "close": {
+          "line": "u2.5",
+          "odds": "-115"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "open": {
+          "line": "-0.5",
+          "odds": "+120"
+         },
+         "close": {
+          "line": "-0.5",
+          "odds": "+125"
+         }
+        },
+        "away": {
+         "open": {
+          "line": "+0.5",
+          "odds": "-175"
+         },
+         "close": {
+          "line": "+0.5",
+          "odds": "-180"
+         }
+        }
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "open": {
+          "odds": "+130"
+         },
+         "close": {
+          "odds": "+140"
+         }
+        },
+        "away": {
+         "open": {
+          "odds": "+200"
+         },
+         "close": {
+          "odds": "+190"
+         }
+        },
+        "draw": {
+         "open": {
+          "odds": "+245"
+         },
+         "close": {
+          "odds": "+240"
+         }
+        }
+       },
+       "details": "EVE +140"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878748",
+   "date": "2026-12-06T14:00Z",
+   "name": "Sunderland at Newcastle United",
+   "shortName": "SUN @ NEW",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 9:00 AM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401878748",
+     "date": "2026-12-06T14:00Z",
+     "neutralSite": null,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 9:00 AM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "361",
+        "abbreviation": "NEW",
+        "displayName": "Newcastle United",
+        "shortDisplayName": "Newcastle",
+        "location": "Newcastle United",
+        "name": "Newcastle United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "366",
+        "abbreviation": "SUN",
+        "displayName": "Sunderland",
+        "shortDisplayName": "Sunderland",
+        "location": "Sunderland",
+        "name": "Sunderland"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "overUnder": 2.5,
+       "provider": {
+        "id": "100",
+        "name": "DraftKings",
+        "priority": 1
+       },
+       "drawOdds": {
+        "moneyLine": 280
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "open": {
+          "line": "o2.5",
+          "odds": "-135"
+         },
+         "close": {
+          "line": "o2.5",
+          "odds": "-130"
+         }
+        },
+        "under": {
+         "open": {
+          "line": "u2.5",
+          "odds": "+100"
+         },
+         "close": {
+          "line": "u2.5",
+          "odds": "+100"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "open": {
+          "line": "-0.5",
+          "odds": "-120"
+         },
+         "close": {
+          "line": "-0.5",
+          "odds": "-150"
+         }
+        },
+        "away": {
+         "open": {
+          "line": "+0.5",
+          "odds": "-120"
+         },
+         "close": {
+          "line": "+0.5",
+          "odds": "+105"
+         }
+        }
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "open": {
+          "odds": "-110"
+         },
+         "close": {
+          "odds": "-135"
+         }
+        },
+        "away": {
+         "open": {
+          "odds": "+280"
+         },
+         "close": {
+          "odds": "+360"
+         }
+        },
+        "draw": {
+         "open": {
+          "odds": "+265"
+         },
+         "close": {
+          "odds": "+280"
+         }
+        }
+       },
+       "details": "NEW -135"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879209",
+   "date": "2026-12-06T16:30Z",
+   "name": "Arsenal at Tottenham Hotspur",
+   "shortName": "ARS @ TOT",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 11:30 AM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401879209",
+     "date": "2026-12-06T16:30Z",
+     "neutralSite": null,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 11:30 AM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "367",
+        "abbreviation": "TOT",
+        "displayName": "Tottenham Hotspur",
+        "shortDisplayName": "Spurs",
+        "location": "Tottenham Hotspur",
+        "name": "Tottenham Hotspur"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "359",
+        "abbreviation": "ARS",
+        "displayName": "Arsenal",
+        "shortDisplayName": "Arsenal",
+        "location": "Arsenal",
+        "name": "Arsenal"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "overUnder": 2.5,
+       "provider": {
+        "id": "100",
+        "name": "DraftKings",
+        "priority": 1
+       },
+       "drawOdds": {
+        "moneyLine": 250
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "open": {
+          "line": "o2.5",
+          "odds": "-120"
+         },
+         "close": {
+          "line": "o2.5",
+          "odds": "-115"
+         }
+        },
+        "under": {
+         "open": {
+          "line": "u2.5",
+          "odds": "-110"
+         },
+         "close": {
+          "line": "u2.5",
+          "odds": "-110"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "open": {
+          "line": "+0.5",
+          "odds": "-135"
+         },
+         "close": {
+          "line": "+0.5",
+          "odds": "-135"
+         }
+        },
+        "away": {
+         "open": {
+          "line": "-0.5",
+          "odds": "-105"
+         },
+         "close": {
+          "line": "-0.5",
+          "odds": "-105"
+         }
+        }
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "open": {
+          "odds": "+245"
+         },
+         "close": {
+          "odds": "+255"
+         }
+        },
+        "away": {
+         "open": {
+          "odds": "+105"
+         },
+         "close": {
+          "odds": "+105"
+         }
+        },
+        "draw": {
+         "open": {
+          "odds": "+260"
+         },
+         "close": {
+          "odds": "+250"
+         }
+        }
+       },
+       "details": "ARS +105"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,206 @@
+{
+  "market_tz": "America/New_York",
+  "fee_per_contract": 0.02,
+  "order_prefix": "pmb-",
+  "outcomes": [
+    "yes",
+    "no"
+  ],
+  "categories": [
+    "sports",
+    "politics",
+    "elections",
+    "economics",
+    "weather",
+    "entertainment",
+    "crypto",
+    "financials",
+    "commodities",
+    "science",
+    "mentions",
+    "world",
+    "companies",
+    "health",
+    "other"
+  ],
+  "category_labels": {
+    "sports": "Sports",
+    "politics": "Politics",
+    "elections": "Elections",
+    "economics": "Economics",
+    "weather": "Weather",
+    "entertainment": "Entertainment",
+    "crypto": "Crypto",
+    "financials": "Financials",
+    "commodities": "Commodities",
+    "science": "Science & tech",
+    "mentions": "Mentions",
+    "world": "World",
+    "companies": "Companies",
+    "health": "Health",
+    "other": "Other"
+  },
+  "models": [
+    "sports",
+    "weather",
+    "levels",
+    "agent"
+  ],
+  "model_labels": {
+    "sports": "Sportsbook consensus",
+    "weather": "Weather ensemble",
+    "levels": "Volatility model",
+    "agent": "The agent"
+  },
+  "entity_kinds": [
+    "team",
+    "person",
+    "city",
+    "asset",
+    "org",
+    "topic"
+  ],
+  "sports_leagues": [
+    "nfl",
+    "ncaaf",
+    "nba",
+    "ncaab",
+    "wncaab",
+    "nhl",
+    "mlb",
+    "epl",
+    "laliga",
+    "seriea",
+    "bundesliga",
+    "ligue1",
+    "mls",
+    "ucl",
+    "ligamx"
+  ],
+  "margin_sd": {
+    "nfl": 13.5,
+    "ncaaf": 15.5,
+    "nba": 12,
+    "ncaab": 11,
+    "nhl": 2.3,
+    "mlb": 4.2,
+    "soccer": 1.8
+  },
+  "total_sd": {
+    "nfl": 13.5,
+    "ncaaf": 16,
+    "nba": 18,
+    "ncaab": 15,
+    "nhl": 2.2,
+    "mlb": 4.3,
+    "soccer": 1.7
+  },
+  "calibration_horizons_h": [
+    1,
+    6,
+    24,
+    48
+  ],
+  "calibration_series": {
+    "sports": [
+      "KXNFLGAME",
+      "KXNFLSPREAD",
+      "KXNFLTOTAL",
+      "KXNBAGAME",
+      "KXNHLGAME",
+      "KXNCAAFGAME",
+      "KXNCAAMBGAME",
+      "KXEPLGAME",
+      "KXUFCFIGHT",
+      "KXCS2GAME",
+      "KXITFMATCH",
+      "KXATPCHALLENGERMATCH",
+      "KXLALIGAGAME",
+      "KXNFLTD"
+    ],
+    "weather": [
+      "KXHIGHNY",
+      "KXHIGHCHI",
+      "KXHIGHLAX",
+      "KXHIGHMIA",
+      "KXHIGHDEN",
+      "KXHIGHAUS",
+      "KXHIGHPHIL",
+      "KXRAIN"
+    ],
+    "crypto": [
+      "KXBTCD",
+      "KXETHD"
+    ],
+    "financials": [
+      "KXINXU",
+      "KXNASDAQ100U"
+    ],
+    "economics": [
+      "KXAAAGASW",
+      "KXCPI",
+      "KXFED",
+      "KXJOBLESS"
+    ],
+    "entertainment": [
+      "KXRT",
+      "KXSPOTIFYD",
+      "KXNETFLIXRANKMOVIE"
+    ],
+    "politics": [
+      "KXTRUMPSAY",
+      "KXHORMUZWEEKLY",
+      "KXAPPROVAL"
+    ]
+  },
+  "patterns": {
+    "model_id": "/^local\\/[a-z0-9][a-z0-9.\\-]*$/",
+    "market_ticker": "/^[A-Z0-9][A-Z0-9._-]{1,79}$/"
+  },
+  "wire_kinds": [
+    "news",
+    "filing",
+    "venue",
+    "macro",
+    "derivatives",
+    "anomaly",
+    "calendar",
+    "sentiment"
+  ],
+  "category_base": {
+    "injury": 80,
+    "election_result": 80,
+    "legal_ruling": 70,
+    "suspension": 70,
+    "lineup": 65,
+    "game_result": 60,
+    "policy_statement": 60,
+    "macro_release": 55,
+    "weather_alert": 55,
+    "trade_signing": 50,
+    "coaching_change": 50,
+    "poll": 50,
+    "forecast_change": 45,
+    "line_move": 45,
+    "odds_swing": 40,
+    "venue_outage": 40,
+    "award": 40,
+    "launch": 35,
+    "entertainment": 30,
+    "sentiment_spike": 30,
+    "venue_status": 20,
+    "general": 10
+  },
+  "tier_factor": {
+    "1": 1,
+    "2": 0.85,
+    "3": 0.6
+  },
+  "notable_reasons": [
+    "triggered",
+    "held",
+    "focus",
+    "market",
+    "cited"
+  ]
+}

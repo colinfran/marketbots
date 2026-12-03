@@ -1,0 +1,525 @@
+{
+  "event_schema_version": 1,
+  "stream_protocol_version": 1,
+  "stream_token_ttl_seconds": 60,
+  "event_types": [
+    {
+      "type": "engine.started",
+      "data_keys": [
+        "version",
+        "instance"
+      ]
+    },
+    {
+      "type": "engine.stopping",
+      "data_keys": [
+        "reason"
+      ]
+    },
+    {
+      "type": "engine.status",
+      "data_keys": [
+        "status",
+        "kill_switch",
+        "reason?"
+      ]
+    },
+    {
+      "type": "engine.heartbeat",
+      "data_keys": [
+        "status",
+        "cycle_state",
+        "ws_clients",
+        "uptime_s",
+        "ai_calls_today"
+      ]
+    },
+    {
+      "type": "market.ticker",
+      "data_keys": [
+        "symbol",
+        "price",
+        "bid",
+        "ask",
+        "change"
+      ]
+    },
+    {
+      "type": "market.universe",
+      "data_keys": [
+        "markets",
+        "tradable",
+        "modeled",
+        "with_edge"
+      ]
+    },
+    {
+      "type": "broker.connected",
+      "data_keys": [
+        "channel"
+      ]
+    },
+    {
+      "type": "broker.disconnected",
+      "data_keys": [
+        "channel",
+        "reason"
+      ]
+    },
+    {
+      "type": "ai.decision.proposed",
+      "data_keys": [
+        "decision_id",
+        "symbol",
+        "outcome",
+        "action",
+        "decider",
+        "probability",
+        "conviction",
+        "rationale"
+      ]
+    },
+    {
+      "type": "risk.checked",
+      "data_keys": [
+        "decision_id",
+        "symbol",
+        "action",
+        "approved",
+        "reasons",
+        "checks",
+        "qty",
+        "notional_usd"
+      ]
+    },
+    {
+      "type": "decision.result",
+      "data_keys": [
+        "decision_id",
+        "symbol",
+        "action",
+        "status",
+        "reason"
+      ]
+    },
+    {
+      "type": "order.submitted",
+      "data_keys": [
+        "order_id",
+        "symbol",
+        "outcome",
+        "side",
+        "qty",
+        "limit_price",
+        "time_in_force",
+        "purpose"
+      ]
+    },
+    {
+      "type": "order.updated",
+      "data_keys": [
+        "order_id",
+        "symbol",
+        "status",
+        "filled_qty"
+      ]
+    },
+    {
+      "type": "order.filled",
+      "data_keys": [
+        "order_id",
+        "symbol",
+        "outcome",
+        "side",
+        "qty",
+        "price",
+        "partial"
+      ]
+    },
+    {
+      "type": "order.canceled",
+      "data_keys": [
+        "order_id",
+        "symbol",
+        "reason"
+      ]
+    },
+    {
+      "type": "order.rejected",
+      "data_keys": [
+        "order_id",
+        "symbol",
+        "reason"
+      ]
+    },
+    {
+      "type": "position.opened",
+      "data_keys": [
+        "symbol",
+        "outcome",
+        "qty",
+        "price",
+        "decider"
+      ]
+    },
+    {
+      "type": "position.closed",
+      "data_keys": [
+        "symbol",
+        "outcome",
+        "realized_pnl_usd",
+        "return_pct",
+        "reason"
+      ]
+    },
+    {
+      "type": "position.settled",
+      "data_keys": [
+        "symbol",
+        "outcome",
+        "result",
+        "won",
+        "qty",
+        "payout_usd",
+        "pnl_usd"
+      ]
+    },
+    {
+      "type": "model.edge",
+      "data_keys": [
+        "symbol",
+        "model",
+        "p_yes",
+        "outcome",
+        "price",
+        "edge",
+        "confidence",
+        "acted",
+        "reason"
+      ]
+    },
+    {
+      "type": "command.received",
+      "data_keys": [
+        "command_id",
+        "type"
+      ]
+    },
+    {
+      "type": "command.completed",
+      "data_keys": [
+        "command_id",
+        "type",
+        "result"
+      ]
+    },
+    {
+      "type": "command.failed",
+      "data_keys": [
+        "command_id",
+        "type",
+        "error"
+      ]
+    },
+    {
+      "type": "summary.periodic",
+      "data_keys": [
+        "equity_usd",
+        "day_pnl_usd",
+        "day_pnl_pct",
+        "total_return_pct",
+        "positions",
+        "exposure_usd"
+      ]
+    },
+    {
+      "type": "daily.stats",
+      "data_keys": [
+        "day",
+        "pnl",
+        "pnl_pct",
+        "settled",
+        "won"
+      ]
+    },
+    {
+      "type": "wire.item",
+      "data_keys": [
+        "id",
+        "source",
+        "tier",
+        "kind",
+        "category",
+        "title",
+        "url",
+        "symbols",
+        "severity",
+        "first_seen_at",
+        "notable",
+        "notable_reasons"
+      ]
+    },
+    {
+      "type": "wire.notable",
+      "data_keys": [
+        "id",
+        "reason",
+        "notable_reasons",
+        "title",
+        "symbols",
+        "severity"
+      ]
+    },
+    {
+      "type": "wire.trigger",
+      "data_keys": [
+        "trigger_id",
+        "rule",
+        "action",
+        "status",
+        "reason",
+        "symbols",
+        "severity",
+        "item_ids"
+      ]
+    },
+    {
+      "type": "wire.source",
+      "data_keys": [
+        "id",
+        "state",
+        "error"
+      ]
+    },
+    {
+      "type": "agent.woke",
+      "data_keys": [
+        "episode_id",
+        "priority",
+        "subject",
+        "kinds",
+        "observations",
+        "reasons"
+      ]
+    },
+    {
+      "type": "agent.step",
+      "data_keys": [
+        "episode_id",
+        "step",
+        "kind",
+        "tool",
+        "purpose",
+        "result",
+        "ms",
+        "tokens_per_s"
+      ]
+    },
+    {
+      "type": "agent.answered",
+      "data_keys": [
+        "episode_id",
+        "status",
+        "subject",
+        "priority",
+        "reply",
+        "actions",
+        "watches",
+        "notes",
+        "steps",
+        "duration_ms"
+      ]
+    },
+    {
+      "type": "agent.watch",
+      "data_keys": [
+        "watch_id",
+        "status",
+        "kind",
+        "symbol",
+        "note"
+      ]
+    },
+    {
+      "type": "agent.breaker",
+      "data_keys": [
+        "name",
+        "detail"
+      ]
+    },
+    {
+      "type": "llm.call",
+      "data_keys": [
+        "call_id",
+        "kind",
+        "label",
+        "model",
+        "subject",
+        "episode_id",
+        "step",
+        "started_at"
+      ]
+    },
+    {
+      "type": "llm.delta",
+      "data_keys": [
+        "full",
+        "calls"
+      ]
+    },
+    {
+      "type": "llm.done",
+      "data_keys": [
+        "call_id",
+        "ok",
+        "error",
+        "ms",
+        "prompt_tokens",
+        "completion_tokens",
+        "tokens_per_s"
+      ]
+    },
+    {
+      "type": "llm.status",
+      "data_keys": [
+        "ok",
+        "error",
+        "slots"
+      ]
+    },
+    {
+      "type": "error",
+      "data_keys": [
+        "scope",
+        "message"
+      ]
+    },
+    {
+      "type": "alert",
+      "data_keys": [
+        "level",
+        "title",
+        "message"
+      ]
+    }
+  ],
+  "owner_only": [
+    "command.received",
+    "command.completed",
+    "command.failed",
+    "error"
+  ],
+  "ephemeral": [
+    "market.ticker",
+    "engine.heartbeat",
+    "llm.call",
+    "llm.delta",
+    "llm.done",
+    "llm.status"
+  ],
+  "envelope_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "v": {
+        "type": "number"
+      },
+      "seq": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "ts": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "level": {
+        "type": "string",
+        "enum": [
+          "debug",
+          "info",
+          "warn",
+          "error"
+        ]
+      },
+      "visibility": {
+        "type": "string",
+        "enum": [
+          "public",
+          "owner"
+        ]
+      },
+      "summary": {
+        "type": "string"
+      },
+      "instrument": {
+        "type": "string"
+      },
+      "cycle_id": {
+        "type": "string"
+      },
+      "data": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "required": [
+      "v",
+      "seq",
+      "ts",
+      "type",
+      "level",
+      "visibility",
+      "summary",
+      "data"
+    ]
+  },
+  "client_frame_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "auth"
+          },
+          "token": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "token"
+        ]
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "pong"
+          },
+          "t": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    ]
+  }
+}

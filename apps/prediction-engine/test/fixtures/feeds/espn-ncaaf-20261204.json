@@ -1,0 +1,342 @@
+{
+ "leagues": [
+  {
+   "id": "23",
+   "name": "NCAA - Football",
+   "abbreviation": "NCAAF",
+   "slug": "college-football"
+  }
+ ],
+ "events": [
+  {
+   "id": "401869533",
+   "date": "2026-12-05T01:00Z",
+   "name": "Texas Tech Red Raiders at Utah Utes",
+   "shortName": "TTU VS UTAH",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Fri, December 4th at 8:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401869533",
+     "date": "2026-12-05T01:00Z",
+     "neutralSite": true,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Fri, December 4th at 8:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "254",
+        "abbreviation": "UTAH",
+        "displayName": "Utah Utes",
+        "shortDisplayName": "Utah",
+        "location": "Utah",
+        "name": "Utes"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "2641",
+        "abbreviation": "TTU",
+        "displayName": "Texas Tech Red Raiders",
+        "shortDisplayName": "Texas Tech",
+        "location": "Texas Tech",
+        "name": "Red Raiders"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "provider": {
+        "id": "100",
+        "name": "Draft Kings",
+        "priority": 1
+       },
+       "details": "UTAH -2.5",
+       "overUnder": 61.5,
+       "spread": -2.5,
+       "awayTeamOdds": {
+        "favorite": false,
+        "underdog": true,
+        "team": {
+         "id": "2641",
+         "uid": "s:20~l:23~t:2641",
+         "abbreviation": "TTU",
+         "name": "Red Raiders",
+         "displayName": "Texas Tech Red Raiders"
+        },
+        "favoriteAtOpen": false
+       },
+       "homeTeamOdds": {
+        "favorite": true,
+        "underdog": false,
+        "team": {
+         "id": "254",
+         "uid": "s:20~l:23~t:254",
+         "abbreviation": "UTAH",
+         "name": "Utes",
+         "displayName": "Utah Utes"
+        },
+        "favoriteAtOpen": true
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "close": {
+          "odds": "-135"
+         },
+         "open": {
+          "odds": "-130"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "+114"
+         },
+         "open": {
+          "odds": "+110"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "close": {
+          "line": "-2.5",
+          "odds": "-115"
+         },
+         "open": {
+          "line": "-2.5",
+          "odds": "-110"
+         }
+        },
+        "away": {
+         "close": {
+          "line": "+2.5",
+          "odds": "-105"
+         },
+         "open": {
+          "line": "+2.5",
+          "odds": "-110"
+         }
+        }
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "close": {
+          "line": "o61.5",
+          "odds": "-112"
+         },
+         "open": {
+          "line": "o56.5",
+          "odds": "-110"
+         }
+        },
+        "under": {
+         "close": {
+          "line": "u61.5",
+          "odds": "-108"
+         },
+         "open": {
+          "line": "u56.5",
+          "odds": "-110"
+         }
+        }
+       },
+       "header": {
+        "text": "Game Odds"
+       },
+       "footer": {
+        "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401874049",
+   "date": "2026-12-05T02:00Z",
+   "name": "North Dakota State Bison at New Mexico Lobos",
+   "shortName": "NDSU @ UNM",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Fri, December 4th at 9:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401874049",
+     "date": "2026-12-05T02:00Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Fri, December 4th at 9:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "167",
+        "abbreviation": "UNM",
+        "displayName": "New Mexico Lobos",
+        "shortDisplayName": "New Mexico",
+        "location": "New Mexico",
+        "name": "Lobos"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "2449",
+        "abbreviation": "NDSU",
+        "displayName": "North Dakota State Bison",
+        "shortDisplayName": "N Dakota St",
+        "location": "North Dakota State",
+        "name": "Bison"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "provider": {
+        "id": "100",
+        "name": "Draft Kings",
+        "priority": 1
+       },
+       "details": "UNM -7",
+       "overUnder": 39.5,
+       "spread": -7.0,
+       "awayTeamOdds": {
+        "favorite": false,
+        "underdog": true,
+        "team": {
+         "id": "2449",
+         "uid": "s:20~l:23~t:2449",
+         "abbreviation": "NDSU",
+         "name": "Bison",
+         "displayName": "North Dakota State Bison"
+        },
+        "favoriteAtOpen": false
+       },
+       "homeTeamOdds": {
+        "favorite": true,
+        "underdog": false,
+        "team": {
+         "id": "167",
+         "uid": "s:20~l:23~t:167",
+         "abbreviation": "UNM",
+         "name": "Lobos",
+         "displayName": "New Mexico Lobos"
+        },
+        "favoriteAtOpen": true
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "close": {
+          "odds": "-285"
+         },
+         "open": {
+          "odds": "-245"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "+230"
+         },
+         "open": {
+          "odds": "+200"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "close": {
+          "line": "-7",
+          "odds": "-115"
+         },
+         "open": {
+          "line": "-7.5",
+          "odds": "-105"
+         }
+        },
+        "away": {
+         "close": {
+          "line": "+7",
+          "odds": "-105"
+         },
+         "open": {
+          "line": "+7.5",
+          "odds": "-115"
+         }
+        }
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "close": {
+          "line": "o39.5",
+          "odds": "-110"
+         },
+         "open": {
+          "line": "o43.5",
+          "odds": "-118"
+         }
+        },
+        "under": {
+         "close": {
+          "line": "u39.5",
+          "odds": "-110"
+         },
+         "open": {
+          "line": "u43.5",
+          "odds": "-102"
+         }
+        }
+       },
+       "header": {
+        "text": "Game Odds"
+       },
+       "footer": {
+        "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

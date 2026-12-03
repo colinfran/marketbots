@@ -1,0 +1,104 @@
+{
+  "defaults": {
+    "ok": true,
+    "equals_input": true
+  },
+  "wire.thresholds not ascending": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "wire.thresholds",
+        "code": "custom",
+        "message": "thresholds must ascend: annotate < review < evaluate < critical"
+      }
+    ]
+  },
+  "wire.summaries.pause_hours across midnight": {
+    "ok": true,
+    "equals_input": true
+  },
+  "risk.min_price >= max_price": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "risk.min_price",
+        "code": "custom",
+        "message": "min_price must be below max_price"
+      }
+    ]
+  },
+  "risk.max_position_pct > max_event_pct": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "risk.max_position_pct",
+        "code": "custom",
+        "message": "max_position_pct can't exceed max_event_pct"
+      }
+    ]
+  },
+  "risk.max_event_pct > max_category_pct": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "risk.max_event_pct",
+        "code": "custom",
+        "message": "max_event_pct can't exceed max_category_pct"
+      }
+    ]
+  },
+  "edge.review_above <= core_min": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "edge.review_above",
+        "code": "custom",
+        "message": "review_above must be above core_min"
+      }
+    ]
+  },
+  "core.skill_min_forecasts > skill_window": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "core.skill_min_forecasts",
+        "code": "custom",
+        "message": "skill_min_forecasts can't exceed skill_window"
+      }
+    ]
+  },
+  "duplicate categories": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "universe.categories",
+        "code": "custom",
+        "message": "duplicate categories"
+      }
+    ]
+  },
+  "duplicate leagues": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "models.sports.leagues",
+        "code": "custom",
+        "message": "duplicate leagues"
+      }
+    ]
+  },
+  "kelly_fraction above 1": {
+    "ok": false,
+    "issues": [
+      {
+        "path": "risk.kelly_fraction",
+        "code": "too_big",
+        "message": "Too big: expected number to be <=1"
+      }
+    ]
+  },
+  "unknown keys are dropped": {
+    "ok": true,
+    "equals_input": false
+  }
+}

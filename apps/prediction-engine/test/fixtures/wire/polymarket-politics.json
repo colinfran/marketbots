@@ -1,0 +1,250 @@
+[
+ {
+  "id": "81557",
+  "slug": "who-will-be-the-next-prime-minister-of-israel-after-the-next-election",
+  "title": "Prime Minister of Israel after the next election?",
+  "markets": [
+   {
+    "id": "682705",
+    "question": "Will Benjamin Netanyahu be the next Prime Minister of Israel?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.127\", \"0.873\"]",
+    "liquidityNum": 188278.70585,
+    "volume24hr": 538028.956124,
+    "active": true,
+    "closed": false,
+    "endDate": "2026-10-28T03:59:00Z"
+   },
+   {
+    "id": "682706",
+    "question": "Will Naftali Bennett be the next Prime Minister of Israel?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.0095\", \"0.9905\"]",
+    "liquidityNum": 137611.38787,
+    "volume24hr": 229060.321667,
+    "active": true,
+    "closed": false,
+    "endDate": "2026-10-28T03:59:00Z"
+   },
+   {
+    "id": "682707",
+    "question": "Will Yair Lapid be the next Prime Minister of Israel?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.0005\", \"0.9995\"]",
+    "liquidityNum": 120964.2527,
+    "volume24hr": 11995,
+    "active": true,
+    "closed": false,
+    "endDate": "2026-10-28T03:59:00Z"
+   },
+   {
+    "id": "682708",
+    "question": "Will Gadi Eizenkot be the next Prime Minister of Israel?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.8485\", \"0.1515\"]",
+    "liquidityNum": 61105.95407,
+    "volume24hr": 222516.68800199998,
+    "active": true,
+    "closed": false,
+    "endDate": "2026-10-28T03:59:00Z"
+   },
+   {
+    "id": "682709",
+    "question": "Will Benny Gantz be the next Prime Minister of Israel?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.0005\", \"0.9995\"]",
+    "liquidityNum": 89406.15727,
+    "volume24hr": 21020,
+    "active": true,
+    "closed": false,
+    "endDate": "2026-10-28T03:59:00Z"
+   }
+  ]
+ },
+ {
+  "id": "79987",
+  "slug": "next-french-presidential-election",
+  "title": "Next French Presidential Election",
+  "markets": [
+   {
+    "id": "679018",
+    "question": "Will Marine Le Pen win the 2027 French presidential election?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.4775\", \"0.5225\"]",
+    "liquidityNum": 576580.08686,
+    "volume24hr": 142280.727985,
+    "active": true,
+    "closed": false,
+    "endDate": "2027-04-19T03:59:00Z"
+   },
+   {
+    "id": "679019",
+    "question": "Will Jordan Bardella win the 2027 French presidential election?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.0115\", \"0.9885\"]",
+    "liquidityNum": 295003.1649,
+    "volume24hr": 16671.157897,
+    "active": true,
+    "closed": false,
+    "endDate": "2027-04-19T03:59:00Z"
+   },
+   {
+    "id": "679020",
+    "question": "Will Éric Zemmour win the 2027 French presidential election?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.0015\", \"0.9985\"]",
+    "liquidityNum": 810363.02445,
+    "volume24hr": 26417.143,
+    "active": true,
+    "closed": false,
+    "endDate": "2027-04-19T03:59:00Z"
+   },
+   {
+    "id": "679021",
+    "question": "Will Édouard Philippe win the 2027 French presidential election?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.0195\", \"0.9805\"]",
+    "liquidityNum": 298428.75244,
+    "volume24hr": 90961.690654,
+    "active": true,
+    "closed": false,
+    "endDate": "2027-04-19T03:59:00Z"
+   },
+   {
+    "id": "679022",
+    "question": "Will David Lisnard win the 2027 French presidential election?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.2665\", \"0.7335\"]",
+    "liquidityNum": 442808.58435,
+    "volume24hr": 98691.04388600001,
+    "active": true,
+    "closed": false,
+    "endDate": "2027-04-19T03:59:00Z"
+   }
+  ]
+ },
+ {
+  "id": "1451173",
+  "slug": "elon-musk-of-tweets-november-27-december-4-2026",
+  "title": "Elon Musk # tweets November 27 - December 4, 2026?",
+  "markets": [
+   {
+    "id": "7301876",
+    "question": "Will Elon Musk post 0-19 tweets from November 27 to December 4, 2026?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "liquidityNum": 0,
+    "volume24hr": null,
+    "active": true,
+    "closed": true,
+    "endDate": "2026-12-04T17:00:00Z"
+   },
+   {
+    "id": "7301878",
+    "question": "Will Elon Musk post 20-39 tweets from November 27 to December 4, 2026?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "liquidityNum": 0,
+    "volume24hr": null,
+    "active": true,
+    "closed": true,
+    "endDate": "2026-12-04T17:00:00Z"
+   },
+   {
+    "id": "7301882",
+    "question": "Will Elon Musk post 40-59 tweets from November 27 to December 4, 2026?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "liquidityNum": 0,
+    "volume24hr": null,
+    "active": true,
+    "closed": true,
+    "endDate": "2026-12-04T17:00:00Z"
+   },
+   {
+    "id": "7301886",
+    "question": "Will Elon Musk post 60-79 tweets from November 27 to December 4, 2026?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "liquidityNum": 0,
+    "volume24hr": null,
+    "active": true,
+    "closed": true,
+    "endDate": "2026-12-04T17:00:00Z"
+   },
+   {
+    "id": "7301889",
+    "question": "Will Elon Musk post 80-99 tweets from November 27 to December 4, 2026?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "liquidityNum": 0,
+    "volume24hr": null,
+    "active": true,
+    "closed": true,
+    "endDate": "2026-12-04T17:00:00Z"
+   }
+  ]
+ },
+ {
+  "id": "1337182",
+  "slug": "us-x-iran-effective-ceasefire-begins-by-2-week-pause-20261108",
+  "title": "US x Iran Effective Ceasefire begins by...? (2 week pause)",
+  "markets": [
+   {
+    "id": "6831493",
+    "question": "US x Iran Effective Ceasefire by November 8?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "liquidityNum": null,
+    "volume24hr": null,
+    "active": true,
+    "closed": true,
+    "endDate": "2026-11-08T20:29:00Z"
+   },
+   {
+    "id": "6831494",
+    "question": "US x Iran Effective Ceasefire by November 15?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0\", \"1\"]",
+    "liquidityNum": null,
+    "volume24hr": null,
+    "active": true,
+    "closed": true,
+    "endDate": "2026-11-15T20:29:00Z"
+   },
+   {
+    "id": "6831495",
+    "question": "US x Iran Effective Ceasefire by November 22?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.0995\", \"0.9005\"]",
+    "liquidityNum": 31183.0915,
+    "volume24hr": 173257.733205,
+    "active": true,
+    "closed": false,
+    "endDate": "2026-11-22T20:29:00Z"
+   },
+   {
+    "id": "6831496",
+    "question": "US x Iran Effective Ceasefire by November 30?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.487\", \"0.513\"]",
+    "liquidityNum": 23083.7086,
+    "volume24hr": 110112.64025399998,
+    "active": true,
+    "closed": false,
+    "endDate": "2026-11-30T20:29:00Z"
+   },
+   {
+    "id": "6831497",
+    "question": "US x Iran Effective Ceasefire by December 31?",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.807\", \"0.193\"]",
+    "liquidityNum": 76827.7073,
+    "volume24hr": 79710.25301200002,
+    "active": true,
+    "closed": false,
+    "endDate": "2026-12-31T20:29:00Z"
+   }
+  ]
+ }
+]

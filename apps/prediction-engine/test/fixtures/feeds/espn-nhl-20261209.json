@@ -1,0 +1,180 @@
+{
+ "leagues": [
+  {
+   "id": "90",
+   "name": "National Hockey League",
+   "abbreviation": "NHL",
+   "slug": "nhl"
+  }
+ ],
+ "events": [
+  {
+   "id": "401892891",
+   "date": "2026-12-10T00:00Z",
+   "name": "Detroit Red Wings at New Jersey Devils",
+   "shortName": "DET @ NJ",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Wed, December 9th at 7:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892891",
+     "date": "2026-12-10T00:00Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Wed, December 9th at 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "11",
+        "abbreviation": "NJ",
+        "displayName": "New Jersey Devils",
+        "shortDisplayName": "Devils",
+        "location": "New Jersey",
+        "name": "Devils"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "5",
+        "abbreviation": "DET",
+        "displayName": "Detroit Red Wings",
+        "shortDisplayName": "Red Wings",
+        "location": "Detroit",
+        "name": "Red Wings"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  },
+  {
+   "id": "401892892",
+   "date": "2026-12-10T00:30Z",
+   "name": "Toronto Maple Leafs at Dallas Stars",
+   "shortName": "TOR @ DAL",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Wed, December 9th at 7:30 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892892",
+     "date": "2026-12-10T00:30Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Wed, December 9th at 7:30 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "9",
+        "abbreviation": "DAL",
+        "displayName": "Dallas Stars",
+        "shortDisplayName": "Stars",
+        "location": "Dallas",
+        "name": "Stars"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "21",
+        "abbreviation": "TOR",
+        "displayName": "Toronto Maple Leafs",
+        "shortDisplayName": "Maple Leafs",
+        "location": "Toronto",
+        "name": "Maple Leafs"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  },
+  {
+   "id": "401892893",
+   "date": "2026-12-10T02:30Z",
+   "name": "San Jose Sharks at Los Angeles Kings",
+   "shortName": "SJ @ LA",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Wed, December 9th at 9:30 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892893",
+     "date": "2026-12-10T02:30Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Wed, December 9th at 9:30 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "8",
+        "abbreviation": "LA",
+        "displayName": "Los Angeles Kings",
+        "shortDisplayName": "Kings",
+        "location": "Los Angeles",
+        "name": "Kings"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "18",
+        "abbreviation": "SJ",
+        "displayName": "San Jose Sharks",
+        "shortDisplayName": "Sharks",
+        "location": "San Jose",
+        "name": "Sharks"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  }
+ ]
+}

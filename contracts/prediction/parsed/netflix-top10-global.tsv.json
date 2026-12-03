@@ -1,0 +1,339 @@
+{
+  "fixture": "netflix-top10-global.tsv",
+  "parser": "parseNetflixTop10 + netflixItems (every index entity tracked)",
+  "rows": [
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 1,
+      "title": "Steps",
+      "views": 20500000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 2,
+      "title": "Guarding Stars",
+      "views": 17700000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 3,
+      "title": "The Mosquito Bowl",
+      "views": 13700000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 4,
+      "title": "Spider-Man: Brand New Day",
+      "views": 9500000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 5,
+      "title": "Dr. Seuss' The Grinch",
+      "views": 7000000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 6,
+      "title": "All for Christmas",
+      "views": 4600000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 7,
+      "title": "Rob Lowe: The Outsider",
+      "views": 4200000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 8,
+      "title": "Heartland",
+      "views": 4100000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 9,
+      "title": "Despicable Me 4",
+      "views": 2700000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (English)",
+      "rank": 10,
+      "title": "Insidious: Out of the Further",
+      "views": 2700000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 1,
+      "title": "The Hunchback, Soul of Paris",
+      "views": 9600000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 2,
+      "title": "Drishyam: The Conclusion",
+      "views": 4900000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 3,
+      "title": "Never Surrender",
+      "views": 3500000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 4,
+      "title": "Pacífico",
+      "views": 3400000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 5,
+      "title": "The Christmas Switch",
+      "views": 3300000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 6,
+      "title": "Chiara Ferragni: Front Facing",
+      "views": 3200000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 7,
+      "title": "Ādarsha Kutumbam House No: 47 - AK47",
+      "views": 2500000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 8,
+      "title": "The Child",
+      "views": 2400000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 9,
+      "title": "418",
+      "views": 2200000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "Films (Non-English)",
+      "rank": 10,
+      "title": "Collision Course",
+      "views": 1300000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 1,
+      "title": "The Trials of Karen Read: Season 1",
+      "views": 13000000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 2,
+      "title": "The Body: Season 1",
+      "views": 5700000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 3,
+      "title": "From: Season 1",
+      "views": 4400000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 4,
+      "title": "The Hunting Wives: Season 2",
+      "views": 4200000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 5,
+      "title": "Nate Bargatze: Good For Nathan",
+      "views": 3900000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 6,
+      "title": "Salish's 12 Games of Christmas: Season 1",
+      "views": 3600000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 7,
+      "title": "Danny Go!: Season 3",
+      "views": 2800000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 8,
+      "title": "Mark Rober's CrunchLabs: Season 6",
+      "views": 2400000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 9,
+      "title": "Black Doves: Season 2",
+      "views": 2400000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (English)",
+      "rank": 10,
+      "title": "Raw: November 23, 2026",
+      "views": 2200000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 1,
+      "title": "The Blue Road: Limited Series",
+      "views": 3600000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 2,
+      "title": "The Law of Beasts: Season 1",
+      "views": 2500000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 3,
+      "title": "The Empress: Season 3",
+      "views": 2200000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 4,
+      "title": "Always on Call: Season 1",
+      "views": 1900000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 5,
+      "title": "Toos: The Van der Valk Kidnapping: Limited Series",
+      "views": 1800000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 6,
+      "title": "Alicia's Law: Season 1",
+      "views": 1700000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 7,
+      "title": "Lupin: Part 4",
+      "views": 1600000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 8,
+      "title": "100 Days of Deception: Limited Series",
+      "views": 1500000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 9,
+      "title": "Stranded with my Mother-in-Law: Season 4",
+      "views": 1500000
+    },
+    {
+      "week": "2026-11-29",
+      "category": "TV (Non-English)",
+      "rank": 10,
+      "title": "Murder in Galicia: Limited Series",
+      "views": 1500000
+    }
+  ],
+  "output": [
+    {
+      "sourceId": "netflix:2026-11-29:Films (English)",
+      "title": "Netflix global Top 10, week of 2026-11-29, Films (English): 1. Steps (20.5M views), 2. Guarding Stars (17.7M views), 3. The Mosquito Bowl (13.7M views)",
+      "summary": "1. Steps; 2. Guarding Stars; 3. The Mosquito Bowl; 4. Spider-Man: Brand New Day; 5. Dr. Seuss' The Grinch; 6. All for Christmas; 7. Rob Lowe: The Outsider; 8. Heartland; 9. Despicable Me 4; 10. Insidious: Out of the Further",
+      "url": "https://www.netflix.com/tudum/top10",
+      "symbols": [
+        "topic:the-mosquito-bowl"
+      ],
+      "category": "entertainment",
+      "polarity": 0,
+      "meta": {
+        "week": "2026-11-29",
+        "list": "Films (English)"
+      }
+    },
+    {
+      "sourceId": "netflix:2026-11-29:Films (Non-English)",
+      "title": "Netflix global Top 10, week of 2026-11-29, Films (Non-English): 1. The Hunchback, Soul of Paris (9.6M views), 2. Drishyam: The Conclusion (4.9M views), 3. Never Surrender (3.5M views)",
+      "summary": "1. The Hunchback, Soul of Paris; 2. Drishyam: The Conclusion; 3. Never Surrender; 4. Pacífico; 5. The Christmas Switch; 6. Chiara Ferragni: Front Facing; 7. Ādarsha Kutumbam House No: 47 - AK47; 8. The Child; 9. 418; 10. Collision Course",
+      "url": "https://www.netflix.com/tudum/top10",
+      "category": "entertainment",
+      "polarity": 0,
+      "meta": {
+        "week": "2026-11-29",
+        "list": "Films (Non-English)"
+      }
+    },
+    {
+      "sourceId": "netflix:2026-11-29:TV (English)",
+      "title": "Netflix global Top 10, week of 2026-11-29, TV (English): 1. The Trials of Karen Read: Season 1 (13.0M views), 2. The Body: Season 1 (5.7M views), 3. From: Season 1 (4.4M views)",
+      "summary": "1. The Trials of Karen Read: Season 1; 2. The Body: Season 1; 3. From: Season 1; 4. The Hunting Wives: Season 2; 5. Nate Bargatze: Good For Nathan; 6. Salish's 12 Games of Christmas: Season 1; 7. Danny Go!: Season 3; 8. Mark Rober's CrunchLabs: Season 6; 9. Black Doves: Season 2; 10. Raw: November 23, 2026",
+      "url": "https://www.netflix.com/tudum/top10",
+      "category": "entertainment",
+      "polarity": 0,
+      "meta": {
+        "week": "2026-11-29",
+        "list": "TV (English)"
+      }
+    },
+    {
+      "sourceId": "netflix:2026-11-29:TV (Non-English)",
+      "title": "Netflix global Top 10, week of 2026-11-29, TV (Non-English): 1. The Blue Road: Limited Series (3.6M views), 2. The Law of Beasts: Season 1 (2.5M views), 3. The Empress: Season 3 (2.2M views)",
+      "summary": "1. The Blue Road: Limited Series; 2. The Law of Beasts: Season 1; 3. The Empress: Season 3; 4. Always on Call: Season 1; 5. Toos: The Van der Valk Kidnapping: Limited Series; 6. Alicia's Law: Season 1; 7. Lupin: Part 4; 8. 100 Days of Deception: Limited Series; 9. Stranded with my Mother-in-Law: Season 4; 10. Murder in Galicia: Limited Series",
+      "url": "https://www.netflix.com/tudum/top10",
+      "category": "entertainment",
+      "polarity": 0,
+      "meta": {
+        "week": "2026-11-29",
+        "list": "TV (Non-English)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+ "leagues": [
+  {
+   "abbreviation": "NFL",
+   "name": "National Football League"
+  }
+ ],
+ "events": [
+  {
+   "id": "401873096",
+   "date": "2026-12-04T01:15Z",
+   "name": "Kansas City Chiefs at Los Angeles Rams",
+   "shortName": "KC @ LAR",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Thu, December 3rd at 8:15 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401873096",
+     "date": "2026-12-04T01:15Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "winner": null,
+       "team": {
+        "id": "14",
+        "displayName": "Los Angeles Rams",
+        "abbreviation": "LAR",
+        "shortDisplayName": "Rams",
+        "location": "Los Angeles"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "winner": null,
+       "team": {
+        "id": "12",
+        "displayName": "Kansas City Chiefs",
+        "abbreviation": "KC",
+        "shortDisplayName": "Chiefs",
+        "location": "Kansas City"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "provider": {
+        "name": "Draft Kings"
+       },
+       "details": "KC -1.5",
+       "overUnder": 42.5,
+       "moneyline": {
+        "home": {
+         "close": {
+          "odds": "+102"
+         },
+         "open": {
+          "odds": "-192"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "-120"
+         },
+         "open": {
+          "odds": "+160"
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873098",
+   "date": "2026-12-06T18:00Z",
+   "name": "Detroit Lions at Atlanta Falcons",
+   "shortName": "DET @ ATL",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sun, December 6th at 1:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401873098",
+     "date": "2026-12-06T18:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "winner": null,
+       "team": {
+        "id": "1",
+        "displayName": "Atlanta Falcons",
+        "abbreviation": "ATL",
+        "shortDisplayName": "Falcons",
+        "location": "Atlanta"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "winner": null,
+       "team": {
+        "id": "8",
+        "displayName": "Detroit Lions",
+        "abbreviation": "DET",
+        "shortDisplayName": "Lions",
+        "location": "Detroit"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "provider": {
+        "name": "Draft Kings"
+       },
+       "details": "DET -4.5",
+       "overUnder": 54.5,
+       "moneyline": {
+        "home": {
+         "close": {
+          "odds": "+200"
+         },
+         "open": {
+          "odds": "+154"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "-242"
+         },
+         "open": {
+          "odds": "-185"
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873100",
+   "date": "2026-12-06T18:00Z",
+   "name": "Jacksonville Jaguars at Chicago Bears",
+   "shortName": "JAX @ CHI",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Sun, December 6th at 1:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401873100",
+     "date": "2026-12-06T18:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "winner": null,
+       "team": {
+        "id": "3",
+        "displayName": "Chicago Bears",
+        "abbreviation": "CHI",
+        "shortDisplayName": "Bears",
+        "location": "Chicago"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "winner": null,
+       "team": {
+        "id": "30",
+        "displayName": "Jacksonville Jaguars",
+        "abbreviation": "JAX",
+        "shortDisplayName": "Jaguars",
+        "location": "Jacksonville"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "provider": {
+        "name": "Draft Kings"
+       },
+       "details": "CHI -3",
+       "overUnder": 45.5,
+       "moneyline": {
+        "home": {
+         "close": {
+          "odds": "-157"
+         },
+         "open": {
+          "odds": "-142"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "+132"
+         },
+         "open": {
+          "odds": "+120"
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

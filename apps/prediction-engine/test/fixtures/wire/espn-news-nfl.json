@@ -1,0 +1,263 @@
+{
+ "header": "NFL News",
+ "articles": [
+  {
+   "id": 50670317,
+   "type": "HeadlineNews",
+   "headline": "Chargers QB Justin Herbert returns to practice on limited basis",
+   "description": "Chargers quarterback Justin Herbert returned to practice on a limited basis on Wednesday but still hasn't cleared concussion protocol.",
+   "published": "2026-12-03T02:27:46Z",
+   "lastModified": "2026-12-03T02:27:46Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/nfl/story/_/id/50670317/chargers-qb-justin-herbert-returns-practice-limited-basis"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "NFL"
+    },
+    {
+     "type": "team",
+     "description": "Los Angeles Chargers"
+    },
+    {
+     "type": "athlete",
+     "description": "Justin Herbert"
+    }
+   ]
+  },
+  {
+   "id": 50669454,
+   "type": "HeadlineNews",
+   "headline": "Back at work, Broncos lean on one another as they mourn, honor Jamar Cain",
+   "description": "Tributes to defensive line coach Jamar Cain could be seen throughout the Broncos' team complex Wednesday, when players spoke openly about how much he meant to them.",
+   "published": "2026-12-03T04:50:28Z",
+   "lastModified": "2026-12-03T04:50:28Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/nfl/story/_/id/50669454/broncos-lean-one-another-mourn-honor-jamar-cain"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "NFL"
+    },
+    {
+     "type": "team",
+     "description": "Denver Broncos"
+    }
+   ]
+  },
+  {
+   "id": 50667513,
+   "type": "Story",
+   "headline": "Taylor Swift talks Travis Kelce, wedding photos, first date in new interview",
+   "description": "Swift dished on a number of topics, including an amusing question she asked of Kelce on the newlywed couple's first date.",
+   "published": "2026-12-03T02:01:16Z",
+   "lastModified": "2026-12-03T02:01:16Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/nfl/story/_/id/50667513/taylor-swift-travis-kelce-wedding-photos-first-date"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "NFL"
+    },
+    {
+     "type": "team",
+     "description": "Kansas City Chiefs"
+    },
+    {
+     "type": "athlete",
+     "description": "Travis Kelce"
+    }
+   ]
+  },
+  {
+   "id": 50068479,
+   "type": "Story",
+   "headline": "2027 NFL draft rankings: Jordan Reid's top 50 prospects, scouting reports",
+   "description": "With the regular season over, Jordan Reid added 25 more prospect reports to his top-50 list. How does the class look less than six months out?",
+   "published": "2026-12-03T01:24:52Z",
+   "lastModified": "2026-12-03T01:24:52Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/nfl/draft2027/story/_/id/50068479/2027-nfl-draft-rankings-jordan-reid-top-prospects-players-positions"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "NFL Draft"
+    },
+    {
+     "type": "league",
+     "description": "NFL"
+    },
+    {
+     "type": "league",
+     "description": "NCAA Football"
+    },
+    {
+     "type": "team",
+     "description": "Ohio State Buckeyes"
+    },
+    {
+     "type": "team",
+     "description": "The Ohio State University"
+    },
+    {
+     "type": "team",
+     "description": "Notre Dame Fighting Irish"
+    },
+    {
+     "type": "team",
+     "description": "University of Notre Dame"
+    },
+    {
+     "type": "team",
+     "description": "Texas Longhorns"
+    },
+    {
+     "type": "team",
+     "description": "University of Texas"
+    },
+    {
+     "type": "team",
+     "description": "Ole Miss Rebels"
+    },
+    {
+     "type": "team",
+     "description": "University of Mississippi"
+    },
+    {
+     "type": "team",
+     "description": "Oregon Ducks"
+    },
+    {
+     "type": "team",
+     "description": "University of Oregon"
+    },
+    {
+     "type": "team",
+     "description": "Miami Hurricanes"
+    },
+    {
+     "type": "team",
+     "description": "University of Miami"
+    },
+    {
+     "type": "team",
+     "description": "Oklahoma State Cowboys"
+    },
+    {
+     "type": "team",
+     "description": "Oklahoma State University"
+    },
+    {
+     "type": "team",
+     "description": "Georgia Bulldogs"
+    },
+    {
+     "type": "team",
+     "description": "University of Georgia"
+    },
+    {
+     "type": "team",
+     "description": "Indiana Hoosiers"
+    },
+    {
+     "type": "team",
+     "description": "Indiana University"
+    },
+    {
+     "type": "team",
+     "description": "Alabama Crimson Tide"
+    },
+    {
+     "type": "team",
+     "description": "University of Alabama"
+    },
+    {
+     "type": "team",
+     "description": "Missouri Tigers"
+    },
+    {
+     "type": "team",
+     "description": "University of Missouri"
+    },
+    {
+     "type": "team",
+     "description": "LSU Tigers"
+    },
+    {
+     "type": "team",
+     "description": "Louisiana State University"
+    },
+    {
+     "type": "team",
+     "description": "Clemson Tigers"
+    },
+    {
+     "type": "team",
+     "description": "Clemson University"
+    }
+   ]
+  },
+  {
+   "id": 50668765,
+   "type": "HeadlineNews",
+   "headline": "Saints don't plan to put Tyler Shough on IR due to shoulder injury",
+   "description": "Kellen Moore said the Saints won't put QB Tyler Shough on injured reserve as he recovers from a shoulder injury.",
+   "published": "2026-12-03T00:04:49Z",
+   "lastModified": "2026-12-03T00:04:49Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/nfl/story/_/id/50668765/saints-plan-put-tyler-shough-shoulder-ir"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "NFL"
+    },
+    {
+     "type": "team",
+     "description": "New Orleans Saints"
+    },
+    {
+     "type": "athlete",
+     "description": "Tyler Shough"
+    }
+   ]
+  },
+  {
+   "id": 50668757,
+   "type": "HeadlineNews",
+   "headline": "Steelers extending stadium lease through 2045",
+   "description": "The Steelers' current lease at Acrisure Stadium expires in 2031. The team would spend $305 million on the renovation while the state would cover $150 million.",
+   "published": "2026-12-02T23:56:09Z",
+   "lastModified": "2026-12-02T23:56:09Z",
+   "links": {
+    "web": {
+     "href": "https://www.espn.com/nfl/story/_/id/50668757/steelers-extending-stadium-lease-2045-455m-renovation"
+    }
+   },
+   "categories": [
+    {
+     "type": "league",
+     "description": "NFL"
+    },
+    {
+     "type": "team",
+     "description": "Pittsburgh Steelers"
+    }
+   ]
+  }
+ ]
+}

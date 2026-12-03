@@ -1,0 +1,40 @@
+[
+ {
+  "id": "c1f7a3d0e5b14b8f9a2c6d4e8f0a1b23",
+  "sport_key": "basketball_nba",
+  "sport_title": "NBA",
+  "commence_time": "2026-12-07T00:00:00Z",
+  "home_team": "Minnesota Timberwolves",
+  "away_team": "Los Angeles Clippers",
+  "bookmakers": [
+   {"key": "draftkings", "title": "DraftKings", "last_update": "2026-12-03T07:58:11Z", "markets": [
+    {"key": "h2h", "last_update": "2026-12-03T07:58:11Z", "outcomes": [{"name": "Los Angeles Clippers", "price": 270}, {"name": "Minnesota Timberwolves", "price": -340}]},
+    {"key": "spreads", "last_update": "2026-12-03T07:58:11Z", "outcomes": [{"name": "Los Angeles Clippers", "price": -110, "point": 7.5}, {"name": "Minnesota Timberwolves", "price": -110, "point": -7.5}]},
+    {"key": "totals", "last_update": "2026-12-03T07:58:11Z", "outcomes": [{"name": "Over", "price": -112, "point": 221.5}, {"name": "Under", "price": -108, "point": 221.5}]}
+   ]},
+   {"key": "fanduel", "title": "FanDuel", "last_update": "2026-12-03T07:57:40Z", "markets": [
+    {"key": "h2h", "last_update": "2026-12-03T07:57:40Z", "outcomes": [{"name": "Los Angeles Clippers", "price": 280}, {"name": "Minnesota Timberwolves", "price": -360}]},
+    {"key": "spreads", "last_update": "2026-12-03T07:57:40Z", "outcomes": [{"name": "Los Angeles Clippers", "price": -108, "point": 7.5}, {"name": "Minnesota Timberwolves", "price": -112, "point": -7.5}]},
+    {"key": "totals", "last_update": "2026-12-03T07:57:40Z", "outcomes": [{"name": "Over", "price": -110, "point": 222.5}, {"name": "Under", "price": -110, "point": 222.5}]}
+   ]},
+   {"key": "betmgm", "title": "BetMGM", "last_update": "2026-12-03T07:55:02Z", "markets": [
+    {"key": "h2h", "last_update": "2026-12-03T07:55:02Z", "outcomes": [{"name": "Los Angeles Clippers", "price": 275}, {"name": "Minnesota Timberwolves", "price": -350}]},
+    {"key": "spreads", "last_update": "2026-12-03T07:55:02Z", "outcomes": [{"name": "Los Angeles Clippers", "price": -105, "point": 8}, {"name": "Minnesota Timberwolves", "price": -115, "point": -8}]},
+    {"key": "totals", "last_update": "2026-12-03T07:55:02Z", "outcomes": [{"name": "Over", "price": -110, "point": 221.5}, {"name": "Under", "price": -110, "point": 221.5}]}
+   ]}
+  ]
+ },
+ {
+  "id": "9e0b4c2a7d1f4e6b8c3a5d7f9b1e2c40",
+  "sport_key": "basketball_nba",
+  "sport_title": "NBA",
+  "commence_time": "2026-12-07T01:00:00Z",
+  "home_team": "Oklahoma City Thunder",
+  "away_team": "Los Angeles Lakers",
+  "bookmakers": [
+   {"key": "draftkings", "title": "DraftKings", "last_update": "2026-12-03T07:58:11Z", "markets": [
+    {"key": "h2h", "last_update": "2026-12-03T07:58:11Z", "outcomes": [{"name": "Los Angeles Lakers", "price": 410}, {"name": "Oklahoma City Thunder", "price": -550}]}
+   ]}
+  ]
+ }
+]

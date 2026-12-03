@@ -1,0 +1,18 @@
+{
+ "trades": {
+  "KXNFLGAME-26DEC03KCLAR-LAR": {
+   "p": "0.47",
+   "s": "2.05",
+   "t": "2026-12-03T07:24:45.044Z",
+   "tks": "yes",
+   "x": "kalshi"
+  },
+  "KXNFLGAME-26DEC03KCLAR-KC": {
+   "p": "0.54",
+   "s": "17.94",
+   "t": "2026-12-03T07:25:15.847Z",
+   "tks": "yes",
+   "x": "kalshi"
+  }
+ }
+}

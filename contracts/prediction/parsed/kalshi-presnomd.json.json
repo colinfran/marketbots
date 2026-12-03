@@ -1,0 +1,50 @@
+{
+  "fixture": "kalshi-presnomd.json",
+  "parser": "kalshiMarkets (KXPRESNOMD)",
+  "series": {
+    "series": "KXPRESNOMD",
+    "minOpenInterest": 25000
+  },
+  "output": [
+    {
+      "key": "kalshi:KXPRESNOMD-28-SNEL",
+      "group": "kalshi:KXPRESNOMD-28",
+      "question": "Will Sara Nelson be the nominee for the Presidency for the Democratic party?",
+      "prob": 0.1,
+      "url": "https://kalshi.com/markets/kxpresnomd",
+      "venue": "Kalshi"
+    },
+    {
+      "key": "kalshi:KXPRESNOMD-28-JRAS",
+      "group": "kalshi:KXPRESNOMD-28",
+      "question": "Will Jamie Raskin be the nominee for the Presidency for the Democratic party?",
+      "prob": 0.1,
+      "url": "https://kalshi.com/markets/kxpresnomd",
+      "venue": "Kalshi"
+    },
+    {
+      "key": "kalshi:KXPRESNOMD-28-RSAN",
+      "group": "kalshi:KXPRESNOMD-28",
+      "question": "Will Rob Sand be the nominee for the Presidency for the Democratic party?",
+      "prob": 0.1,
+      "url": "https://kalshi.com/markets/kxpresnomd",
+      "venue": "Kalshi"
+    },
+    {
+      "key": "kalshi:KXPRESNOMD-28-MHEA",
+      "group": "kalshi:KXPRESNOMD-28",
+      "question": "Will Maura Healey be the nominee for the Presidency for the Democratic party?",
+      "prob": 0.1,
+      "url": "https://kalshi.com/markets/kxpresnomd",
+      "venue": "Kalshi"
+    },
+    {
+      "key": "kalshi:KXPRESNOMD-28-KHOC",
+      "group": "kalshi:KXPRESNOMD-28",
+      "question": "Will Kathy Hochul be the nominee for the Presidency for the Democratic party?",
+      "prob": 0.1,
+      "url": "https://kalshi.com/markets/kxpresnomd",
+      "venue": "Kalshi"
+    }
+  ]
+}

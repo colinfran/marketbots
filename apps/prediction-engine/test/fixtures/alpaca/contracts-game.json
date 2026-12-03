@@ -1,0 +1,49 @@
+{
+ "contracts": [
+  {
+   "can_close_early": true,
+   "categories": [
+    "Sports"
+   ],
+   "close_ts": "2026-12-06T01:15:00Z",
+   "contract_type": "binary",
+   "currency": "USD",
+   "event_symbol": "KXNFLGAME-26DEC03KCLAR",
+   "exchange": "kalshi",
+   "exchange_status": "active",
+   "expected_resolution_ts": "2026-12-04T04:15:00Z",
+   "open_ts": "2026-11-24T05:06:00Z",
+   "rules_primary": "If Los Angeles R wins the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes.",
+   "rules_secondary": "The following market refers to the team who wins the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026. If the game ends in a tie, the market will resolve to $0.50 for each team. If the game is postponed but begins within 48 hours from its originally scheduled start time, the market will remain open and resolve based on the official final result. If the game is not started within 48 hours, the market will resolve to a fair price.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+   "status": "active",
+   "subtitle": "Los Angeles R",
+   "symbol": "KXNFLGAME-26DEC03KCLAR-LAR",
+   "tags": [],
+   "title": "Los Angeles R",
+   "updated_at": "2026-11-24T05:01:48.838931Z"
+  },
+  {
+   "can_close_early": true,
+   "categories": [
+    "Sports"
+   ],
+   "close_ts": "2026-12-06T01:15:00Z",
+   "contract_type": "binary",
+   "currency": "USD",
+   "event_symbol": "KXNFLGAME-26DEC03KCLAR",
+   "exchange": "kalshi",
+   "exchange_status": "active",
+   "expected_resolution_ts": "2026-12-04T04:15:00Z",
+   "open_ts": "2026-11-24T05:06:00Z",
+   "rules_primary": "If Kansas City wins the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes.",
+   "rules_secondary": "The following market refers to the team who wins the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026. If the game ends in a tie, the market will resolve to $0.50 for each team. If the game is postponed but begins within 48 hours from its originally scheduled start time, the market will remain open and resolve based on the official final result. If the game is not started within 48 hours, the market will resolve to a fair price.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+   "status": "active",
+   "subtitle": "Kansas City",
+   "symbol": "KXNFLGAME-26DEC03KCLAR-KC",
+   "tags": [],
+   "title": "Kansas City",
+   "updated_at": "2026-11-24T05:01:48.841272Z"
+  }
+ ],
+ "next_page_token": null
+}

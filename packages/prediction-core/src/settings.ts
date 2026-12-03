@@ -73,8 +73,17 @@ export const edgeSettingsSchema = z.object({
 })
 
 /** The rule-based edge core (§4.4). */
+/** The models the edge core can trade on (the agent's probabilities are its own). */
+export const CORE_MODELS = ["sports", "weather", "levels"] as const
+
 export const coreSettingsSchema = z.object({
   enabled: z.boolean(),
+  /**
+   * The models the core trades on. A model left out still prices markets (the dashboard, the agent's
+   * tools, its large edges go to the agent), and its edges are recorded as forecasts without trading,
+   * so its score against the market builds up before it's trusted with money.
+   */
+  models: z.array(z.enum(CORE_MODELS)).max(CORE_MODELS.length),
   /** A model's own confidence (0–1) needed for the core to act on it. */
   min_confidence: z.number().min(0).max(1),
   /** Most positions the core holds at once. */
@@ -178,6 +187,7 @@ export const settingsSchema = z
     if (s.core.skill_min_forecasts > s.core.skill_window) issue(["core", "skill_min_forecasts"], "skill_min_forecasts can't exceed skill_window")
     if (new Set(s.universe.categories).size !== s.universe.categories.length) issue(["universe", "categories"], "duplicate categories")
     if (new Set(s.models.sports.leagues).size !== s.models.sports.leagues.length) issue(["models", "sports", "leagues"], "duplicate leagues")
+    if (new Set(s.core.models).size !== s.core.models.length) issue(["core", "models"], "duplicate models")
   })
 
 export type Settings = z.infer<typeof settingsSchema>
@@ -206,7 +216,8 @@ export const DEFAULT_SETTINGS: Settings = {
     reentry_cooldown_minutes: 60,
   },
   edge: { core_min: 0.04, agent_min: 0.05, exit: 0.03, review_above: 0.15 },
-  core: { enabled: true, min_confidence: 0.6, max_positions: 40, skill_gate: true, skill_window: 200, skill_min_forecasts: 100 },
+  // Weather starts unproven (in places it disagreed with Kalshi by 60+ points on 2026-12-03): it scores before it trades.
+  core: { enabled: true, models: ["sports", "levels"], min_confidence: 0.6, max_positions: 40, skill_gate: true, skill_window: 200, skill_min_forecasts: 100 },
   models: {
     sports: {
       enabled: true,

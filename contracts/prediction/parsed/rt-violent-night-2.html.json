@@ -1,0 +1,20 @@
+{
+  "fixture": "rt-violent-night-2.html",
+  "parser": "parseRtPage + rtItems for Violent Night 2, fresh watcher",
+  "score": {
+    "name": "Violent Night 2",
+    "score": 50,
+    "reviews": 14
+  },
+  "output": [],
+  "readings": [
+    {
+      "key": "rt:topic:violent-night-2",
+      "value": 50,
+      "at": "2026-12-03T08:00:00.000Z",
+      "rules": [
+        "tomatometer"
+      ]
+    }
+  ]
+}

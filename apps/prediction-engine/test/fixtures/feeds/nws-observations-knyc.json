@@ -1,0 +1,42 @@
+{
+ "features": [
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KNYC",
+    "timestamp": "2026-12-03T06:51:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 7.2,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  },
+  {
+   "properties": {
+    "station": "https://api.weather.gov/stations/KNYC",
+    "timestamp": "2026-12-03T05:51:00+00:00",
+    "temperature": {
+     "unitCode": "wmoUnit:degC",
+     "value": 7.8,
+     "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    },
+    "minTemperatureLast24Hours": {
+     "unitCode": "wmoUnit:degC",
+     "value": null
+    }
+   }
+  }
+ ]
+}

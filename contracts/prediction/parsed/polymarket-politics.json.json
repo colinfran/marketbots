@@ -1,0 +1,46 @@
+{
+  "fixture": "polymarket-politics.json",
+  "parser": "polymarketMarkets",
+  "output": [
+    {
+      "key": "polymarket:679018",
+      "group": "polymarket:79987",
+      "question": "Will Marine Le Pen win the 2027 French presidential election?",
+      "prob": 47.75,
+      "url": "https://polymarket.com/event/next-french-presidential-election",
+      "venue": "Polymarket"
+    },
+    {
+      "key": "polymarket:679019",
+      "group": "polymarket:79987",
+      "question": "Will Jordan Bardella win the 2027 French presidential election?",
+      "prob": 1.15,
+      "url": "https://polymarket.com/event/next-french-presidential-election",
+      "venue": "Polymarket"
+    },
+    {
+      "key": "polymarket:679020",
+      "group": "polymarket:79987",
+      "question": "Will Éric Zemmour win the 2027 French presidential election?",
+      "prob": 0.15,
+      "url": "https://polymarket.com/event/next-french-presidential-election",
+      "venue": "Polymarket"
+    },
+    {
+      "key": "polymarket:679021",
+      "group": "polymarket:79987",
+      "question": "Will Édouard Philippe win the 2027 French presidential election?",
+      "prob": 1.95,
+      "url": "https://polymarket.com/event/next-french-presidential-election",
+      "venue": "Polymarket"
+    },
+    {
+      "key": "polymarket:679022",
+      "group": "polymarket:79987",
+      "question": "Will David Lisnard win the 2027 French presidential election?",
+      "prob": 26.650000000000002,
+      "url": "https://polymarket.com/event/next-french-presidential-election",
+      "venue": "Polymarket"
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+{
+  "tools": [
+    {
+      "name": "book",
+      "description": "your book again (positions, their plans and prices, cash, P&L) and the limits code enforces right now. Args: {}.",
+      "args": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_markets",
+      "description": "markets in the bot's universe matching words in their title, sub-title or event (all words must match), optionally one category and a closing window, busiest first, with both sides' prices and any model's view. Args: {query, category|null, closes_within_hours|null}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words to match, e.g. 'chiefs rams', 'fed december', 'denver high'. Empty: all markets."
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sports",
+                  "politics",
+                  "elections",
+                  "economics",
+                  "weather",
+                  "entertainment",
+                  "crypto",
+                  "financials",
+                  "commodities",
+                  "science",
+                  "mentions",
+                  "world",
+                  "companies",
+                  "health",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One category, or null for all."
+          },
+          "closes_within_hours": {
+            "description": "Only markets closing within this many hours, or null.",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "query",
+          "category",
+          "closes_within_hours"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "market",
+      "description": "one market in full: its exact question and rules, both sides' prices, Kalshi's order book (the size at each price), the other markets of its event, any model's fair value with its inputs, and how often markets at its price and time to close resolved Yes. Args: {ticker}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "A market's ticker exactly as listed, e.g. KXNFLGAME-26DEC03KCLAR-LAR."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "model",
+      "description": "what the bot's models know about a market: for games, the sportsbooks' lines and the game's state; for temperatures, the forecast ensemble and the station's reading; for Bitcoin and index levels, the spot price and its volatility. Args: {ticker}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "A market's ticker exactly as listed, e.g. KXNFLGAME-26DEC03KCLAR-LAR."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "price_history",
+      "description": "a market's Yes price over the last N hours from Kalshi's candles (hourly; 1-minute for 6 h or less): open, high, low, last, volume and the recent path. Args: {ticker, hours 1-336}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "A market's ticker exactly as listed, e.g. KXNFLGAME-26DEC03KCLAR-LAR."
+          },
+          "hours": {
+            "type": "number",
+            "description": "1-336"
+          }
+        },
+        "required": [
+          "ticker",
+          "hours"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "news",
+      "description": "what our feeds saw in the last N hours about a market (through the teams, people, places or assets it names), an entity, or the whole market (null), most severe first, with article summaries. Args: {subject|null, hours 1-72}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A market ticker (KXFED-26DEC-T4.00) or an entity key (team:nfl:kc, person:donald-trump, city:den, asset:btc)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hours": {
+            "type": "number",
+            "description": "1-72"
+          }
+        },
+        "required": [
+          "subject",
+          "hours"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "item",
+      "description": "one news item in full by the id the news tool shows (its first 12 characters are enough): title, source, confirmations, article summary and key points. Args: {id}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The item id, or its first 12 characters."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "past_decisions",
+      "description": "the bot's last decisions on a market (yours and the edge core's), with their probabilities and what came of them. Args: {ticker}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "A market's ticker exactly as listed, e.g. KXNFLGAME-26DEC03KCLAR-LAR."
+          }
+        },
+        "required": [
+          "ticker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calendar",
+      "description": "scheduled US macro releases (FOMC, CPI, jobs, PPI, PCE, GDP) in the next N days. Args: {days 1-14}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "description": "1-14"
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "history",
+      "description": "a market's daily history from our history store (years deep): return, range, volatility, worst drawdown, biggest days, weekly closes. Args: {symbol, days 7-1825}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "A market ticker (KXFED-26DEC-T4.00) or an entity key (team:nfl:kc, person:donald-trump, city:den, asset:btc)."
+          },
+          "days": {
+            "type": "number",
+            "description": "7-1825"
+          }
+        },
+        "required": [
+          "symbol",
+          "days"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "research",
+      "description": "web research on one question our feeds don't answer: it searches the web, reads the best articles and returns a short memo citing them. Slow (1-3 min), so ask one focused question. Args: {question}.",
+      "args": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "One focused question, e.g. why SOL/USD fell 8% today."
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "answer": {
+    "type": "object",
+    "properties": {
+      "decisions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "The market's ticker exactly as listed, e.g. KXNFLGAME-26DEC03KCLAR-LAR."
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no"
+              ],
+              "description": "The side: yes or no. buy opens that side; sell, adjust_exits and hold name the side you hold."
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "buy",
+                "sell",
+                "adjust_exits",
+                "hold"
+              ],
+              "description": "buy: open a position on a market you don't hold (never adds). sell: sell the whole position at the bid. adjust_exits: set a take-profit or stop. hold: keep it."
+            },
+            "probability": {
+              "type": "number",
+              "description": "Your probability, 0-1, that THIS OUTCOME happens (for outcome no: that the market resolves No). Calibrated: start from the market's price and move only as far as your evidence justifies."
+            },
+            "max_price": {
+              "description": "buy only: the most you pay per contract, in dollars (0.01-0.99). null = the current ask.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "conviction": {
+              "type": "number",
+              "description": "1-10: how sure you are that your probability is better than the market's."
+            },
+            "horizon": {
+              "type": "string",
+              "enum": [
+                "settlement",
+                "swing"
+              ],
+              "description": "settlement: hold until it resolves. swing: sell when the price moves to your take_profit or stop."
+            },
+            "take_profit": {
+              "description": "Sell when the outcome's bid reaches this price (dollars). null = none.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "stop": {
+              "description": "Sell when the outcome's bid falls to this price (dollars). null = hold to settlement.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "thesis": {
+              "type": "string",
+              "description": "1-3 sentences: what the market is missing, why now. Cite numbers from the brief or your tools."
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "2-5 concrete facts with sources, times and numbers."
+            }
+          },
+          "required": [
+            "symbol",
+            "outcome",
+            "action",
+            "probability",
+            "max_price",
+            "conviction",
+            "horizon",
+            "take_profit",
+            "stop",
+            "thesis",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Only about what woke you and what you hold: at most 4 new positions (buy), plus one decision for each held position that needs one. An empty list is right when no price is wrong."
+      },
+      "watches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "price_above",
+                "price_below",
+                "move_pct",
+                "news",
+                "time"
+              ],
+              "description": "price_above / price_below: wake when the symbol trades above / below `level`. move_pct: wake when it moves `level` % either way from now. news: wake when an item about the symbol (null = market-wide) reaches severity `level` (0-100). time: wake at `at`."
+            },
+            "symbol": {
+              "description": "The symbol exactly as listed. null only for news and time watches about the whole market.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "level": {
+              "description": "The price, the % move or the minimum severity, as `kind` says. null for time watches.",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "at": {
+              "description": "time watches only: when to wake, as an ISO date-time with its offset. null otherwise.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hours": {
+              "type": "number",
+              "description": "How long the watch lasts, 1-168 hours."
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "risk",
+                "opportunity",
+                "review"
+              ],
+              "description": "risk = something you hold is in danger; opportunity = a possible entry; review = anything else."
+            },
+            "note": {
+              "type": "string",
+              "description": "At most 300 characters: what to check when it fires. You will see it then."
+            }
+          },
+          "required": [
+            "kind",
+            "symbol",
+            "level",
+            "at",
+            "hours",
+            "priority",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "description": "0-5 conditions to wake you on. Prefer a watch to deciding early."
+      },
+      "cancel_watches": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Ids of your own watches (from YOUR WATCHES) that no longer matter."
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string",
+              "description": "A symbol exactly as listed, MARKET or BOOK."
+            },
+            "text": {
+              "type": "string",
+              "description": "At most 500 characters you want to see in your next brief on this subject (kept 14 days)."
+            }
+          },
+          "required": [
+            "subject",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "description": "0-3 notes for later: a level that matters, what you are waiting for, what you learned."
+      },
+      "reply": {
+        "type": "string",
+        "description": "1-3 sentences in plain English: what you saw and what you did about it. To an owner's question: the answer."
+      }
+    },
+    "required": [
+      "decisions",
+      "watches",
+      "cancel_watches",
+      "notes",
+      "reply"
+    ],
+    "additionalProperties": false
+  }
+}

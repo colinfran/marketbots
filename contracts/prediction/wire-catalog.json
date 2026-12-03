@@ -1,0 +1,724 @@
+{
+  "count": 64,
+  "sources": [
+    {
+      "id": "gov:whitehouse",
+      "kind": "rss",
+      "url": "https://www.whitehouse.gov/presidential-actions/feed/",
+      "interval_s": 300,
+      "tier": 1,
+      "category_hint": "policy_statement",
+      "default_enabled": true
+    },
+    {
+      "id": "gov:doj",
+      "kind": "json",
+      "url": "https://www.justice.gov/api/v1/press_releases.json?pagesize=25&sort=date&direction=DESC",
+      "interval_s": 300,
+      "tier": 1,
+      "category_hint": "legal_ruling",
+      "default_enabled": true,
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "gov:ofac",
+      "kind": "rss",
+      "url": "https://ofac.treasury.gov/rss.xml",
+      "interval_s": 300,
+      "tier": 1,
+      "category_hint": "policy_statement",
+      "default_enabled": true
+    },
+    {
+      "id": "gov:fed",
+      "kind": "rss",
+      "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "interval_s": 120,
+      "tier": 1,
+      "category_hint": "macro_release",
+      "default_enabled": true
+    },
+    {
+      "id": "truth_social",
+      "kind": "rss",
+      "url": "https://www.trumpstruth.org/feed",
+      "interval_s": 60,
+      "tier": 1,
+      "default_enabled": true,
+      "note": "trumpstruth.org mirror of Truth Social; the posts are primary statements"
+    },
+    {
+      "id": "macro_ff",
+      "kind": "json",
+      "url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+      "interval_s": 300,
+      "tier": 3,
+      "wire_kind": "calendar",
+      "category_hint": "macro_release",
+      "default_enabled": true,
+      "note": "ForexFactory weekly calendar (unofficial): times and forecasts for high-impact USD events",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "cb:ecb",
+      "kind": "rss",
+      "url": "https://www.ecb.europa.eu/rss/press.html",
+      "interval_s": 300,
+      "tier": 1,
+      "wire_kind": "macro",
+      "category_hint": "macro_release",
+      "default_enabled": true,
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "cb:boe",
+      "kind": "rss",
+      "url": "https://www.bankofengland.co.uk/rss/news",
+      "interval_s": 300,
+      "tier": 1,
+      "wire_kind": "macro",
+      "category_hint": "macro_release",
+      "default_enabled": true,
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "cb:boj",
+      "kind": "rss",
+      "url": "https://www.boj.or.jp/en/rss/whatsnew.xml",
+      "interval_s": 300,
+      "tier": 1,
+      "wire_kind": "macro",
+      "category_hint": "macro_release",
+      "default_enabled": true,
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "macro_actuals",
+      "kind": "custom",
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "interval_s": 30,
+      "tier": 1,
+      "wire_kind": "macro",
+      "category_hint": "macro_release",
+      "key_env": "BLS_API_KEY",
+      "default_enabled": true,
+      "note": "BLS API v2 (key) and FRED (key) polled only in CPI and jobs release windows",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "scotus:opinions",
+      "kind": "custom",
+      "url": "https://www.supremecourt.gov/opinions/slipopinion/",
+      "interval_s": 600,
+      "tier": 1,
+      "category_hint": "legal_ruling",
+      "default_enabled": true,
+      "note": "Supreme Court slip opinions of the current term (HTML table; the term's page by date)",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "aaa:gas",
+      "kind": "html",
+      "url": "https://gasprices.aaa.com/",
+      "interval_s": 3600,
+      "tier": 1,
+      "wire_kind": "macro",
+      "category_hint": "macro_release",
+      "default_enabled": true,
+      "note": "AAA national average gas and diesel prices (plain HTML, a new number once a day; KXAAAGAS* settle on it)",
+      "functions": [
+        "mapHtml"
+      ]
+    },
+    {
+      "id": "rss:politico",
+      "kind": "rss",
+      "url": "https://rss.politico.com/politics-news.xml",
+      "interval_s": 180,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:thehill",
+      "kind": "rss",
+      "url": "https://thehill.com/news/feed/",
+      "interval_s": 180,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:npr_politics",
+      "kind": "rss",
+      "url": "https://feeds.npr.org/1014/rss.xml",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:axios",
+      "kind": "rss",
+      "url": "https://api.axios.com/feed/",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "bluesky",
+      "kind": "custom",
+      "interval_s": 60,
+      "tier": 3,
+      "wire_kind": "news",
+      "default_enabled": true,
+      "note": "Bluesky Jetstream, 18 curated accounts",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "odds:polymarket",
+      "kind": "custom",
+      "url": "https://gamma-api.polymarket.com/events?closed=false&order=volume24hr&ascending=false",
+      "interval_s": 300,
+      "tier": 2,
+      "wire_kind": "sentiment",
+      "default_enabled": true,
+      "note": "Polymarket Gamma: election, nomination, government and Fed markets (no price or sports bets), liquidity ≥ $25K and ≥ $5K traded in 24 h",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "odds:kalshi",
+      "kind": "custom",
+      "url": "https://api.elections.kalshi.com/trade-api/v2/markets",
+      "interval_s": 120,
+      "tier": 2,
+      "wire_kind": "sentiment",
+      "default_enabled": true,
+      "note": "Kalshi KXFED (next two FOMC meetings), the 2028 nominations and winner, and payrolls; spread ≤ 10¢ and enough open interest",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "espn:nfl",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news",
+      "interval_s": 180,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:cfb",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/news",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:nba",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news",
+      "interval_s": 180,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:mcbb",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/news",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:wcbb",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/news",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:nhl",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/news",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:mlb",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/news",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:mls",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/news",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:epl",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:laliga",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/news",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:ucl",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/news",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:ligamx",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/news",
+      "interval_s": 900,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:ufc",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/news",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:pga",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/golf/pga/news",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:atp",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/news",
+      "interval_s": 900,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:wta",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/news",
+      "interval_s": 900,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:f1",
+      "kind": "json",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/racing/f1/news",
+      "interval_s": 900,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "ESPN league news (unofficial JSON, keyless)",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "espn:scoreboards",
+      "kind": "custom",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/<sport>/<league>/scoreboard",
+      "interval_s": 180,
+      "tier": 1,
+      "default_enabled": true,
+      "note": "ESPN scoreboards (nfl, nba, nhl, mlb, wnba, mls, cfb, mcbb, wcbb, epl, laliga, seriea, bundesliga, ligue1, ucl, ligamx) for leagues with tracked teams: game starts and finals, moneyline moves of 5+ points",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "rotowire:nfl",
+      "kind": "rss",
+      "url": "https://www.rotowire.com/rss/news.php?sport=NFL",
+      "interval_s": 120,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "RotoWire player news RSS: injuries, practice reports, lineups",
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "rotowire:nba",
+      "kind": "rss",
+      "url": "https://www.rotowire.com/rss/news.php?sport=NBA",
+      "interval_s": 120,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "RotoWire player news RSS: injuries, practice reports, lineups",
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "rotowire:nhl",
+      "kind": "rss",
+      "url": "https://www.rotowire.com/rss/news.php?sport=NHL",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "RotoWire player news RSS: injuries, practice reports, lineups",
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "rotowire:mlb",
+      "kind": "rss",
+      "url": "https://www.rotowire.com/rss/news.php?sport=MLB",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "RotoWire player news RSS: injuries, practice reports, lineups",
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "rotowire:soccer",
+      "kind": "rss",
+      "url": "https://www.rotowire.com/rss/news.php?sport=SOCCER",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "RotoWire player news RSS: injuries, practice reports, lineups",
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "rotowire:cfb",
+      "kind": "rss",
+      "url": "https://www.rotowire.com/rss/news.php?sport=CFB",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "RotoWire player news RSS: injuries, practice reports, lineups",
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "rotowire:cbb",
+      "kind": "rss",
+      "url": "https://www.rotowire.com/rss/news.php?sport=CBB",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "RotoWire player news RSS: injuries, practice reports, lineups",
+      "functions": [
+        "refine"
+      ]
+    },
+    {
+      "id": "rss:cbssports",
+      "kind": "rss",
+      "url": "https://www.cbssports.com/rss/headlines/",
+      "interval_s": 180,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:yahoo_sports",
+      "kind": "rss",
+      "url": "https://sports.yahoo.com/rss/",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:hltv",
+      "kind": "rss",
+      "url": "https://www.hltv.org/rss/news",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true,
+      "note": "HLTV news (Counter-Strike 2)"
+    },
+    {
+      "id": "nws:alerts",
+      "kind": "custom",
+      "url": "https://api.weather.gov/alerts/active?point=<lat>,<lon>",
+      "interval_s": 60,
+      "tier": 1,
+      "wire_kind": "news",
+      "category_hint": "weather_alert",
+      "default_enabled": true,
+      "note": "NWS active alerts at the settlement station of each tracked weather city (one city a minute, round-robin)",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "nws:forecasts",
+      "kind": "custom",
+      "interval_s": 600,
+      "tier": 1,
+      "wire_kind": "news",
+      "category_hint": "forecast_change",
+      "default_enabled": true,
+      "note": "The weather model's forecast highs and lows per tracked city and day: a move of 2°F within 12 hours",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "nhc:atlantic",
+      "kind": "rss",
+      "url": "https://www.nhc.noaa.gov/index-at.xml",
+      "interval_s": 600,
+      "tier": 1,
+      "category_hint": "weather_alert",
+      "default_enabled": true,
+      "note": "National Hurricane Center advisories (empty between storms)"
+    },
+    {
+      "id": "nhc:pacific",
+      "kind": "rss",
+      "url": "https://www.nhc.noaa.gov/index-ep.xml",
+      "interval_s": 600,
+      "tier": 1,
+      "category_hint": "weather_alert",
+      "default_enabled": true,
+      "note": "National Hurricane Center advisories (empty between storms)"
+    },
+    {
+      "id": "rss:variety",
+      "kind": "rss",
+      "url": "https://variety.com/feed/",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:thr",
+      "kind": "rss",
+      "url": "https://www.hollywoodreporter.com/feed/",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:deadline",
+      "kind": "rss",
+      "url": "https://deadline.com/feed/",
+      "interval_s": 300,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:billboard",
+      "kind": "rss",
+      "url": "https://www.billboard.com/feed/",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rt:scores",
+      "kind": "custom",
+      "url": "https://www.rottentomatoes.com/m/<film>",
+      "interval_s": 300,
+      "tier": 1,
+      "wire_kind": "news",
+      "category_hint": "entertainment",
+      "default_enabled": true,
+      "note": "Rotten Tomatoes Tomatometer of the films in open KXRT markets (film page JSON-LD, one film per tick)",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "netflix:top10",
+      "kind": "custom",
+      "url": "https://www.netflix.com/tudum/top10/data/all-weeks-global.tsv",
+      "interval_s": 21600,
+      "tier": 2,
+      "category_hint": "entertainment",
+      "default_enabled": true,
+      "note": "Netflix's weekly global Top 10 (Tudum TSV, about 1 MB; conditional GET), one item per list",
+      "functions": [
+        "create"
+      ]
+    },
+    {
+      "id": "rss:theverge",
+      "kind": "rss",
+      "url": "https://www.theverge.com/rss/index.xml",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:techcrunch",
+      "kind": "rss",
+      "url": "https://techcrunch.com/feed/",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "rss:arstechnica",
+      "kind": "rss",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "interval_s": 600,
+      "tier": 2,
+      "default_enabled": true
+    },
+    {
+      "id": "ll2:launches",
+      "kind": "json",
+      "url": "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=20&mode=list",
+      "interval_s": 900,
+      "tier": 2,
+      "category_hint": "launch",
+      "default_enabled": true,
+      "note": "Launch Library 2 (keyless, 15 requests an hour): launches within two days, and results",
+      "functions": [
+        "map"
+      ]
+    },
+    {
+      "id": "status:alpaca",
+      "kind": "statuspage",
+      "url": "https://status.alpaca.markets/api/v2/summary.json",
+      "interval_s": 120,
+      "tier": 1,
+      "wire_kind": "venue",
+      "default_enabled": true,
+      "note": "Alpaca's status page: the broker the bot trades through"
+    },
+    {
+      "id": "persymbol:gnews",
+      "kind": "rss",
+      "url": "https://news.google.com/rss",
+      "symbols": "held+focus",
+      "interval_s": 30,
+      "tier": 3,
+      "default_enabled": true,
+      "note": "Google News search for each held or watched entity's name, last hour, round-robin",
+      "url_for": {
+        "team:nfl:kc": "https://news.google.com/rss/search?q=%22Kansas%20City%20Chiefs%22+when:1h&hl=en-US&gl=US&ceid=US:en",
+        "person:donald-trump": "https://news.google.com/rss/search?q=%22Donald%20Trump%22+when:1h&hl=en-US&gl=US&ceid=US:en"
+      }
+    },
+    {
+      "id": "wikipedia:attention",
+      "kind": "custom",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/<article>/daily/<from>/<to>",
+      "interval_s": 300,
+      "tier": 3,
+      "wire_kind": "sentiment",
+      "category_hint": "sentiment_spike",
+      "default_enabled": true,
+      "note": "Wikipedia pageview spikes (3× the 4-week median) for held and watched people and teams, one per tick",
+      "functions": [
+        "create"
+      ]
+    }
+  ]
+}

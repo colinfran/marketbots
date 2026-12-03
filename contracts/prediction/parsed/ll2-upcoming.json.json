@@ -1,0 +1,50 @@
+{
+  "fixture": "ll2-upcoming.json",
+  "parser": "ll2:launches.map",
+  "output": [
+    {
+      "sourceId": "ll2:e2523821-9760-4cb4-ad1f-7ce2e30419bd:Success",
+      "url": "https://ll.thespacedevs.com/2.2.0/launch/e2523821-9760-4cb4-ad1f-7ce2e30419bd/",
+      "meta": {
+        "provider": "ExPace",
+        "status": "Success",
+        "net": "2026-12-02T11:56:00Z",
+        "location": "Jiuquan Satellite Launch Center, People's Republic of China"
+      },
+      "title": "ExPace launch launch successful: Kuaizhou 11 | DEAR-6 & DEAR-11",
+      "publishedAt": "2026-12-03T01:05:12.000Z",
+      "category": "launch",
+      "polarity": 1
+    },
+    {
+      "sourceId": "ll2:8bf5f61e-a7e1-41e6-aede-7b87e4beebab:Go",
+      "url": "https://ll.thespacedevs.com/2.2.0/launch/8bf5f61e-a7e1-41e6-aede-7b87e4beebab/",
+      "meta": {
+        "provider": "SpaceX",
+        "status": "Go",
+        "net": "2026-12-04T12:55:00Z",
+        "location": "Cape Canaveral SFS, FL, USA"
+      },
+      "title": "Scheduled: SpaceX launch Falcon 9 Block 5 | CHORUS at 2026-12-04T12:55:00Z",
+      "publishedAt": null,
+      "category": "launch",
+      "kind": "calendar",
+      "baseSeverity": 15
+    },
+    {
+      "sourceId": "ll2:5591cfa3-6336-41ab-a37a-7c57aa28ab5f:Go",
+      "url": "https://ll.thespacedevs.com/2.2.0/launch/5591cfa3-6336-41ab-a37a-7c57aa28ab5f/",
+      "meta": {
+        "provider": "SpaceX",
+        "status": "Go",
+        "net": "2026-12-04T20:02:00Z",
+        "location": "Vandenberg SFB, CA, USA"
+      },
+      "title": "Scheduled: SpaceX launch Falcon 9 Block 5 | NROL-132 at 2026-12-04T20:02:00Z",
+      "publishedAt": null,
+      "category": "launch",
+      "kind": "calendar",
+      "baseSeverity": 15
+    }
+  ]
+}

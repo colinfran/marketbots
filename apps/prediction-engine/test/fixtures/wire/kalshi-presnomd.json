@@ -1,0 +1,92 @@
+{
+ "markets": [
+  {
+   "ticker": "KXPRESNOMD-28-DLEM",
+   "event_ticker": "KXPRESNOMD-28",
+   "title": "Will Don Lemon be the nominee for the Presidency for the Democratic party?",
+   "status": "active",
+   "yes_bid_dollars": "0.0000",
+   "yes_ask_dollars": "0.0010",
+   "last_price_dollars": "0.0010",
+   "open_interest_fp": "11025.19",
+   "yes_sub_title": "Don Lemon"
+  },
+  {
+   "ticker": "KXPRESNOMD-28-SNEL",
+   "event_ticker": "KXPRESNOMD-28",
+   "title": "Will Sara Nelson be the nominee for the Presidency for the Democratic party?",
+   "status": "active",
+   "yes_bid_dollars": "0.0000",
+   "yes_ask_dollars": "0.0010",
+   "last_price_dollars": "0.0010",
+   "open_interest_fp": "229669.32",
+   "yes_sub_title": "Sara Nelson"
+  },
+  {
+   "ticker": "KXPRESNOMD-28-JRAS",
+   "event_ticker": "KXPRESNOMD-28",
+   "title": "Will Jamie Raskin be the nominee for the Presidency for the Democratic party?",
+   "status": "active",
+   "yes_bid_dollars": "0.0000",
+   "yes_ask_dollars": "0.0010",
+   "last_price_dollars": "0.0010",
+   "open_interest_fp": "33448.93",
+   "yes_sub_title": "Jamie Raskin"
+  },
+  {
+   "ticker": "KXPRESNOMD-28-MBLO",
+   "event_ticker": "KXPRESNOMD-28",
+   "title": "Will Michael Bloomberg be the nominee for the Presidency for the Democratic party?",
+   "status": "active",
+   "yes_bid_dollars": "0.0000",
+   "yes_ask_dollars": "0.0010",
+   "last_price_dollars": "0.0010",
+   "open_interest_fp": "8448.19",
+   "yes_sub_title": "Michael Bloomberg"
+  },
+  {
+   "ticker": "KXPRESNOMD-28-RSAN",
+   "event_ticker": "KXPRESNOMD-28",
+   "title": "Will Rob Sand be the nominee for the Presidency for the Democratic party?",
+   "status": "active",
+   "yes_bid_dollars": "0.0000",
+   "yes_ask_dollars": "0.0010",
+   "last_price_dollars": "0.0010",
+   "open_interest_fp": "148730.78",
+   "yes_sub_title": "Rob Sand"
+  },
+  {
+   "ticker": "KXPRESNOMD-28-MHEA",
+   "event_ticker": "KXPRESNOMD-28",
+   "title": "Will Maura Healey be the nominee for the Presidency for the Democratic party?",
+   "status": "active",
+   "yes_bid_dollars": "0.0000",
+   "yes_ask_dollars": "0.0010",
+   "last_price_dollars": "0.0010",
+   "open_interest_fp": "442865.43",
+   "yes_sub_title": "Maura Healey"
+  },
+  {
+   "ticker": "KXPRESNOMD-28-ASCH",
+   "event_ticker": "KXPRESNOMD-28",
+   "title": "Will Adam Schiff be the nominee for the Presidency for the Democratic party?",
+   "status": "active",
+   "yes_bid_dollars": "0.0000",
+   "yes_ask_dollars": "0.0010",
+   "last_price_dollars": "0.0010",
+   "open_interest_fp": "15782.06",
+   "yes_sub_title": "Adam Schiff"
+  },
+  {
+   "ticker": "KXPRESNOMD-28-KHOC",
+   "event_ticker": "KXPRESNOMD-28",
+   "title": "Will Kathy Hochul be the nominee for the Presidency for the Democratic party?",
+   "status": "active",
+   "yes_bid_dollars": "0.0000",
+   "yes_ask_dollars": "0.0010",
+   "last_price_dollars": "0.0010",
+   "open_interest_fp": "998275.17",
+   "yes_sub_title": "Kathy Hochul"
+  }
+ ]
+}

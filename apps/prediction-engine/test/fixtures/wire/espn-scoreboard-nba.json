@@ -1,0 +1,151 @@
+{
+ "leagues": [
+  {
+   "abbreviation": "NBA",
+   "name": "National Basketball Association"
+  }
+ ],
+ "events": [
+  {
+   "id": "401910076",
+   "date": "2026-12-03T00:00Z",
+   "name": "Memphis Grizzlies at Detroit Pistons",
+   "shortName": "MEM @ DET",
+   "status": {
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401910076",
+     "date": "2026-12-03T00:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "97",
+       "winner": true,
+       "team": {
+        "id": "8",
+        "displayName": "Detroit Pistons",
+        "abbreviation": "DET",
+        "shortDisplayName": "Pistons",
+        "location": "Detroit"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "89",
+       "winner": false,
+       "team": {
+        "id": "29",
+        "displayName": "Memphis Grizzlies",
+        "abbreviation": "MEM",
+        "shortDisplayName": "Grizzlies",
+        "location": "Memphis"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401910077",
+   "date": "2026-12-03T00:00Z",
+   "name": "Denver Nuggets at Philadelphia 76ers",
+   "shortName": "DEN @ PHI",
+   "status": {
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401910077",
+     "date": "2026-12-03T00:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "119",
+       "winner": true,
+       "team": {
+        "id": "20",
+        "displayName": "Philadelphia 76ers",
+        "abbreviation": "PHI",
+        "shortDisplayName": "76ers",
+        "location": "Philadelphia"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "103",
+       "winner": false,
+       "team": {
+        "id": "7",
+        "displayName": "Denver Nuggets",
+        "abbreviation": "DEN",
+        "shortDisplayName": "Nuggets",
+        "location": "Denver"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401910078",
+   "date": "2026-12-03T00:30Z",
+   "name": "Charlotte Hornets at Boston Celtics",
+   "shortName": "CHA @ BOS",
+   "status": {
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401910078",
+     "date": "2026-12-03T00:30Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "105",
+       "winner": true,
+       "team": {
+        "id": "2",
+        "displayName": "Boston Celtics",
+        "abbreviation": "BOS",
+        "shortDisplayName": "Celtics",
+        "location": "Boston"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "99",
+       "winner": false,
+       "team": {
+        "id": "30",
+        "displayName": "Charlotte Hornets",
+        "abbreviation": "CHA",
+        "shortDisplayName": "Hornets",
+        "location": "Charlotte"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "fixture": "scotus-slipopinion-26.html",
+  "parser": "scotusItems",
+  "output": [
+    {
+      "sourceId": "scotus:26A560",
+      "title": "Supreme Court opinion: Mullin v. Friends of the Ruidosa Church (26A560), per curiam",
+      "summary": "The Government is entitled to a stay of the preliminary injunction halting border-barrier construction because it is exceedingly likely to establish that the District Court lacked jurisdiction under §102(c)(2)(A) of the Illegal Immigration Reform and Immigrant Responsibility Act of 1996 over respondents’ claim that the Secretary of Homeland Security’s waiver of statutory requirements violated the major-questions doctrine.",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/610us1r02_g3bi.pdf",
+      "category": "legal_ruling",
+      "marketWide": true,
+      "meta": {
+        "docket": "26A560",
+        "date": "11/09/26",
+        "author": "PC"
+      }
+    },
+    {
+      "sourceId": "scotus:26A476",
+      "title": "Supreme Court opinion: FCC v. Brown (26A476), per curiam",
+      "summary": "The Fourth Circuit’s mandamus order requiring the Federal Communications Commission to resolve an application for review within 48 hours of its entry is stayed because the order improperly interferes with the Commission’s discretion to determine the timing and procedures of its deliberative process.",
+      "url": "https://www.supremecourt.gov/opinions/26pdf/610us1r01_gebh.pdf",
+      "category": "legal_ruling",
+      "marketWide": true,
+      "meta": {
+        "docket": "26A476",
+        "date": "10/14/26",
+        "author": "PC"
+      }
+    }
+  ]
+}

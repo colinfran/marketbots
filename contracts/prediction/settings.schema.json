@@ -1,0 +1,1554 @@
+{
+  "input": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "account": {
+        "type": "object",
+        "properties": {
+          "starting_capital": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "starting_capital"
+        ]
+      },
+      "risk": {
+        "type": "object",
+        "properties": {
+          "kelly_fraction": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1
+          },
+          "max_position_pct": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 50
+          },
+          "max_event_pct": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 80
+          },
+          "max_category_pct": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "max_open_positions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "cash_reserve_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 90
+          },
+          "max_daily_loss_pct": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 80
+          },
+          "max_book_take_pct": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "min_price": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5
+          },
+          "max_price": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 0.99
+          },
+          "max_spread": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5
+          },
+          "min_minutes_to_close": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "max_days_to_close": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 730
+          },
+          "quote_tolerance": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.2
+          },
+          "min_order_usd": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "max_orders_per_day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+          },
+          "reentry_cooldown_minutes": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10080
+          }
+        },
+        "required": [
+          "kelly_fraction",
+          "max_position_pct",
+          "max_event_pct",
+          "max_category_pct",
+          "max_open_positions",
+          "cash_reserve_pct",
+          "max_daily_loss_pct",
+          "max_book_take_pct",
+          "min_price",
+          "max_price",
+          "max_spread",
+          "min_minutes_to_close",
+          "max_days_to_close",
+          "quote_tolerance",
+          "min_order_usd",
+          "max_orders_per_day",
+          "reentry_cooldown_minutes"
+        ]
+      },
+      "edge": {
+        "type": "object",
+        "properties": {
+          "core_min": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.5
+          },
+          "agent_min": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.5
+          },
+          "exit": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.5
+          },
+          "review_above": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.9
+          }
+        },
+        "required": [
+          "core_min",
+          "agent_min",
+          "exit",
+          "review_above"
+        ]
+      },
+      "core": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "models": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sports",
+                "weather",
+                "levels"
+              ]
+            }
+          },
+          "min_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "max_positions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300
+          },
+          "skill_gate": {
+            "type": "boolean"
+          },
+          "skill_window": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 2000
+          },
+          "skill_min_forecasts": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 2000
+          }
+        },
+        "required": [
+          "enabled",
+          "models",
+          "min_confidence",
+          "max_positions",
+          "skill_gate",
+          "skill_window",
+          "skill_min_forecasts"
+        ]
+      },
+      "models": {
+        "type": "object",
+        "properties": {
+          "sports": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "in_play_entries": {
+                "type": "boolean"
+              },
+              "leagues": {
+                "maxItems": 15,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "nfl",
+                    "ncaaf",
+                    "nba",
+                    "ncaab",
+                    "wncaab",
+                    "nhl",
+                    "mlb",
+                    "epl",
+                    "laliga",
+                    "seriea",
+                    "bundesliga",
+                    "ligue1",
+                    "mls",
+                    "ucl",
+                    "ligamx"
+                  ]
+                }
+              },
+              "spreads_and_totals": {
+                "type": "boolean"
+              },
+              "odds_api_daily_credits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "enabled",
+              "in_play_entries",
+              "leagues",
+              "spreads_and_totals",
+              "odds_api_daily_credits"
+            ]
+          },
+          "weather": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "min_kernel_sd": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "enabled",
+              "min_kernel_sd"
+            ]
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "crypto_vol_floor_pct": {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 300
+              },
+              "index_vol_floor_pct": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 200
+              }
+            },
+            "required": [
+              "enabled",
+              "crypto_vol_floor_pct",
+              "index_vol_floor_pct"
+            ]
+          }
+        },
+        "required": [
+          "sports",
+          "weather",
+          "levels"
+        ]
+      },
+      "universe": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sports",
+                "politics",
+                "elections",
+                "economics",
+                "weather",
+                "entertainment",
+                "crypto",
+                "financials",
+                "commodities",
+                "science",
+                "mentions",
+                "world",
+                "companies",
+                "health",
+                "other"
+              ]
+            }
+          },
+          "min_volume_24h": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "min_open_interest": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "refresh_minutes": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 120
+          },
+          "watch_size": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 2000
+          }
+        },
+        "required": [
+          "categories",
+          "min_volume_24h",
+          "min_open_interest",
+          "refresh_minutes",
+          "watch_size"
+        ]
+      },
+      "schedule": {
+        "type": "object",
+        "properties": {
+          "trigger_move": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5
+          },
+          "close_warning_hours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 48
+          },
+          "digest_hours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 48
+          }
+        },
+        "required": [
+          "trigger_move",
+          "close_warning_hours",
+          "digest_hours"
+        ]
+      },
+      "wire": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "shadow",
+              "live"
+            ]
+          },
+          "thresholds": {
+            "type": "object",
+            "properties": {
+              "annotate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "review": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "evaluate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "critical": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "annotate",
+              "review",
+              "evaluate",
+              "critical"
+            ]
+          },
+          "entry_confirmation": {
+            "type": "boolean"
+          },
+          "unexplained_move_entries": {
+            "type": "boolean"
+          },
+          "trigger_max_age_minutes": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "symbol_cooldown_minutes": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "max_event_cycles_per_hour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "max_event_cycles_per_day": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "anomaly": {
+            "type": "object",
+            "properties": {
+              "price_z": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 20
+              },
+              "volume_multiple": {
+                "type": "number",
+                "minimum": 1.5,
+                "maximum": 50
+              },
+              "market_z": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "price_z",
+              "volume_multiple",
+              "market_z"
+            ]
+          },
+          "disabled_sources": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 7,
+            "maximum": 730
+          },
+          "odds_swing_pts": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "summaries": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "min_severity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "max_per_hour": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 600
+              },
+              "skip_domains": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+                }
+              },
+              "pause_hours": {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^([01]?\\d|2[0-3])-([01]?\\d|2[0-4])$"
+                }
+              }
+            },
+            "required": [
+              "enabled",
+              "min_severity",
+              "max_per_hour",
+              "skip_domains",
+              "pause_hours"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "thresholds",
+          "entry_confirmation",
+          "unexplained_move_entries",
+          "trigger_max_age_minutes",
+          "symbol_cooldown_minutes",
+          "max_event_cycles_per_hour",
+          "max_event_cycles_per_day",
+          "anomaly",
+          "disabled_sources",
+          "retention_days",
+          "odds_swing_pts",
+          "summaries"
+        ]
+      },
+      "agent": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "off",
+              "on"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^local\\/[a-z0-9][a-z0-9.\\-]*$"
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "p0": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 1800
+                  },
+                  "thinking_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8000
+                  }
+                },
+                "required": [
+                  "steps",
+                  "seconds",
+                  "thinking_tokens"
+                ]
+              },
+              "p1": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 1800
+                  },
+                  "thinking_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8000
+                  }
+                },
+                "required": [
+                  "steps",
+                  "seconds",
+                  "thinking_tokens"
+                ]
+              },
+              "p2": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 1800
+                  },
+                  "thinking_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8000
+                  }
+                },
+                "required": [
+                  "steps",
+                  "seconds",
+                  "thinking_tokens"
+                ]
+              },
+              "p3": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 1800
+                  },
+                  "thinking_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8000
+                  }
+                },
+                "required": [
+                  "steps",
+                  "seconds",
+                  "thinking_tokens"
+                ]
+              }
+            },
+            "required": [
+              "p0",
+              "p1",
+              "p2",
+              "p3"
+            ]
+          },
+          "wake_cooldown_minutes": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 240
+          },
+          "sweep_minutes": {
+            "type": "number",
+            "minimum": 15,
+            "maximum": 1440
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "entries_per_day": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "entries_per_hour": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "max_open_positions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 30
+              },
+              "symbol_action_minutes": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1440
+              },
+              "reentry_after_stop_hours": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 168
+              },
+              "flip_hours": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 72
+              }
+            },
+            "required": [
+              "entries_per_day",
+              "entries_per_hour",
+              "max_open_positions",
+              "symbol_action_minutes",
+              "reentry_after_stop_hours",
+              "flip_hours"
+            ]
+          },
+          "public_thinking": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "level",
+          "model",
+          "limits",
+          "wake_cooldown_minutes",
+          "sweep_minutes",
+          "envelope",
+          "public_thinking"
+        ]
+      }
+    },
+    "required": [
+      "account",
+      "risk",
+      "edge",
+      "core",
+      "models",
+      "universe",
+      "schedule",
+      "wire",
+      "agent"
+    ]
+  },
+  "output": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "account": {
+        "type": "object",
+        "properties": {
+          "starting_capital": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "starting_capital"
+        ],
+        "additionalProperties": false
+      },
+      "risk": {
+        "type": "object",
+        "properties": {
+          "kelly_fraction": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1
+          },
+          "max_position_pct": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 50
+          },
+          "max_event_pct": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 80
+          },
+          "max_category_pct": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "max_open_positions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "cash_reserve_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 90
+          },
+          "max_daily_loss_pct": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 80
+          },
+          "max_book_take_pct": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "min_price": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5
+          },
+          "max_price": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 0.99
+          },
+          "max_spread": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5
+          },
+          "min_minutes_to_close": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "max_days_to_close": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 730
+          },
+          "quote_tolerance": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.2
+          },
+          "min_order_usd": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "max_orders_per_day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+          },
+          "reentry_cooldown_minutes": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10080
+          }
+        },
+        "required": [
+          "kelly_fraction",
+          "max_position_pct",
+          "max_event_pct",
+          "max_category_pct",
+          "max_open_positions",
+          "cash_reserve_pct",
+          "max_daily_loss_pct",
+          "max_book_take_pct",
+          "min_price",
+          "max_price",
+          "max_spread",
+          "min_minutes_to_close",
+          "max_days_to_close",
+          "quote_tolerance",
+          "min_order_usd",
+          "max_orders_per_day",
+          "reentry_cooldown_minutes"
+        ],
+        "additionalProperties": false
+      },
+      "edge": {
+        "type": "object",
+        "properties": {
+          "core_min": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.5
+          },
+          "agent_min": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.5
+          },
+          "exit": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.5
+          },
+          "review_above": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.9
+          }
+        },
+        "required": [
+          "core_min",
+          "agent_min",
+          "exit",
+          "review_above"
+        ],
+        "additionalProperties": false
+      },
+      "core": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "models": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sports",
+                "weather",
+                "levels"
+              ]
+            }
+          },
+          "min_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "max_positions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300
+          },
+          "skill_gate": {
+            "type": "boolean"
+          },
+          "skill_window": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 2000
+          },
+          "skill_min_forecasts": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 2000
+          }
+        },
+        "required": [
+          "enabled",
+          "models",
+          "min_confidence",
+          "max_positions",
+          "skill_gate",
+          "skill_window",
+          "skill_min_forecasts"
+        ],
+        "additionalProperties": false
+      },
+      "models": {
+        "type": "object",
+        "properties": {
+          "sports": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "in_play_entries": {
+                "type": "boolean"
+              },
+              "leagues": {
+                "maxItems": 15,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "nfl",
+                    "ncaaf",
+                    "nba",
+                    "ncaab",
+                    "wncaab",
+                    "nhl",
+                    "mlb",
+                    "epl",
+                    "laliga",
+                    "seriea",
+                    "bundesliga",
+                    "ligue1",
+                    "mls",
+                    "ucl",
+                    "ligamx"
+                  ]
+                }
+              },
+              "spreads_and_totals": {
+                "type": "boolean"
+              },
+              "odds_api_daily_credits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "enabled",
+              "in_play_entries",
+              "leagues",
+              "spreads_and_totals",
+              "odds_api_daily_credits"
+            ],
+            "additionalProperties": false
+          },
+          "weather": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "min_kernel_sd": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "enabled",
+              "min_kernel_sd"
+            ],
+            "additionalProperties": false
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "crypto_vol_floor_pct": {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 300
+              },
+              "index_vol_floor_pct": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 200
+              }
+            },
+            "required": [
+              "enabled",
+              "crypto_vol_floor_pct",
+              "index_vol_floor_pct"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sports",
+          "weather",
+          "levels"
+        ],
+        "additionalProperties": false
+      },
+      "universe": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sports",
+                "politics",
+                "elections",
+                "economics",
+                "weather",
+                "entertainment",
+                "crypto",
+                "financials",
+                "commodities",
+                "science",
+                "mentions",
+                "world",
+                "companies",
+                "health",
+                "other"
+              ]
+            }
+          },
+          "min_volume_24h": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "min_open_interest": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "refresh_minutes": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 120
+          },
+          "watch_size": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 2000
+          }
+        },
+        "required": [
+          "categories",
+          "min_volume_24h",
+          "min_open_interest",
+          "refresh_minutes",
+          "watch_size"
+        ],
+        "additionalProperties": false
+      },
+      "schedule": {
+        "type": "object",
+        "properties": {
+          "trigger_move": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.5
+          },
+          "close_warning_hours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 48
+          },
+          "digest_hours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 48
+          }
+        },
+        "required": [
+          "trigger_move",
+          "close_warning_hours",
+          "digest_hours"
+        ],
+        "additionalProperties": false
+      },
+      "wire": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "shadow",
+              "live"
+            ]
+          },
+          "thresholds": {
+            "type": "object",
+            "properties": {
+              "annotate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "review": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "evaluate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "critical": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "annotate",
+              "review",
+              "evaluate",
+              "critical"
+            ],
+            "additionalProperties": false
+          },
+          "entry_confirmation": {
+            "type": "boolean"
+          },
+          "unexplained_move_entries": {
+            "type": "boolean"
+          },
+          "trigger_max_age_minutes": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "symbol_cooldown_minutes": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "max_event_cycles_per_hour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "max_event_cycles_per_day": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "anomaly": {
+            "type": "object",
+            "properties": {
+              "price_z": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 20
+              },
+              "volume_multiple": {
+                "type": "number",
+                "minimum": 1.5,
+                "maximum": 50
+              },
+              "market_z": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "price_z",
+              "volume_multiple",
+              "market_z"
+            ],
+            "additionalProperties": false
+          },
+          "disabled_sources": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 7,
+            "maximum": 730
+          },
+          "odds_swing_pts": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "summaries": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "min_severity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "max_per_hour": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 600
+              },
+              "skip_domains": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+                }
+              },
+              "pause_hours": {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^([01]?\\d|2[0-3])-([01]?\\d|2[0-4])$"
+                }
+              }
+            },
+            "required": [
+              "enabled",
+              "min_severity",
+              "max_per_hour",
+              "skip_domains",
+              "pause_hours"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "mode",
+          "thresholds",
+          "entry_confirmation",
+          "unexplained_move_entries",
+          "trigger_max_age_minutes",
+          "symbol_cooldown_minutes",
+          "max_event_cycles_per_hour",
+          "max_event_cycles_per_day",
+          "anomaly",
+          "disabled_sources",
+          "retention_days",
+          "odds_swing_pts",
+          "summaries"
+        ],
+        "additionalProperties": false
+      },
+      "agent": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "off",
+              "on"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^local\\/[a-z0-9][a-z0-9.\\-]*$"
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "p0": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 1800
+                  },
+                  "thinking_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8000
+                  }
+                },
+                "required": [
+                  "steps",
+                  "seconds",
+                  "thinking_tokens"
+                ],
+                "additionalProperties": false
+              },
+              "p1": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 1800
+                  },
+                  "thinking_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8000
+                  }
+                },
+                "required": [
+                  "steps",
+                  "seconds",
+                  "thinking_tokens"
+                ],
+                "additionalProperties": false
+              },
+              "p2": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 1800
+                  },
+                  "thinking_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8000
+                  }
+                },
+                "required": [
+                  "steps",
+                  "seconds",
+                  "thinking_tokens"
+                ],
+                "additionalProperties": false
+              },
+              "p3": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 1800
+                  },
+                  "thinking_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8000
+                  }
+                },
+                "required": [
+                  "steps",
+                  "seconds",
+                  "thinking_tokens"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "p0",
+              "p1",
+              "p2",
+              "p3"
+            ],
+            "additionalProperties": false
+          },
+          "wake_cooldown_minutes": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 240
+          },
+          "sweep_minutes": {
+            "type": "number",
+            "minimum": 15,
+            "maximum": 1440
+          },
+          "envelope": {
+            "type": "object",
+            "properties": {
+              "entries_per_day": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "entries_per_hour": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "max_open_positions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 30
+              },
+              "symbol_action_minutes": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1440
+              },
+              "reentry_after_stop_hours": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 168
+              },
+              "flip_hours": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 72
+              }
+            },
+            "required": [
+              "entries_per_day",
+              "entries_per_hour",
+              "max_open_positions",
+              "symbol_action_minutes",
+              "reentry_after_stop_hours",
+              "flip_hours"
+            ],
+            "additionalProperties": false
+          },
+          "public_thinking": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "level",
+          "model",
+          "limits",
+          "wake_cooldown_minutes",
+          "sweep_minutes",
+          "envelope",
+          "public_thinking"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "account",
+      "risk",
+      "edge",
+      "core",
+      "models",
+      "universe",
+      "schedule",
+      "wire",
+      "agent"
+    ],
+    "additionalProperties": false
+  }
+}

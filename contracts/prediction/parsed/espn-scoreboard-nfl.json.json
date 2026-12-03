@@ -1,0 +1,75 @@
+{
+  "fixture": "espn-scoreboard-nfl.json",
+  "parser": "moneylineProbabilities per game, then scoreboardItems on a fresh watcher (moneyline readings only)",
+  "probabilities": [
+    {
+      "id": "401873096",
+      "home": 0.4757785467128028,
+      "away": 0.5242214532871973,
+      "provider": "Draft Kings"
+    },
+    {
+      "id": "401873098",
+      "home": 0.32022471910112354,
+      "away": 0.6797752808988764,
+      "provider": "Draft Kings"
+    },
+    {
+      "id": "401873100",
+      "home": 0.5863112484708004,
+      "away": 0.41368875152919965,
+      "provider": "Draft Kings"
+    }
+  ],
+  "output": [],
+  "readings": [
+    {
+      "key": "espn:401873096:Los Angeles Rams",
+      "value": 47.57785467128028,
+      "at": "2026-12-03T08:00:00.000Z",
+      "rules": [
+        "line"
+      ]
+    },
+    {
+      "key": "espn:401873096:Kansas City Chiefs",
+      "value": 52.42214532871973,
+      "at": "2026-12-03T08:00:00.000Z",
+      "rules": [
+        "line"
+      ]
+    },
+    {
+      "key": "espn:401873098:Atlanta Falcons",
+      "value": 32.02247191011235,
+      "at": "2026-12-03T08:00:00.000Z",
+      "rules": [
+        "line"
+      ]
+    },
+    {
+      "key": "espn:401873098:Detroit Lions",
+      "value": 67.97752808988764,
+      "at": "2026-12-03T08:00:00.000Z",
+      "rules": [
+        "line"
+      ]
+    },
+    {
+      "key": "espn:401873100:Chicago Bears",
+      "value": 58.63112484708004,
+      "at": "2026-12-03T08:00:00.000Z",
+      "rules": [
+        "line"
+      ]
+    },
+    {
+      "key": "espn:401873100:Jacksonville Jaguars",
+      "value": 41.36887515291996,
+      "at": "2026-12-03T08:00:00.000Z",
+      "rules": [
+        "line"
+      ]
+    }
+  ]
+}

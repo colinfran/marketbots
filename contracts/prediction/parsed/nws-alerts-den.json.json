@@ -1,0 +1,28 @@
+{
+  "fixture": "nws-alerts-den.json",
+  "parser": "nwsAlertItems for Denver",
+  "output": [
+    {
+      "sourceId": "urn:oid:2.49.0.1.840.0.cca9fc7cfe1a19c5230e6dc30b3ce5a139eb17ac.002.1|city:den",
+      "title": "Denver: Winter Weather Advisory issued December 2 at 8:39PM MST until December 3 at 12:00PM MST by NWS Denver CO",
+      "summary": "* WHAT...Wet snow expected. Total snow accumulations ranging sharply across the Denver metro area, with an inch or less northern and northwest suburbs to up to 6 inches over the southeastern suburbs including portions of Aurora. * WHERE...Southeastern and southern portions of Denver metro area. * WHEN...From 2 AM to noon MST Thursday. * IMPACTS...Plan on slippery road conditions for the southern and eastern portions of metro Denver during the Thursday morning commute.",
+      "url": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cca9fc7cfe1a19c5230e6dc30b3ce5a139eb17ac.002.1",
+      "publishedAt": "2026-12-03T03:39:00.000Z",
+      "symbols": [
+        "city:den"
+      ],
+      "category": "weather_alert",
+      "tier": 1,
+      "polarity": 0,
+      "baseSeverity": 55,
+      "meta": {
+        "event": "Winter Weather Advisory",
+        "severity": "Moderate",
+        "onset": "2026-12-03T02:00:00-07:00",
+        "ends": "2026-12-03T12:00:00-07:00",
+        "area": "North Douglas County Below 6000 Feet/Denver/West Adams and Arapahoe Counties/East Broomfield County",
+        "office": "NWS Denver CO"
+      }
+    }
+  ]
+}

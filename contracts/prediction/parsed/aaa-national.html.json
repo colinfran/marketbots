@@ -1,0 +1,78 @@
+{
+  "fixture": "aaa-national.html",
+  "parser": "parseAaa + aaaItems (aaa:gas mapHtml)",
+  "prices": {
+    "asOf": "12/2/26",
+    "rows": {
+      "Current Avg": [
+        3.4961,
+        4.0363,
+        4.4244,
+        5.5961,
+        2.5712
+      ],
+      "Yesterday Avg": [
+        3.4889,
+        4.0136,
+        4.4058,
+        5.6155,
+        2.5661
+      ],
+      "Week Ago Avg": [
+        3.5866,
+        4.1249,
+        4.5141,
+        5.7645,
+        2.6765
+      ],
+      "Month Ago Avg": [
+        4.1694,
+        4.66,
+        5.0644,
+        6.2921,
+        3.2545
+      ],
+      "Year Ago Avg": [
+        2.9975,
+        3.4944,
+        3.8569,
+        3.7392,
+        2.3957
+      ]
+    }
+  },
+  "output": [
+    {
+      "sourceId": "aaa:12/2/26",
+      "title": "AAA national average gas price $3.496 (yesterday $3.489, week ago $3.587, month ago $4.169); diesel $5.596",
+      "url": "https://gasprices.aaa.com/",
+      "category": "macro_release",
+      "kind": "macro",
+      "polarity": 0,
+      "baseSeverity": 45,
+      "meta": {
+        "as_of": "12/2/26",
+        "regular": 3.4961,
+        "diesel": 5.5961,
+        "regular_change": 0.0072
+      }
+    }
+  ],
+  "direct": [
+    {
+      "sourceId": "aaa:12/2/26",
+      "title": "AAA national average gas price $3.496 (yesterday $3.489, week ago $3.587, month ago $4.169); diesel $5.596",
+      "url": "https://gasprices.aaa.com/",
+      "category": "macro_release",
+      "kind": "macro",
+      "polarity": 0,
+      "baseSeverity": 45,
+      "meta": {
+        "as_of": "12/2/26",
+        "regular": 3.4961,
+        "diesel": 5.5961,
+        "regular_change": 0.0072
+      }
+    }
+  ]
+}

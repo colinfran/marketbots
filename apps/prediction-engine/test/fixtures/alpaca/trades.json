@@ -1,0 +1,28 @@
+{
+ "next_page_token": "S1hORkxHQU1FLTI2REVDMDNLQ0xBUi1LQ3wxNzk2MTY5NjQzNjAyMDAwMDAwfDA3MmFlMTg4LTQ3YzEtYTNjMC1hMWM5LWNjM2E3YWRhNGMzOQ==",
+ "trades": {
+  "KXNFLGAME-26DEC03KCLAR-KC": [
+   {
+    "p": "0.56",
+    "s": "3.43",
+    "t": "2026-12-02T00:00:01.098Z",
+    "tks": "yes",
+    "x": "kalshi"
+   },
+   {
+    "p": "0.56",
+    "s": "8.66",
+    "t": "2026-12-02T00:00:07.25Z",
+    "tks": "yes",
+    "x": "kalshi"
+   },
+   {
+    "p": "0.56",
+    "s": "34.64",
+    "t": "2026-12-02T00:00:16.103Z",
+    "tks": "yes",
+    "x": "kalshi"
+   }
+  ]
+ }
+}

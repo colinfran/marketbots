@@ -1,0 +1,303 @@
+{
+ "leagues": [
+  {
+   "id": "775",
+   "name": "UEFA Champions League",
+   "abbreviation": "UEFA Champions League",
+   "slug": "uefa.champions"
+  }
+ ],
+ "events": [
+  {
+   "id": "401915283",
+   "date": "2026-12-09T17:45Z",
+   "name": "Como at Real Betis",
+   "shortName": "COMO @ BET",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Wed, December 9th at 12:45 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401915283",
+     "date": "2026-12-09T17:45Z",
+     "neutralSite": null,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Wed, December 9th at 12:45 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "244",
+        "abbreviation": "BET",
+        "displayName": "Real Betis",
+        "shortDisplayName": "Betis",
+        "location": "Real Betis",
+        "name": "Real Betis"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "2572",
+        "abbreviation": "COMO",
+        "displayName": "Como",
+        "shortDisplayName": "Como",
+        "location": "Como",
+        "name": "Como"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "overUnder": 3.5,
+       "provider": {
+        "id": "100",
+        "name": "DraftKings",
+        "priority": 1,
+        "displayName": "DraftKings"
+       },
+       "drawOdds": {
+        "moneyLine": 275
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "open": {
+          "line": "o3.5",
+          "odds": "+125"
+         },
+         "close": {
+          "line": "o3.5",
+          "odds": "+130"
+         }
+        },
+        "under": {
+         "open": {
+          "line": "u3.5",
+          "odds": "-170"
+         },
+         "close": {
+          "line": "u3.5",
+          "odds": "-170"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "open": {
+          "line": "+0.5",
+          "odds": "-190"
+         },
+         "close": {
+          "line": "+0.5",
+          "odds": "-185"
+         }
+        },
+        "away": {
+         "open": {
+          "line": "-0.5",
+          "odds": "+125"
+         },
+         "close": {
+          "line": "-0.5",
+          "odds": "+125"
+         }
+        }
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "open": {
+          "odds": "+165"
+         },
+         "close": {
+          "odds": "+165"
+         }
+        },
+        "away": {
+         "open": {
+          "odds": "+140"
+         },
+         "close": {
+          "odds": "+140"
+         }
+        },
+        "draw": {
+         "open": {
+          "odds": "+270"
+         },
+         "close": {
+          "odds": "+275"
+         }
+        }
+       },
+       "details": "COMO +140"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915367",
+   "date": "2026-12-09T20:00Z",
+   "name": "Real Madrid at Arsenal",
+   "shortName": "RMA @ ARS",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Wed, December 9th at 3:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401915367",
+     "date": "2026-12-09T20:00Z",
+     "neutralSite": null,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Wed, December 9th at 3:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "359",
+        "abbreviation": "ARS",
+        "displayName": "Arsenal",
+        "shortDisplayName": "Arsenal",
+        "location": "Arsenal",
+        "name": "Arsenal"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "86",
+        "abbreviation": "RMA",
+        "displayName": "Real Madrid",
+        "shortDisplayName": "Real Madrid",
+        "location": "Real Madrid",
+        "name": "Real Madrid"
+       }
+      }
+     ],
+     "odds": [
+      {
+       "overUnder": 3.5,
+       "provider": {
+        "id": "100",
+        "name": "DraftKings",
+        "priority": 1
+       },
+       "drawOdds": {
+        "moneyLine": 290
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "open": {
+          "line": "o3.5",
+          "odds": "+125"
+         },
+         "close": {
+          "line": "o3.5",
+          "odds": "+135"
+         }
+        },
+        "under": {
+         "open": {
+          "line": "u3.5",
+          "odds": "-170"
+         },
+         "close": {
+          "line": "u3.5",
+          "odds": "-175"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "open": {
+          "line": "-0.5",
+          "odds": "-115"
+         },
+         "close": {
+          "line": "-0.5",
+          "odds": "+110"
+         }
+        },
+        "away": {
+         "open": {
+          "line": "+0.5",
+          "odds": "-130"
+         },
+         "close": {
+          "line": "+0.5",
+          "odds": "-160"
+         }
+        }
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "open": {
+          "odds": "-105"
+         },
+         "close": {
+          "odds": "+120"
+         }
+        },
+        "away": {
+         "open": {
+          "odds": "+240"
+         },
+         "close": {
+          "odds": "+185"
+         }
+        },
+        "draw": {
+         "open": {
+          "odds": "+280"
+         },
+         "close": {
+          "odds": "+290"
+         }
+        }
+       },
+       "details": "ARS +120"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

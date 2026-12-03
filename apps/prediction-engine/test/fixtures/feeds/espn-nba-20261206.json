@@ -1,0 +1,180 @@
+{
+ "leagues": [
+  {
+   "id": "46",
+   "name": "National Basketball Association",
+   "abbreviation": "NBA",
+   "slug": "nba"
+  }
+ ],
+ "events": [
+  {
+   "id": "401937096",
+   "date": "2026-12-06T20:30Z",
+   "name": "Phoenix Suns at Houston Rockets",
+   "shortName": "PHX @ HOU",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 3:30 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401937096",
+     "date": "2026-12-06T20:30Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 3:30 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "10",
+        "abbreviation": "HOU",
+        "displayName": "Houston Rockets",
+        "shortDisplayName": "Rockets",
+        "location": "Houston",
+        "name": "Rockets"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "21",
+        "abbreviation": "PHX",
+        "displayName": "Phoenix Suns",
+        "shortDisplayName": "Suns",
+        "location": "Phoenix",
+        "name": "Suns"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  },
+  {
+   "id": "401937100",
+   "date": "2026-12-07T00:00Z",
+   "name": "LA Clippers at Minnesota Timberwolves",
+   "shortName": "LAC @ MIN",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 7:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401937100",
+     "date": "2026-12-07T00:00Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "16",
+        "abbreviation": "MIN",
+        "displayName": "Minnesota Timberwolves",
+        "shortDisplayName": "Timberwolves",
+        "location": "Minnesota",
+        "name": "Timberwolves"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "12",
+        "abbreviation": "LAC",
+        "displayName": "LA Clippers",
+        "shortDisplayName": "Clippers",
+        "location": "LA",
+        "name": "Clippers"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  },
+  {
+   "id": "401937101",
+   "date": "2026-12-07T00:00Z",
+   "name": "Los Angeles Lakers at Oklahoma City Thunder",
+   "shortName": "LAL @ OKC",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "detail": "Sun, December 6th at 7:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401937101",
+     "date": "2026-12-07T00:00Z",
+     "neutralSite": false,
+     "status": {
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Sun, December 6th at 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "25",
+        "abbreviation": "OKC",
+        "displayName": "Oklahoma City Thunder",
+        "shortDisplayName": "Thunder",
+        "location": "Oklahoma City",
+        "name": "Thunder"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "13",
+        "abbreviation": "LAL",
+        "displayName": "Los Angeles Lakers",
+        "shortDisplayName": "Lakers",
+        "location": "Los Angeles",
+        "name": "Lakers"
+       }
+      }
+     ],
+     "odds": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "series": [
+  {
+   "categories": [
+    "Sports"
+   ],
+   "category": "Sports",
+   "frequency": "custom",
+   "settlement_sources": [
+    {
+     "name": "the Governing League",
+     "url": "https://www.nfl.com/"
+    }
+   ],
+   "tags": [
+    "Football"
+   ],
+   "ticker": "KXNFLGAME",
+   "title": "NFL Game"
+  },
+  {
+   "categories": [
+    "Climate and Weather"
+   ],
+   "category": "Climate and Weather",
+   "frequency": "daily",
+   "settlement_sources": [
+    {
+     "name": "The Weather Company",
+     "url": "https://weather.com/kalshi"
+    }
+   ],
+   "tags": [
+    "Daily temperature"
+   ],
+   "ticker": "KXHIGHNY",
+   "title": "Highest temperature in NYC"
+  },
+  {
+   "categories": [
+    "Crypto"
+   ],
+   "category": "Crypto",
+   "frequency": "hourly",
+   "settlement_sources": [
+    {
+     "name": "CF Benchmarks",
+     "url": "https://www.cfbenchmarks.com/data/indices/BRTI?ref=blog.cfbenchmarks.com"
+    }
+   ],
+   "tags": [
+    "Crypto",
+    "Hourly",
+    "BTC",
+    "Bitcoin"
+   ],
+   "ticker": "KXBTCD",
+   "title": "Bitcoin price Above/below"
+  },
+  {
+   "categories": [
+    "Entertainment"
+   ],
+   "category": "Entertainment",
+   "frequency": "custom",
+   "settlement_sources": [
+    {
+     "name": "Rotten Tomatoes",
+     "url": "https://www.rottentomatoes.com/"
+    }
+   ],
+   "tags": [
+    "Rotten Tomatoes"
+   ],
+   "ticker": "KXRT",
+   "title": "Rotten Tomatoes Scores"
+  },
+  {
+   "categories": [
+    "Sports"
+   ],
+   "category": "Sports",
+   "frequency": "custom",
+   "settlement_sources": [
+    {
+     "name": "ESPN",
+     "url": "https://www.espn.com"
+    },
+    {
+     "name": "the Governing League",
+     "url": "https://www.nba.com"
+    }
+   ],
+   "tags": [
+    "Basketball"
+   ],
+   "ticker": "KXNBA3PT",
+   "title": "NBA Player Threes"
+  }
+ ]
+}

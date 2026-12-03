@@ -1,0 +1,61 @@
+{
+ "cursor": "",
+ "events": [
+  {
+   "category": "Science and Technology",
+   "collateral_return_type": "",
+   "event_ticker": "KXELONMARS-99",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:22:10.994921Z",
+   "mutually_exclusive": false,
+   "series_ticker": "KXELONMARS",
+   "strike_period": "",
+   "sub_title": "Before 2099",
+   "title": "Will Elon Musk visit Mars in his lifetime?"
+  },
+  {
+   "category": "Elections",
+   "collateral_return_type": "MECNET",
+   "event_ticker": "KXNEXTNATOSECGEN-99",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:22:12.463231Z",
+   "mutually_exclusive": true,
+   "series_ticker": "KXNEXTNATOSECGEN",
+   "strike_period": "",
+   "sub_title": "Before Jan 1, 2099",
+   "title": "Who will be the next Secretary General of NATO?"
+  },
+  {
+   "category": "Sports",
+   "collateral_return_type": "MECNET",
+   "event_ticker": "KXNFLGAME-26DEC03KCLAR",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:36:31.377463Z",
+   "mutually_exclusive": true,
+   "product_metadata": {
+    "competition": "Pro Football",
+    "competition_scope": "Game"
+   },
+   "series_ticker": "KXNFLGAME",
+   "strike_period": "",
+   "sub_title": "KC vs LAR (Dec 3)",
+   "title": "Kansas City vs Los Angeles R"
+  },
+  {
+   "category": "Sports",
+   "event_ticker": "KXNFLGAME-26DEC07DALSEA",
+   "mutually_exclusive": true,
+   "series_ticker": "KXNFLGAME",
+   "sub_title": "DAL vs SEA (Dec 7)",
+   "title": "Dallas vs Seattle"
+  },
+  {
+   "category": "Climate and Weather",
+   "event_ticker": "KXHIGHNY-26DEC03",
+   "mutually_exclusive": true,
+   "series_ticker": "KXHIGHNY",
+   "sub_title": "On Dec 3, 2026",
+   "title": "Highest temperature in NYC on Dec 3, 2026?"
+  }
+ ]
+}

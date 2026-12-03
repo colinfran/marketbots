@@ -1,0 +1,11 @@
+{
+ "properties": {
+  "gridId": "OKX",
+  "gridX": 34,
+  "gridY": 45,
+  "forecast": "https://api.weather.gov/gridpoints/OKX/34,45/forecast",
+  "forecastHourly": "https://api.weather.gov/gridpoints/OKX/34,45/forecast/hourly",
+  "observationStations": "https://api.weather.gov/gridpoints/OKX/34,45/stations",
+  "timeZone": "America/New_York"
+ }
+}

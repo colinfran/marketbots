@@ -1,0 +1,81 @@
+{
+ "next_page_token": "ZXlKRGNtVmhkR1ZrUVhRaU9pSXlNREkyTFRFeExUQXpWREUzT2pNd09qQXdMall6TkRjek9Gb2lMQ0pKUkNJNklqaGxZVEEwWldSbUxUZ3hObUV0TkRCa01DMWhabU5oTFROaU5qRTNOalV5Wm1JM09DSjlDZw==",
+ "series": [
+  {
+   "categories": [
+    "Sports"
+   ],
+   "exchange": "kalshi",
+   "symbol": "KXITFMATCH",
+   "tags": [
+    "Tennis"
+   ],
+   "title": "ITF Men's Match",
+   "updated_at": "2026-11-20T16:15:33.088784Z",
+   "volume": "4544038330"
+  },
+  {
+   "categories": [
+    "Sports"
+   ],
+   "exchange": "kalshi",
+   "symbol": "KXESOCCERGAME",
+   "tags": [
+    "Esports"
+   ],
+   "title": "eSoccer Game",
+   "updated_at": "2026-11-20T16:15:33.088784Z",
+   "volume": "39230851"
+  },
+  {
+   "categories": [
+    "Crypto"
+   ],
+   "exchange": "kalshi",
+   "recurrence_label": "fifteen_minutes",
+   "symbol": "KXBTC15M",
+   "tags": [
+    "Crypto",
+    "BTC",
+    "15 min",
+    "Bitcoin"
+   ],
+   "title": "BTC 15 min",
+   "updated_at": "2026-11-20T16:15:33.088784Z",
+   "volume": "36974893064"
+  },
+  {
+   "categories": [
+    "Crypto"
+   ],
+   "exchange": "kalshi",
+   "recurrence_label": "fifteen_minutes",
+   "symbol": "KXSOL15M",
+   "tags": [
+    "Crypto",
+    "15 min",
+    "SOL",
+    "Solana"
+   ],
+   "title": "SOL 15 min",
+   "updated_at": "2026-11-20T16:15:33.088784Z",
+   "volume": "864982928"
+  },
+  {
+   "categories": [
+    "Crypto"
+   ],
+   "exchange": "kalshi",
+   "recurrence_label": "fifteen_minutes",
+   "symbol": "KXDOGE15M",
+   "tags": [
+    "Crypto",
+    "DOGE",
+    "15 min"
+   ],
+   "title": "DOGE 15 min",
+   "updated_at": "2026-11-20T16:15:33.088784Z",
+   "volume": "530592862"
+  }
+ ]
+}

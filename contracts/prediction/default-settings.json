@@ -1,0 +1,170 @@
+{
+  "account": {
+    "starting_capital": 10000
+  },
+  "risk": {
+    "kelly_fraction": 0.5,
+    "max_position_pct": 10,
+    "max_event_pct": 20,
+    "max_category_pct": 60,
+    "max_open_positions": 60,
+    "cash_reserve_pct": 5,
+    "max_daily_loss_pct": 20,
+    "max_book_take_pct": 50,
+    "min_price": 0.04,
+    "max_price": 0.96,
+    "max_spread": 0.06,
+    "min_minutes_to_close": 15,
+    "max_days_to_close": 60,
+    "quote_tolerance": 0.02,
+    "min_order_usd": 5,
+    "max_orders_per_day": 200,
+    "reentry_cooldown_minutes": 60
+  },
+  "edge": {
+    "core_min": 0.04,
+    "agent_min": 0.05,
+    "exit": 0.03,
+    "review_above": 0.15
+  },
+  "core": {
+    "enabled": true,
+    "models": [
+      "sports",
+      "levels"
+    ],
+    "min_confidence": 0.6,
+    "max_positions": 40,
+    "skill_gate": true,
+    "skill_window": 200,
+    "skill_min_forecasts": 100
+  },
+  "models": {
+    "sports": {
+      "enabled": true,
+      "in_play_entries": false,
+      "leagues": [
+        "nfl",
+        "ncaaf",
+        "nba",
+        "ncaab",
+        "nhl",
+        "mlb",
+        "epl",
+        "laliga",
+        "ucl",
+        "mls"
+      ],
+      "spreads_and_totals": true,
+      "odds_api_daily_credits": 16
+    },
+    "weather": {
+      "enabled": true,
+      "min_kernel_sd": 1.5
+    },
+    "levels": {
+      "enabled": true,
+      "crypto_vol_floor_pct": 25,
+      "index_vol_floor_pct": 8
+    }
+  },
+  "universe": {
+    "categories": [
+      "sports",
+      "politics",
+      "elections",
+      "economics",
+      "weather",
+      "entertainment",
+      "crypto",
+      "financials",
+      "commodities",
+      "science",
+      "mentions",
+      "world"
+    ],
+    "min_volume_24h": 200,
+    "min_open_interest": 1000,
+    "refresh_minutes": 10,
+    "watch_size": 600
+  },
+  "schedule": {
+    "trigger_move": 0.08,
+    "close_warning_hours": 2,
+    "digest_hours": 3
+  },
+  "wire": {
+    "mode": "live",
+    "thresholds": {
+      "annotate": 30,
+      "review": 55,
+      "evaluate": 70,
+      "critical": 85
+    },
+    "entry_confirmation": true,
+    "unexplained_move_entries": false,
+    "trigger_max_age_minutes": 15,
+    "symbol_cooldown_minutes": 30,
+    "max_event_cycles_per_hour": 6,
+    "max_event_cycles_per_day": 60,
+    "anomaly": {
+      "price_z": 4,
+      "volume_multiple": 5,
+      "market_z": 4
+    },
+    "disabled_sources": [],
+    "retention_days": 30,
+    "odds_swing_pts": 15,
+    "summaries": {
+      "enabled": true,
+      "min_severity": 55,
+      "max_per_hour": 40,
+      "skip_domains": [
+        "wsj.com",
+        "ft.com",
+        "bloomberg.com",
+        "nytimes.com",
+        "economist.com",
+        "theathletic.com"
+      ],
+      "pause_hours": []
+    }
+  },
+  "agent": {
+    "level": "on",
+    "model": "local/qwen3.6-35b-a3b-q2",
+    "limits": {
+      "p0": {
+        "steps": 4,
+        "seconds": 60,
+        "thinking_tokens": 0
+      },
+      "p1": {
+        "steps": 6,
+        "seconds": 120,
+        "thinking_tokens": 0
+      },
+      "p2": {
+        "steps": 8,
+        "seconds": 240,
+        "thinking_tokens": 1024
+      },
+      "p3": {
+        "steps": 12,
+        "seconds": 600,
+        "thinking_tokens": 2048
+      }
+    },
+    "wake_cooldown_minutes": 10,
+    "sweep_minutes": 120,
+    "envelope": {
+      "entries_per_day": 30,
+      "entries_per_hour": 8,
+      "max_open_positions": 30,
+      "symbol_action_minutes": 30,
+      "reentry_after_stop_hours": 6,
+      "flip_hours": 2
+    },
+    "public_thinking": false
+  }
+}

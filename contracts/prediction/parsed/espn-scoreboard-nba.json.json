@@ -1,0 +1,87 @@
+{
+  "fixture": "espn-scoreboard-nba.json",
+  "parser": "scoreboardItems: the fixture's games as scheduled (baseline), then live, then as saved (final)",
+  "baseline": [],
+  "started": [
+    {
+      "url": "https://www.espn.com/nba/game/_/gameId/401910076",
+      "sourceId": "espn:401910076:in",
+      "title": "Started: Memphis Grizzlies at Detroit Pistons",
+      "category": "general",
+      "baseSeverity": 45,
+      "publishedAt": "2026-12-03T08:00:00.000Z",
+      "meta": {
+        "league": "nba",
+        "game_id": "401910076",
+        "game_state": "in"
+      }
+    },
+    {
+      "url": "https://www.espn.com/nba/game/_/gameId/401910077",
+      "sourceId": "espn:401910077:in",
+      "title": "Started: Denver Nuggets at Philadelphia 76ers",
+      "category": "general",
+      "baseSeverity": 45,
+      "publishedAt": "2026-12-03T08:00:00.000Z",
+      "meta": {
+        "league": "nba",
+        "game_id": "401910077",
+        "game_state": "in"
+      }
+    },
+    {
+      "url": "https://www.espn.com/nba/game/_/gameId/401910078",
+      "sourceId": "espn:401910078:in",
+      "title": "Started: Charlotte Hornets at Boston Celtics",
+      "category": "general",
+      "baseSeverity": 45,
+      "publishedAt": "2026-12-03T08:00:00.000Z",
+      "meta": {
+        "league": "nba",
+        "game_id": "401910078",
+        "game_state": "in"
+      }
+    }
+  ],
+  "output": [
+    {
+      "url": "https://www.espn.com/nba/game/_/gameId/401910076",
+      "sourceId": "espn:401910076:post",
+      "title": "Final: Memphis Grizzlies 89, Detroit Pistons 97",
+      "summary": "Final",
+      "category": "game_result",
+      "publishedAt": "2026-12-03T08:00:00.000Z",
+      "meta": {
+        "league": "nba",
+        "game_id": "401910076",
+        "game_state": "post"
+      }
+    },
+    {
+      "url": "https://www.espn.com/nba/game/_/gameId/401910077",
+      "sourceId": "espn:401910077:post",
+      "title": "Final: Denver Nuggets 103, Philadelphia 76ers 119",
+      "summary": "Final",
+      "category": "game_result",
+      "publishedAt": "2026-12-03T08:00:00.000Z",
+      "meta": {
+        "league": "nba",
+        "game_id": "401910077",
+        "game_state": "post"
+      }
+    },
+    {
+      "url": "https://www.espn.com/nba/game/_/gameId/401910078",
+      "sourceId": "espn:401910078:post",
+      "title": "Final: Charlotte Hornets 99, Boston Celtics 105",
+      "summary": "Final",
+      "category": "game_result",
+      "publishedAt": "2026-12-03T08:00:00.000Z",
+      "meta": {
+        "league": "nba",
+        "game_id": "401910078",
+        "game_state": "post"
+      }
+    }
+  ]
+}
