@@ -20,7 +20,7 @@ import { recordForecast, type Skill, skillGate, sourceSkill } from "./ledger"
  *   2. its positions' probabilities, kept on their plans (the dashboard, the agent's book). It never
  *      sells: every position is held until its market settles. Until 2026-12-03 it sold when the
  *      model turned against a position; that morning it sold seven S&P 500 and Nasdaq-100 positions
- *      at the bid minutes after buying them, $1,960 lost, often below what its own model said they
+ *      at the bid minutes after buying them, $1,822 lost, often below what its own model said they
  *      were worth (No at 6¢ that it valued at 17%), and the owner ruled it out: a contract is bought
  *      for its settlement, and selling it pays the spread and the fee a second time.
  *   3. entries: an edge of at least `edge.core_min` after the fee from a model with at least
