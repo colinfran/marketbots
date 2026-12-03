@@ -33,6 +33,7 @@ const LOCK_FILE = join(LOG_DIR, "deploy.lock")
 const APPS = [
   { service: "crypto-web", webhook: "CRYPTO_DISCORD_WEBHOOK_URL", bot: "CryptoMarketBot" },
   { service: "stock-web", webhook: "STOCK_DISCORD_WEBHOOK_URL", bot: "StockMarketBot" },
+  { service: "prediction-web", webhook: "PREDICTION_DISCORD_WEBHOOK_URL", bot: "PredictionMarketBot" },
 ]
 
 mkdirSync(LOG_DIR, { recursive: true })

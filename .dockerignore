@@ -22,5 +22,6 @@ logs
 # The dashboards' tests don't go into their images, so a test-only change keeps the image as it is.
 apps/crypto-web/tests
 apps/stock-web/tests
+apps/prediction-web/tests
 apps/landing
 apps/host-agent

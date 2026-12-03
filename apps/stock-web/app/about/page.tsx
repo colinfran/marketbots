@@ -127,14 +127,21 @@ export default async function AboutPage() {
         </p>
       </section>
       <section>
-        <h2 className="mb-3 text-base font-semibold">Sister project</h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          There&apos;s a crypto version of this experiment:{" "}
-          <a href="https://cryptomarketbot.app" className="text-foreground underline underline-offset-2">
-            CryptoMarketBot
-          </a>{" "}
-          runs the same idea on crypto, trading a Kraken paper wallet 24/7.
-        </p>
+        <h2 className="mb-3 text-base font-semibold">Sister projects</h2>
+        <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm leading-relaxed">
+          <li>
+            <a href="https://cryptomarketbot.app" className="text-foreground underline underline-offset-2">
+              CryptoMarketBot
+            </a>{" "}
+            runs the same idea on crypto, trading a Kraken paper wallet 24/7.
+          </li>
+          <li>
+            <a href="https://predictionmarketbot.app" className="text-foreground underline underline-offset-2">
+              PredictionMarketBot
+            </a>{" "}
+            runs it on prediction markets, trading Kalshi&apos;s Yes/No contracts with a $10,000 Alpaca paper account.
+          </li>
+        </ul>
       </section>
     </div>
   )

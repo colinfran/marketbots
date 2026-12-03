@@ -148,14 +148,21 @@ export default async function AboutPage() {
         </ul>
       </section>
       <section>
-        <h2 className="mb-3 text-base font-semibold">Sister project</h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          There&apos;s a stock-market version of this experiment:{" "}
-          <a href="https://stockmarketbot.app" className="text-foreground underline underline-offset-2">
-            StockMarketBot
-          </a>{" "}
-          runs the same idea on US stocks and defined-risk options with a $10,000 paper account.
-        </p>
+        <h2 className="mb-3 text-base font-semibold">Sister projects</h2>
+        <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm leading-relaxed">
+          <li>
+            <a href="https://stockmarketbot.app" className="text-foreground underline underline-offset-2">
+              StockMarketBot
+            </a>{" "}
+            runs the same idea on US stocks and defined-risk options with a $10,000 paper account.
+          </li>
+          <li>
+            <a href="https://predictionmarketbot.app" className="text-foreground underline underline-offset-2">
+              PredictionMarketBot
+            </a>{" "}
+            runs it on prediction markets, trading Kalshi&apos;s Yes/No contracts with a $10,000 Alpaca paper account.
+          </li>
+        </ul>
       </section>
     </div>
   )
