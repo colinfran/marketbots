@@ -61,6 +61,15 @@ describe("the edge core", () => {
     expect(await core.tick()).toMatchObject({ entries: 1 })
   })
 
+  it("tries no order outside Alpaca's hours, and still prices the markets", async () => {
+    fairs.set(TICKER, fairValue(0.6))
+    broker.clockOpen = false
+    expect(await core.tick()).toMatchObject({ priced: 1, entries: 0 })
+    expect(await db.col.decisions.countDocuments()).toBe(0)
+    expect(broker.submitted).toHaveLength(0)
+    expect(w.universe.get(TICKER)!.fair).toMatchObject({ p_yes: 0.6 })
+  })
+
   it("hands an edge it won't take alone to the agent: low confidence, or over review_above", async () => {
     fairs.set(TICKER, fairValue(0.6, { confidence: 0.4 }))
     fairs.set(OTHER, fairValue(0.8))

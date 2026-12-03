@@ -205,7 +205,9 @@ const exitRetry = new Map<string, number>()
 const EXIT_RETRY_MS = 5 * MIN
 
 /** Sells the plans whose take-profit or stop the watch set's quotes reached. Returns notes. */
-export const checkPlanExits = async (ctx: Pick<TradingContext, "col" | "quotes" | "now">, exec: Pick<Execution, "exit">): Promise<string[]> => {
+export const checkPlanExits = async (ctx: Pick<TradingContext, "col" | "quotes" | "now">, exec: Pick<Execution, "exit"> & Partial<Pick<Execution, "alpacaClosed">>): Promise<string[]> => {
+  // Outside Alpaca's hours a sale can't fill: the take-profits and stops wait for the open.
+  if (await exec.alpacaClosed?.(nowOf(ctx))) return []
   const now = nowOf(ctx).getTime()
   const plans = await ctx.col.plans.find({ $or: [{ take_profit: { $ne: null } }, { stop: { $ne: null } }] }).toArray()
   const notes: string[] = []

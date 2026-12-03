@@ -61,7 +61,7 @@ export type ReviewCandidate = {
 
 export type CoreDeps = {
   models: FairValueModel | null
-  exec: Pick<Execution, "enter" | "exit">
+  exec: Pick<Execution, "enter" | "exit"> & Partial<Pick<Execution, "alpacaClosed">>
   universe: { list(): MarketDoc[]; get(ticker: string): MarketDoc | undefined; update(ticker: string, fields: Partial<MarketDoc>): void }
   /** An agent episode is deciding: the core waits for it. */
   busy: () => boolean
@@ -99,7 +99,10 @@ export class EdgeCore {
     try {
       const priced = await this.price(now)
       const pass: CorePass = { at: now, priced: priced.size, candidates: 0, entries: 0, exits: 0, notes: [] }
-      if (this.ctx.settings.current.core.enabled) {
+      // Outside Alpaca's hours nothing could fill: the core keeps pricing (the dashboard, the agent's
+      // tools) and tries no order, rather than recording a refusal every minute.
+      const closed = (await this.d.exec.alpacaClosed?.(now)) ?? null
+      if (this.ctx.settings.current.core.enabled && !closed) {
         await this.exits(priced, pass)
         await this.entries(priced, now, pass)
       }
