@@ -6,7 +6,7 @@ import type { PredictionAgentAnswer, PredictionDecision } from "@mb/prediction-c
 import type { HeldPosition } from "@mb/prediction-core/db"
 import { beforeEach, describe, expect, it } from "vitest"
 import { actOnAnswer } from "../src/agent/act"
-import type { PredictionAgentDeps } from "../src/agent/book"
+import { marketDetail, type PredictionAgentDeps } from "../src/agent/book"
 import { PredictionObserver, predictionBrief } from "../src/agent/observe"
 import { predictionAgentTools } from "../src/agent/tools"
 import type { AgentHost } from "../src/engine"
@@ -69,7 +69,7 @@ const decision = (over: Partial<PredictionDecision> = {}): PredictionDecision =>
   symbol: TICKER,
   outcome: "yes",
   action: "buy",
-  probability: 0.6,
+  p_yes: 0.6,
   max_price: null,
   conviction: 7,
   horizon: "settlement",
@@ -115,9 +115,31 @@ describe("acting on the agent's answer", () => {
   })
 
   it("refuses a buy whose probability doesn't beat the price by the agent's minimum edge", async () => {
-    const [a] = await actOnAnswer(d, answer([decision({ probability: 0.5 })]), episode(), known, () => {})
+    const [a] = await actOnAnswer(d, answer([decision({ p_yes: 0.5 })]), episode(), known, () => {})
     expect(a).toMatchObject({ outcome: "rejected" })
     expect(w.broker!.submitted).toHaveLength(0)
+  })
+
+  it("takes p_yes for a No buy (the side's probability is 1 − p_yes), and refuses a buy whose p_yes makes the other side cheap", async () => {
+    // 2026-12-03: "the model prices 97.8% Yes; buy Yes" answered as a No buy. Yes at 45/47¢, No at 55¢.
+    const [swapped] = await actOnAnswer(d, answer([decision({ outcome: "no", p_yes: 0.6 })]), episode(), known, () => {})
+    expect(swapped).toMatchObject({ action: "buy no", outcome: "rejected" })
+    expect(swapped!.detail).toMatch(/40% for No leaves 60% for Yes, which sells at 47¢: by this probability Yes is the cheap side, so the sides look swapped/)
+    expect(w.broker!.submitted).toHaveLength(0)
+    expect(await db.col.decisions.findOne({ decider: "agent" })).toMatchObject({ status: "rejected", checks: expect.arrayContaining([expect.objectContaining({ name: "side", ok: false })]) })
+    // The same view with the right side: No wins with 70%, against 55¢.
+    const [bought] = await actOnAnswer(d, answer([decision({ outcome: "no", p_yes: 0.3 })]), episode(), known, () => {})
+    expect(bought).toMatchObject({ action: "buy no", outcome: "filled" })
+    expect(await db.col.decisions.findOne({ decider: "agent", status: "executed" })).toMatchObject({ outcome: "no", probability: 0.7 })
+    expect(w.broker!.submitted[0]).toMatchObject({ event_outcome: "no", side: "buy" })
+    expect((await db.col.forecasts.findOne({ source: "agent" }))!.p_yes).toBeCloseTo(0.3)
+  })
+
+  it("tells the agent what No means, never Kalshi's No label (it repeats the Yes one)", async () => {
+    const m = (await db.col.markets.findOne({ _id: TICKER }))!
+    const text = await marketDetail(d, { ...m, yes_sub_title: "$51,900 or above", no_sub_title: "$51,900 or above" })
+    expect(text).toContain("Yes = $51,900 or above; No = anything else (No wins exactly when Yes doesn't)")
+    expect(text).not.toContain("No = $51,900")
   })
 
   it("blocks buys while a breaker pauses entries, or the envelope refuses them", async () => {
@@ -139,7 +161,7 @@ describe("acting on the agent's answer", () => {
     const core = await w.exec.enter({ symbol: TICKER, outcome: "yes", probability: 0.6, decider: "core", model: "sports", thesis: "Books 60%." })
     expect(core.status).toBe("executed")
     held = [heldPos({ book: "core", qty: core.qty! })]
-    const sell = decision({ action: "sell", probability: 0.3, thesis: "The quarterback is out." })
+    const sell = decision({ action: "sell", p_yes: 0.3, thesis: "The quarterback is out." })
     const [blocked] = await actOnAnswer(d, answer([sell]), episode([{ id: "sweep:1", kind: "sweep", subject: "BOOK" }]), known, () => {})
     expect(blocked!.outcome).toBe("blocked")
     const reviewed: string[] = []

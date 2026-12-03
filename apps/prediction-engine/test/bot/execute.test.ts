@@ -71,6 +71,7 @@ describe("enter", () => {
       "spread",
       "listed on Alpaca",
       "Alpaca quote",
+      "side",
       "edge",
       "no position",
       "cooldown",

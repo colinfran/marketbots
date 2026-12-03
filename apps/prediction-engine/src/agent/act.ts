@@ -3,7 +3,7 @@ import { newsWoke } from "@mb/agent/observations"
 import type { EpisodeInfo } from "@mb/agent/runtime"
 import type { AgentAction } from "@mb/core/agent"
 import { errorMessage } from "@mb/engine-kit/log"
-import { normalizePredictionDecisions, type PredictionAgentAnswer, type PredictionDecision } from "@mb/prediction-core/agent"
+import { type NormalizedDecision, normalizePredictionDecisions, type PredictionAgentAnswer, type PredictionDecision } from "@mb/prediction-core/agent"
 import type { DecisionDoc } from "@mb/prediction-core/db"
 import { sellPrice } from "@mb/prediction-core/markets"
 import { envelopeHistory, type PredictionAgentDeps, quoteOf } from "./book"
@@ -13,6 +13,9 @@ import { envelopeHistory, type PredictionAgentDeps, quoteOf } from "./book"
  * normalized (one per market and side, at most four new positions, nothing on a side it doesn't hold),
  * sales first, then exits, holds and buys by conviction, each through the bot's one execution path
  * (src/bot/execute.ts: the risk checks, code's sizing from the probability, a limit at the touch).
+ * The agent states the probability of Yes; each decision reaches the execution path with the
+ * probability of its own side (normalization), and a buy whose probability says the other side is the
+ * cheap one is refused there (the check "side").
  *
  * A buy must also pass the envelope (the agent's own rate limits) and the breakers' pause. An edge
  * core position may be sold only in an episode news about it woke (or the owner's review): its model
@@ -21,7 +24,7 @@ import { envelopeHistory, type PredictionAgentDeps, quoteOf } from "./book"
 
 const ORDER: Record<PredictionDecision["action"], number> = { sell: 0, adjust_exits: 1, hold: 2, buy: 3 }
 
-const action = (d: PredictionDecision, outcome: AgentAction["outcome"], detail: string | null): AgentAction => ({
+const action = (d: NormalizedDecision, outcome: AgentAction["outcome"], detail: string | null): AgentAction => ({
   symbol: d.symbol,
   action: `${d.action} ${d.outcome}`,
   conviction: d.conviction,
@@ -29,7 +32,7 @@ const action = (d: PredictionDecision, outcome: AgentAction["outcome"], detail: 
   detail,
 })
 
-const outcomeOf = (dec: PredictionDecision, doc: DecisionDoc): AgentAction => {
+const outcomeOf = (dec: NormalizedDecision, doc: DecisionDoc): AgentAction => {
   if (doc.status === "executed") return action(dec, dec.action === "adjust_exits" ? "updated" : dec.action === "hold" ? "held" : "filled", doc.reason)
   if (doc.status === "noop") return action(dec, dec.action === "hold" ? "held" : "rejected", doc.reason)
   return action(dec, "rejected", doc.status === "failed" ? `failed: ${doc.reason ?? ""}` : doc.reason)

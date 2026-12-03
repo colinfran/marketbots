@@ -384,6 +384,19 @@ export class Execution {
       if (tif === "ioc") c.check("max price", false, "", `the ask ${cents(limit)} is above the most it pays, ${cents(cap)}`)
       else limit = limitCents(cap, "down")
     }
+    // A probability by which the other side is the cheap one: the sides were swapped (an agent
+    // decision of 2026-12-03 argued for Yes at 97.8% and answered No at 97.8%).
+    const other = o === "yes" ? "no" : "yes"
+    const otherPrice = q ? buyPrice(q, other) : null
+    const otherEdge = otherPrice === null ? null : round4(1 - req.probability - otherPrice - FEE_PER_CONTRACT)
+    c.check(
+      "side",
+      otherEdge === null || otherEdge <= 0,
+      `${pct(req.probability)} for ${side(o)}: ${side(other)} isn't cheap`,
+      `${pct(req.probability)} for ${side(o)} leaves ${pct(round4(1 - req.probability))} for ${side(other)}, which sells at ${cents(otherPrice)}: by this probability ${side(other)} is the cheap side, so the sides look swapped`,
+    )
+    if (c.failed) return reject(c, { market_price: aPrice })
+
     const edge = round4(req.probability - limit - FEE_PER_CONTRACT)
     const minEdge = req.decider === "agent" ? s.edge.agent_min : s.edge.core_min
     c.check("edge", edge >= minEdge - 1e-9, `${edgeCents(edge)} after the fee at ${cents(limit)} (${pct(req.probability)}; minimum ${edgeCents(minEdge)})`, `edge ${edgeCents(edge)} after the fee at ${cents(limit)} is below ${edgeCents(minEdge)} (${pct(req.probability)})`)

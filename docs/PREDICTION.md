@@ -302,13 +302,14 @@ The edge core, the agent and the owner share one execution path (`bot/execute.ts
 4. The side's price on Kalshi, from a quote at most 30 seconds old, is within `risk.min_price`–`max_price`, and the Yes spread is at most `risk.max_spread`.
 5. Alpaca lists the market as active (its contracts endpoint, per event, cached 10 minutes), and **Alpaca's quote is within `risk.quote_tolerance` (2¢) of Kalshi's**, because Alpaca's paper fills use its own quote.
 6. For an immediate order, the most the decider will pay (`max_price`) is at or above Alpaca's ask.
-7. **The edge**: the decider's probability, less the limit (Alpaca's ask rounded up to a cent), less the $0.02 fee. It must be at least `edge.core_min` (4¢) for the core, or `edge.agent_min` (5¢) for the agent.
-8. **No position or order on the market**: no position on either side and no open order on it. The bot never adds to a position or holds both sides, and Alpaca would refuse it anyway.
-9. **The re-entry cooldown**: the bot hasn't left the market, by a sale or a settlement, within `risk.reentry_cooldown_minutes` (60).
-10. **The day and the book**: the New York day's loss limit, orders per day (`risk.max_orders_per_day`, 200), open positions (`risk.max_open_positions`, 60), and for the core its own `core.max_positions`.
-11. Room under the event's cap (`risk.max_event_pct`, 20%) and the category's (`max_category_pct`, 60%), counting positions at cost and open buy orders; and cash beyond the reserve (`risk.cash_reserve_pct`, 5%).
-12. **Book depth**: the order may take at most `risk.max_book_take_pct` (50%) of the contracts Kalshi's book shows at or better than its price.
-13. **The size** (below): at least one contract and at least `risk.min_order_usd` ($5).
+7. **The side**: by the decider's probability, the other side must not be the cheap one (its probability, 1 − p, less its price on Kalshi and the fee, must not be positive). A decision whose own probability favors the other side has its sides swapped: on 2026-12-03 an agent decision argued for Yes at 97.8% and answered No at 97.8%.
+8. **The edge**: the decider's probability, less the limit (Alpaca's ask rounded up to a cent), less the $0.02 fee. It must be at least `edge.core_min` (4¢) for the core, or `edge.agent_min` (5¢) for the agent.
+9. **No position or order on the market**: no position on either side and no open order on it. The bot never adds to a position or holds both sides, and Alpaca would refuse it anyway.
+10. **The re-entry cooldown**: the bot hasn't left the market, by a sale or a settlement, within `risk.reentry_cooldown_minutes` (60).
+11. **The day and the book**: the New York day's loss limit, orders per day (`risk.max_orders_per_day`, 200), open positions (`risk.max_open_positions`, 60), and for the core its own `core.max_positions`.
+12. Room under the event's cap (`risk.max_event_pct`, 20%) and the category's (`max_category_pct`, 60%), counting positions at cost and open buy orders; and cash beyond the reserve (`risk.cash_reserve_pct`, 5%).
+13. **Book depth**: the order may take at most `risk.max_book_take_pct` (50%) of the contracts Kalshi's book shows at or better than its price.
+14. **The size** (below): at least one contract and at least `risk.min_order_usd` ($5).
 
 **Sizing.** The Kelly stake of a contract bought at `c` (the price plus the fee), which pays $1 with probability `p`, is `(p − c) / (1 − c)` of equity. Code multiplies it by `risk.kelly_fraction` (0.5: half Kelly), and for the agent by its conviction (0.75× at 1 up to 1.25× at 10). The stake is then capped by:
 - the position cap (`risk.max_position_pct`, 10% of equity);
@@ -446,29 +447,33 @@ Then come the steps, each a JSON object under a grammar: a tool call, or the ans
 
 Per-priority limits (steps, seconds, thinking tokens) are in `agent.limits`, as in the other bots.
 
-**Its answer** has `decisions` plus the shared watches, notes and reply. Each decision gives:
-- the ticker and the side (`outcome`);
+**Its answer** has `decisions` plus the shared watches, notes and reply. Each decision gives, in this order (the model writes the fields in order, so its reasoning comes before its side):
+- the ticker;
+- the thesis and the evidence;
+- **`p_yes`, its probability that the market resolves Yes**, whichever side it trades: the terms of the Yes price and of every model figure it reads ("97.8% Yes");
+- the side (`outcome`): Yes when `p_yes` is above the Yes price, No when it is below;
 - the action: `buy`, `sell`, `adjust_exits` or `hold`;
-- its **probability that the side wins**;
 - `max_price`;
 - the conviction, 1–10;
 - the horizon: settlement or swing;
-- an optional take-profit and stop;
-- the thesis and the evidence.
+- an optional take-profit and stop.
+
+Why `p_yes` (since 2026-12-03, prompt v2): with a probability of its own side, one decision argued "the model prices 97.8% Yes; buy Yes at 83¢" and answered a No buy at 97.8%, which the edge check read as an 80¢ edge. The brief also gave Kalshi's No sub-title as the meaning of No, and that sub-title repeats the Yes one in almost every market ("Yes = $51,900 or above; No = $51,900 or above"). The brief now says No wins exactly when Yes doesn't, and every probability the agent reads or writes is of Yes. The entry check *The side* refuses a decision whose sides still disagree.
 
 `normalizePredictionDecisions` (`@mb/prediction-core/agent`) checks the answer:
-- It bounds every number: probability 0.01–0.99, conviction 1–10, prices within 0.01–0.99. A stop must be below the take-profit and the max price; a take-profit must be above the max price.
+- It bounds every number: `p_yes` 0.01–0.99, conviction 1–10, prices within 0.01–0.99. A stop must be below the take-profit and the max price; a take-profit must be above the max price.
 - It keeps the first decision per market and side.
 - It drops:
   - unknown markets;
   - a buy on a market already held, on either side;
   - a sell, adjust or hold on a side that isn't held.
 - It allows at most 4 buys.
+- It adds each decision's `probability`, of its own side (`p_yes` for Yes, 1 − `p_yes` for No): what the execution path checks and sizes.
 
 **Acting** (`agent/act.ts`). Decisions run in order: sales first, then exit changes, holds, and buys by conviction. Each buy must pass, in turn:
 1. the breakers' pause;
 2. the agent's **envelope**: 30 entries a day, 8 an hour, 30 of its own open positions, one action per market per 30 minutes, nothing for 6 hours after a stop-out, no re-entry within 2 hours of an exit;
-3. the execution path: an edge of at least 5¢ against the agent's own probability, sized by Kelly × conviction.
+3. the execution path: the side check, an edge of at least 5¢ against the probability of the side bought, sized by Kelly × conviction.
 
 Two rules limit what the agent can do:
 - **Edge-core positions** are sold only in an episode that news about them woke (or the owner's review).

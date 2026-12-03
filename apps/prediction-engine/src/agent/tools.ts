@@ -6,7 +6,7 @@ import { calibrationCell } from "@mb/prediction-core/models"
 import { formatDateTime, formatTime } from "@mb/prediction-core/time"
 import type { WireCategory } from "@mb/prediction-core/wire"
 import { z } from "zod"
-import { bookText, cents, marketDetail, marketLine, pct, type PredictionAgentDeps, quoteOf, untilText, yesPrice } from "./book"
+import { bookText, cents, marketDetail, marketLine, pct, type PredictionAgentDeps, pYesOf, quoteOf, untilText, yesPrice } from "./book"
 
 /**
  * The prediction agent's tools (docs/plans/PREDICTION.md §4.5), all read-only: its own (the book,
@@ -178,7 +178,7 @@ export const predictionAgentTools = (d: PredictionAgentDeps): AgentTool[] => {
     item,
     defineTool({
       name: "past_decisions",
-      description: "the bot's last decisions on a market (yours and the edge core's), with their probabilities and what came of them. Args: {ticker}.",
+      description: "the bot's last decisions on a market (yours and the edge core's), with their probabilities of Yes and what came of them. Args: {ticker}.",
       args: z.object({ ticker: tickerArg }),
       run: async ({ ticker }) => {
         const symbol = ticker.trim().toUpperCase()
@@ -190,7 +190,7 @@ export const predictionAgentTools = (d: PredictionAgentDeps): AgentTool[] => {
         const settled = await d.ctx.col.settlements.find({ symbol }).toArray()
         const lines = decisions.map(
           (x) =>
-            `- ${formatDateTime(x.created_at)} ${x.decider === "agent" ? "you" : x.decider}: ${x.action} ${x.outcome ?? ""} at ${cents(x.price)} (p ${pct(x.probability)}${x.conviction ? `, conviction ${x.conviction}/10` : ""}; ${x.status}${x.reason ? `: ${cleanLine(x.reason, 100)}` : ""}): ${cleanLine(x.rationale, 160)}`,
+            `- ${formatDateTime(x.created_at)} ${x.decider === "agent" ? "you" : x.decider}: ${x.action} ${x.outcome ?? ""} at ${cents(x.price)} (p_yes ${pct(x.outcome ? pYesOf(x.outcome, x.probability) : x.probability)}${x.conviction ? `, conviction ${x.conviction}/10` : ""}; ${x.status}${x.reason ? `: ${cleanLine(x.reason, 100)}` : ""}): ${cleanLine(x.rationale, 160)}`,
         )
         for (const s of settled) lines.push(`- settled ${s.result.toUpperCase()}: ${s.outcome} ${s.won ? "won" : "lost"}, P&L $${s.pnl_usd}`)
         return lines.join("\n") || `no decisions on ${symbol} yet`

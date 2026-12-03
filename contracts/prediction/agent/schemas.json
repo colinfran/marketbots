@@ -167,7 +167,7 @@
     },
     {
       "name": "past_decisions",
-      "description": "the bot's last decisions on a market (yours and the edge core's), with their probabilities and what came of them. Args: {ticker}.",
+      "description": "the bot's last decisions on a market (yours and the edge core's), with their probabilities of Yes and what came of them. Args: {ticker}.",
       "args": {
         "type": "object",
         "properties": {
@@ -251,13 +251,28 @@
               "type": "string",
               "description": "The market's ticker exactly as listed, e.g. KXNFLGAME-26DEC03KCLAR-LAR."
             },
+            "thesis": {
+              "type": "string",
+              "description": "1-3 sentences, written before you choose a side: what the market is missing, why now, and so which side is cheap. Cite numbers from the brief or your tools."
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "2-5 concrete facts with sources, times and numbers."
+            },
+            "p_yes": {
+              "type": "number",
+              "description": "Your probability, 0-1, that the market resolves YES, whatever side you trade: the same terms as the Yes price and every model figure (\"97.8% Yes\" is 0.978). Calibrated: start from the Yes price and move only as far as your evidence justifies."
+            },
             "outcome": {
               "type": "string",
               "enum": [
                 "yes",
                 "no"
               ],
-              "description": "The side: yes or no. buy opens that side; sell, adjust_exits and hold name the side you hold."
+              "description": "The side, as p_yes says: yes when p_yes is above the Yes price (Yes is cheap), no when it is below (No is cheap). buy opens that side; sell, adjust_exits and hold name the side you hold."
             },
             "action": {
               "type": "string",
@@ -269,12 +284,8 @@
               ],
               "description": "buy: open a position on a market you don't hold (never adds). sell: sell the whole position at the bid. adjust_exits: set a take-profit or stop. hold: keep it."
             },
-            "probability": {
-              "type": "number",
-              "description": "Your probability, 0-1, that THIS OUTCOME happens (for outcome no: that the market resolves No). Calibrated: start from the market's price and move only as far as your evidence justifies."
-            },
             "max_price": {
-              "description": "buy only: the most you pay per contract, in dollars (0.01-0.99). null = the current ask.",
+              "description": "buy only: the most you pay per contract of that side, in dollars (0.01-0.99). null = the current ask.",
               "type": [
                 "number",
                 "null"
@@ -293,43 +304,32 @@
               "description": "settlement: hold until it resolves. swing: sell when the price moves to your take_profit or stop."
             },
             "take_profit": {
-              "description": "Sell when the outcome's bid reaches this price (dollars). null = none.",
+              "description": "Sell when the bid of the side you hold reaches this price (dollars). null = none.",
               "type": [
                 "number",
                 "null"
               ]
             },
             "stop": {
-              "description": "Sell when the outcome's bid falls to this price (dollars). null = hold to settlement.",
+              "description": "Sell when the bid of the side you hold falls to this price (dollars). null = hold to settlement.",
               "type": [
                 "number",
                 "null"
               ]
-            },
-            "thesis": {
-              "type": "string",
-              "description": "1-3 sentences: what the market is missing, why now. Cite numbers from the brief or your tools."
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "2-5 concrete facts with sources, times and numbers."
             }
           },
           "required": [
             "symbol",
+            "thesis",
+            "evidence",
+            "p_yes",
             "outcome",
             "action",
-            "probability",
             "max_price",
             "conviction",
             "horizon",
             "take_profit",
-            "stop",
-            "thesis",
-            "evidence"
+            "stop"
           ],
           "additionalProperties": false
         },

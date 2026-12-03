@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { convictionScale, MAX_NEW_ENTRIES, normalizePredictionDecisions, type PredictionDecision } from "../src/agent"
+import { convictionScale, MAX_NEW_ENTRIES, normalizePredictionDecisions, type PredictionDecision, predictionDecisionSchema, sideProbability } from "../src/agent"
 import { commandSchema } from "../src/commands"
 import { realizedTrades } from "../src/fills"
 import { bookFromKalshi, isCombo, sizeAtOrBetter } from "../src/kalshi"
@@ -113,7 +113,7 @@ describe("the agent's decisions", () => {
     symbol: "KXNFLGAME-26DEC03KCLAR-LAR",
     outcome: "yes",
     action: "buy",
-    probability: 0.6,
+    p_yes: 0.6,
     max_price: 0.5,
     conviction: 7,
     horizon: "settlement",
@@ -126,8 +126,19 @@ describe("the agent's decisions", () => {
   const ctx = { known: () => true, held: () => null }
 
   it("bounds probabilities, convictions and prices", () => {
-    const { decisions } = normalizePredictionDecisions([d({ probability: 1.4, conviction: 40, stop: 0.6, take_profit: 0.45 })], ctx)
-    expect(decisions[0]).toMatchObject({ probability: 0.99, conviction: 10, stop: null, take_profit: null })
+    const { decisions } = normalizePredictionDecisions([d({ p_yes: 1.4, conviction: 40, stop: 0.6, take_profit: 0.45 })], ctx)
+    expect(decisions[0]).toMatchObject({ p_yes: 0.99, probability: 0.99, conviction: 10, stop: null, take_profit: null })
+  })
+
+  it("states every probability of Yes, and gives each decision its side's", () => {
+    // The answer's fields: the reasoning before the side, then the side (the model writes them in order).
+    expect(Object.keys(predictionDecisionSchema.shape).slice(0, 5)).toEqual(["symbol", "thesis", "evidence", "p_yes", "outcome"])
+    const { decisions } = normalizePredictionDecisions([d({ outcome: "no", p_yes: 0.022 }), d({ symbol: "KXTEST-26DEC-B", p_yes: 0.7 })], ctx)
+    expect(decisions.map((x) => [x.outcome, x.p_yes, x.probability])).toEqual([
+      ["no", 0.022, 0.978],
+      ["yes", 0.7, 0.7],
+    ])
+    expect(sideProbability(0.3, "no")).toBe(0.7)
   })
 
   it("drops unknown markets, repeats, flips and extra entries", () => {
