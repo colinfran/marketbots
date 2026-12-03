@@ -22,7 +22,7 @@ Ticked only when the work is committed (or, for server steps, done and verified)
 - [x] Step 9b, boot test with `compose.smoke.yml`: healthy; 2,999 tradable markets, 548 priced by the models within 3 minutes. Also: the owner asked for a new robot mark (commit 857cdf1)
 - [x] Step 10b, go live (2026-12-03 00:37 PT): the engine, the dashboard, the scraper (queue 24); https://predictionmarketbot.app and its stream live; the first paper orders taught two things (§ As built): Alpaca's paper rejects `ioc`, and leaves every order pending outside the stock market's hours (commits fa6fdba, 9dc8591, 2274a3e)
 - [x] Step 11b, `docs/PREDICTION.md` (the design doc), SERVER.md §12 (the third bot's runbook), contracts/README.md (commit 9dc8591)
-- [ ] Push `main` (Vercel deploys the landing page)
+- [x] Push `main` (2026-12-03 ~01:20 PT): GitHub's CI green; Vercel deployed the landing page with the third bot
 - [ ] At the US open (9:30 ET, 6:30 PT): check that paper orders fill in Alpaca's hours (the hours gate's assumption); if not, investigate
 - [ ] Step 12, *As built* in this plan, and the morning note (what was verified, what waits on the Discord webhook)
 
