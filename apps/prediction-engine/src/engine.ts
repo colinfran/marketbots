@@ -27,7 +27,7 @@ import type { EngineContext } from "./bot/context"
 import { EdgeCore, type ReviewCandidate } from "./bot/core"
 import { recordDailyStats } from "./bot/daily-stats"
 import { Execution } from "./bot/execute"
-import { checkPlanExits, maintain, type MaintenanceState } from "./bot/maintenance"
+import { maintain, type MaintenanceState } from "./bot/maintenance"
 import { syncOrders, TERMINAL } from "./bot/orders"
 import { dayStartEquity, pendingPayouts, positionOutcome, readDayStart } from "./bot/risk"
 import { CALIBRATION_KEY, chartTickers, heldPositions, refreshCharts, refreshHistory, writeAccountSnapshot, writeCalibration } from "./bot/site-data"
@@ -277,7 +277,7 @@ export class Engine {
       settings: d.settings,
       alerts: d.alerts,
       policy: this.policy,
-      liquidate: () => this.liquidate("kill switch"),
+      liquidate: () => this.liquidate("the owner's liquidating kill switch"),
       wording: WORDING,
       agent: this.agent?.agent ?? null,
     })
@@ -578,7 +578,7 @@ export class Engine {
     this.orderedTickers = await this.d.db.col.orders.distinct("symbol", { status: { $nin: [...TERMINAL] } })
   }
 
-  /** One poll of the watch set; moves go to the agent, the plans' exits are checked. */
+  /** One poll of the watch set; moves go to the agent. */
   private async pollQuotes() {
     const moves = await this.d.quotes.poll()
     if (moves.length) {
@@ -587,10 +587,6 @@ export class Engine {
       } catch (error) {
         this.d.log.warn("the agent's move observer failed", { error: errorMessage(error) })
       }
-    }
-    if (this.d.alpaca && this.status !== "stopping" && !this.exec.busy) {
-      const notes = await checkPlanExits(this.ctx, this.exec)
-      if (notes.length) this.d.log.info("plan exits", { notes })
     }
   }
 
@@ -681,7 +677,7 @@ export class Engine {
       .finally(() => (this.calibrating = false))
   }
 
-  /** Sells every position at the bid (a liquidating kill switch). */
+  /** Sells every position at the bid: the owner's liquidating kill switch, one of the two ways a position is ever sold (with the owner's close). */
   private async liquidate(why: string): Promise<string[]> {
     const { alpaca, db } = this.d
     if (!alpaca) return []
@@ -694,7 +690,7 @@ export class Engine {
         notes.push(`${p.symbol}: side unknown, left alone`)
         continue
       }
-      const dec = await this.exec.exit({ symbol: p.symbol, outcome, reason: why, decider: "rules", triggerKind: "manual" })
+      const dec = await this.exec.exit({ symbol: p.symbol, outcome, reason: why, decider: "owner", triggerKind: "manual" })
       notes.push(`${p.symbol} ${outcome}: ${dec.status}${dec.reason ? ` (${dec.reason})` : ""}`)
     }
     return notes

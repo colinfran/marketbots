@@ -1,11 +1,9 @@
 import { errorMessage } from "@mb/engine-kit/log"
 import type { AlpacaPosition, EventOutcome } from "@mb/prediction-core/alpaca"
 import { planId, type PositionPlanDoc } from "@mb/prediction-core/db"
-import { type Quote, sellPrice } from "@mb/prediction-core/markets"
 import { marketDay } from "@mb/prediction-core/time"
 import { isOpenStatus as isMarketOpen } from "../market/markets"
 import { type EngineContext, nowOf, type TradingContext } from "./context"
-import type { Execution } from "./execute"
 import { cents, money, side } from "./format"
 import { isOurs, openOrders, saveOrders, syncOrders } from "./orders"
 import { positionOutcome } from "./risk"
@@ -21,7 +19,8 @@ import { announceFill } from "./trade-updates"
  *   what they didn't (never touched), drop plans whose position is gone
  * - reconcile settled payouts with Alpaca's activities (every half hour while any is pending)
  *
- * And on every watch-set poll (`checkPlanExits`): the plans' take-profit and stop on the quotes.
+ * Nothing here sells: every position is held until its market settles (no take-profits or stops
+ * since 2026-12-03, the owner's rule).
  */
 
 const MIN = 60_000
@@ -182,41 +181,6 @@ export const maintain = async (ctx: EngineContext, positions: AlpacaPosition[] |
       const n = await reconcileCash(ctx)
       return n ? [`${n} settlement payout${n > 1 ? "s" : ""} reconciled with Alpaca`] : []
     })
-  }
-  return notes
-}
-
-/** A plan's exit due at the quote: its take-profit reached or its stop hit (at the outcome's bid). */
-export type PlanExit = { plan: PositionPlanDoc; bid: number; reason: string }
-
-export const dueExits = (plans: PositionPlanDoc[], quote: (symbol: string) => Pick<Quote, "yes_bid" | "yes_ask"> | null): PlanExit[] =>
-  plans.flatMap((plan) => {
-    if (plan.take_profit === null && plan.stop === null) return []
-    const q = quote(plan.symbol)
-    const bid = q ? sellPrice(q, plan.outcome) : null
-    if (bid === null) return []
-    if (plan.take_profit !== null && bid >= plan.take_profit - 1e-9) return [{ plan, bid, reason: `take-profit ${cents(plan.take_profit)} reached (bid ${cents(bid)})` }]
-    if (plan.stop !== null && bid <= plan.stop + 1e-9) return [{ plan, bid, reason: `stop ${cents(plan.stop)} hit (bid ${cents(bid)})` }]
-    return []
-  })
-
-/** Plan → when its exit may be tried again after a failure (no buyer, a refusal). */
-const exitRetry = new Map<string, number>()
-const EXIT_RETRY_MS = 5 * MIN
-
-/** Sells the plans whose take-profit or stop the watch set's quotes reached. Returns notes. */
-export const checkPlanExits = async (ctx: Pick<TradingContext, "col" | "quotes" | "now">, exec: Pick<Execution, "exit"> & Partial<Pick<Execution, "alpacaClosed">>): Promise<string[]> => {
-  // Outside Alpaca's hours a sale can't fill: the take-profits and stops wait for the open.
-  if (await exec.alpacaClosed?.(nowOf(ctx))) return []
-  const now = nowOf(ctx).getTime()
-  const plans = await ctx.col.plans.find({ $or: [{ take_profit: { $ne: null } }, { stop: { $ne: null } }] }).toArray()
-  const notes: string[] = []
-  for (const x of dueExits(plans, (s) => ctx.quotes.quote(s, 60_000))) {
-    if ((exitRetry.get(x.plan._id) ?? 0) > now) continue
-    const d = await exec.exit({ symbol: x.plan.symbol, outcome: x.plan.outcome, reason: x.reason, decider: "rules", triggerKind: "price_move" })
-    if (d.status !== "executed") exitRetry.set(x.plan._id, now + EXIT_RETRY_MS)
-    else exitRetry.delete(x.plan._id)
-    notes.push(`${x.plan.symbol} ${x.plan.outcome}: ${x.reason}: ${d.status}${d.reason ? ` (${d.reason})` : ""}`)
   }
   return notes
 }

@@ -1,7 +1,7 @@
 import { errorMessage } from "@mb/engine-kit/log"
 import type { EventOutcome } from "@mb/prediction-core/alpaca"
 import type { FairValue, MarketDoc, ModelName, Quote } from "@mb/prediction-core/markets"
-import { FEE_PER_CONTRACT, MODEL_LABEL, outcomeProb, round4, sellPrice, yesMid } from "@mb/prediction-core/markets"
+import { MODEL_LABEL, outcomeProb, round4, yesMid } from "@mb/prediction-core/markets"
 import { bestEdge } from "@mb/prediction-core/models"
 import type { AnyBulkWriteOperation } from "mongodb"
 import type { FairValueModel } from "../market/universe"
@@ -17,9 +17,12 @@ import { recordForecast, type Skill, skillGate, sourceSkill } from "./ledger"
  *   1. fair values: every tradable or held market a model covers, priced afresh from the models'
  *      cached feeds (cheap), with the better side's edge at the latest quote; kept on the market
  *      (memory, and the collection when it moved) for the Markets page and the watch set
- *   2. exits of its own positions (book "core"): sell at the bid once the price passes the model's
- *      fair value by `edge.exit` (take the gain early), or when the model turns against the
- *      position by its entry edge; otherwise hold to settlement
+ *   2. its positions' probabilities, kept on their plans (the dashboard, the agent's book). It never
+ *      sells: every position is held until its market settles. Until 2026-12-03 it sold when the
+ *      model turned against a position; that morning it sold seven S&P 500 and Nasdaq-100 positions
+ *      at the bid minutes after buying them, $1,960 lost, often below what its own model said they
+ *      were worth (No at 6¢ that it valued at 17%), and the owner ruled it out: a contract is bought
+ *      for its settlement, and selling it pays the spread and the fee a second time.
  *   3. entries: an edge of at least `edge.core_min` after the fee from a model with at least
  *      `core.min_confidence`, whose track record passes the skill gate (./ledger.ts), best edge
  *      first, a few a pass, each through the one execution path (every risk rule, a limit at the
@@ -61,7 +64,7 @@ export type ReviewCandidate = {
 
 export type CoreDeps = {
   models: FairValueModel | null
-  exec: Pick<Execution, "enter" | "exit"> & Partial<Pick<Execution, "alpacaClosed">>
+  exec: Pick<Execution, "enter"> & Partial<Pick<Execution, "alpacaClosed">>
   universe: { list(): MarketDoc[]; get(ticker: string): MarketDoc | undefined; update(ticker: string, fields: Partial<MarketDoc>): void }
   /** An agent episode is deciding: the core waits for it. */
   busy: () => boolean
@@ -73,7 +76,7 @@ export type CoreDeps = {
 
 type Priced = { m: MarketDoc; fair: FairValue; q: Pick<Quote, "yes_bid" | "yes_ask">; edge: ReturnType<typeof bestEdge> }
 
-export type CorePass = { at: Date; priced: number; candidates: number; entries: number; exits: number; notes: string[] }
+export type CorePass = { at: Date; priced: number; candidates: number; entries: number; notes: string[] }
 
 export class EdgeCore {
   /** Recent edges handed to the agent, newest last (its observers read them). */
@@ -98,14 +101,12 @@ export class EdgeCore {
     this.acting = true
     try {
       const priced = await this.price(now)
-      const pass: CorePass = { at: now, priced: priced.size, candidates: 0, entries: 0, exits: 0, notes: [] }
+      const pass: CorePass = { at: now, priced: priced.size, candidates: 0, entries: 0, notes: [] }
       // Outside Alpaca's hours nothing could fill: the core keeps pricing (the dashboard, the agent's
       // tools) and tries no order, rather than recording a refusal every minute.
       const closed = (await this.d.exec.alpacaClosed?.(now)) ?? null
-      if (this.ctx.settings.current.core.enabled && !closed) {
-        await this.exits(priced, pass)
-        await this.entries(priced, now, pass)
-      }
+      await this.track(priced)
+      if (this.ctx.settings.current.core.enabled && !closed) await this.entries(priced, now, pass)
       this.lastPass = pass
       if (pass.notes.length) this.ctx.log.info("edge core", { notes: pass.notes.slice(0, 20) })
       return pass
@@ -143,30 +144,14 @@ export class EdgeCore {
     return out
   }
 
-  private async exits(priced: Map<string, Priced>, pass: CorePass) {
-    const { ctx, d } = this
-    const s = ctx.settings.current
+  /** Each core position's probability now, on its plan. Nothing is sold: the position waits for its settlement. */
+  private async track(priced: Map<string, Priced>) {
+    const { ctx } = this
     for (const plan of await ctx.col.plans.find({ book: "core" }).toArray()) {
       const x = priced.get(plan.symbol)
       if (!x) continue
-      const pOut = outcomeProb(x.fair.p_yes, plan.outcome)
-      await ctx.col.plans.updateOne({ _id: plan._id }, { $set: { probability: round4(pOut) } })
-      const bid = sellPrice(x.q, plan.outcome)
-      if (bid === null) continue
-      const gain = bid - FEE_PER_CONTRACT - pOut
-      const entryPrice = plan.entry_price ?? bid
-      const entryEdge = Math.max((plan.entry_probability ?? pOut) - entryPrice - FEE_PER_CONTRACT, s.edge.core_min)
-      const against = pOut - (entryPrice + FEE_PER_CONTRACT) <= -entryEdge + 1e-9
-      const reason =
-        gain >= s.edge.exit - 1e-9
-          ? `the bid ${cents(bid)} passed the model's ${pct(pOut)} by ${edgeCents(gain)}: taking the gain`
-          : against
-            ? `the model turned against it: ${pct(pOut)} now, ${pct(plan.entry_probability)} at entry (paid ${cents(entryPrice)})`
-            : null
-      if (!reason) continue
-      const dec = await d.exec.exit({ symbol: plan.symbol, outcome: plan.outcome, reason, decider: "core", probability: round4(pOut), triggerKind: "core" })
-      pass.notes.push(`${plan.symbol}: exit ${dec.status}${dec.reason ? ` (${dec.reason})` : ""}`)
-      if (dec.status === "executed") pass.exits += 1
+      const p = round4(outcomeProb(x.fair.p_yes, plan.outcome))
+      if (p !== plan.probability) await ctx.col.plans.updateOne({ _id: plan._id }, { $set: { probability: p } })
     }
   }
 

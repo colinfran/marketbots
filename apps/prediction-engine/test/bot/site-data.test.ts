@@ -88,7 +88,7 @@ describe("the day's record", () => {
     await w.exec.enter({ symbol: TICKER, outcome: "yes", probability: 0.6, decider: "core", model: "sports", thesis: "x" })
     await w.exec.enter({ symbol: OTHER, outcome: "yes", probability: 0.6, decider: "agent", conviction: 5, thesis: "x" })
     w.move(OTHER, 0.6, 0.61)
-    await w.exec.exit({ symbol: OTHER, outcome: "yes", reason: "take-profit", decider: "rules" })
+    await w.exec.exit({ symbol: OTHER, outcome: "yes", reason: "closed by the owner", decider: "owner" })
     w.kalshi.settle(TICKER, "no")
     await settleHeld(w.ctx, [])
     const { marketDay } = await import("@mb/prediction-core/time")

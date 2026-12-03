@@ -202,7 +202,12 @@ export class Execution {
     return this.serially(`buy ${req.outcome} ${req.symbol}`, () => this.guarded("buy", req, (id) => this.doEnter(req, id)))
   }
 
-  /** Sells a held position at Alpaca's bid, `ioc`. Allowed whatever the run state. */
+  /**
+   * Sells a held position at Alpaca's bid, `ioc`, for the owner only (the close button, the
+   * liquidating kill switch); allowed whatever the run state. The bot itself never sells: every
+   * position is held until its market settles (the owner's rule since 2026-12-03), so a sale any
+   * other decider asks for is refused and recorded.
+   */
   exit(req: ExitRequest): Promise<DecisionDoc> {
     return this.serially(`sell ${req.outcome} ${req.symbol}`, () => this.guarded("sell", { ...req, thesis: req.reason }, (id) => this.doExit(req, id)))
   }
@@ -604,6 +609,8 @@ export class Execution {
   private async doExit(req: ExitRequest, decisionId: string): Promise<Outcome> {
     const { ctx } = this
     const c = new CheckList()
+    c.check("held to settlement", req.decider === "owner", "the owner's sale", "positions are held until their market settles: only the owner sells")
+    if (c.failed) return reject(c)
     c.check("broker", ctx.alpaca !== null, "Alpaca paper account", "no Alpaca keys: nothing is held")
     if (c.failed) return reject(c)
     const alpaca = ctx.alpaca!

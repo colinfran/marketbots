@@ -117,25 +117,33 @@ describe("the edge core", () => {
     expect(await db.col.decisions.countDocuments()).toBe(0)
   })
 
-  it("takes the gain once the bid passes the model, or sells when the model turns against the position", async () => {
+  it("never sells: it holds when the model turns against a position, and when the bid passes the model", async () => {
     fairs.set(TICKER, fairValue(0.6))
     await core.tick()
     expect(broker.holdings.get(TICKER)).toMatchObject({ qty: 2_040 })
-    // The bid at 66¢: 66¢ − 2¢ − 60% = 4¢ ≥ edge.exit 3¢.
+    const sent = broker.submitted.length
+    // The bid at 66¢, 4¢ over the model's 60% after the fee: it used to take that gain.
     w.move(TICKER, 0.66, 0.67)
-    const pass = await core.tick()
-    expect(pass).toMatchObject({ exits: 1 })
-    expect(await db.col.decisions.findOne({ action: "sell" })).toMatchObject({ decider: "core", probability: 0.6, reason: expect.stringContaining("sold 2040 Yes at 66¢ (the bid 66¢ passed the model's 60% by +4¢: taking the gain)") })
+    await core.tick()
+    // The model down to 30% and the bid to 20¢: it used to sell this as "turned against it".
+    fairs.set(TICKER, fairValue(0.3))
+    w.move(TICKER, 0.2, 0.22)
+    await core.tick()
+    expect(broker.submitted.length).toBe(sent)
+    expect(broker.holdings.get(TICKER)).toMatchObject({ qty: 2_040 })
+    expect(await db.col.decisions.countDocuments({ action: "sell" })).toBe(0)
+  })
 
-    // No on the other market at 49¢ (60%), then the model turns to 42% No while the No bid is 38¢:
-    // holding still beats selling, but the model moved against it by its whole entry edge (9¢).
+  it("keeps each of its positions' probability on the plan, for its side, even outside Alpaca's hours", async () => {
     fairs.set(OTHER, fairValue(0.4))
     await core.tick()
-    expect(broker.holdings.get(OTHER)).toMatchObject({ outcome: "no" })
-    fairs.set(OTHER, fairValue(0.58))
-    w.move(OTHER, 0.6, 0.62)
+    expect(await db.col.plans.findOne({ symbol: OTHER })).toMatchObject({ outcome: "no", probability: 0.6 })
+    fairs.set(OTHER, fairValue(0.55))
     await core.tick()
-    expect(broker.holdings.has(OTHER)).toBe(false)
-    expect(await db.col.decisions.findOne({ symbol: OTHER, action: "sell" })).toMatchObject({ reason: expect.stringContaining("the model turned against it: 42% now, 60% at entry") })
+    expect(await db.col.plans.findOne({ symbol: OTHER })).toMatchObject({ probability: 0.45 })
+    broker.clockOpen = false
+    fairs.set(OTHER, fairValue(0.7))
+    await core.tick()
+    expect(await db.col.plans.findOne({ symbol: OTHER })).toMatchObject({ probability: 0.3 })
   })
 })

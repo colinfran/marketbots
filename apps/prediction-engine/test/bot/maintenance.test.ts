@@ -1,6 +1,6 @@
 import { planId } from "@mb/prediction-core/db"
 import { beforeEach, describe, expect, it } from "vitest"
-import { announceRestingFills, cancelStaleOrders, checkPlanExits, dueExits, maintain, reconcilePositions } from "../../src/bot/maintenance"
+import { announceRestingFills, cancelStaleOrders, maintain, reconcilePositions } from "../../src/bot/maintenance"
 import { saveOrders } from "../../src/bot/orders"
 import { fakeBroker, type FakeBroker } from "../helpers/broker"
 import { eventsOf, makeWorld, type World } from "../helpers/ctx"
@@ -61,27 +61,6 @@ describe("reconcilePositions", () => {
     await saveOrders(db.col, [o])
     expect(await reconcilePositions(w.ctx, [])).toEqual([])
     expect(await db.col.plans.countDocuments()).toBe(2)
-  })
-})
-
-describe("plan exits", () => {
-  it("finds the plans whose take-profit or stop the outcome's bid reached", () => {
-    const quotes: Record<string, { yes_bid: number | null; yes_ask: number | null }> = { [TICKER]: { yes_bid: 0.7, yes_ask: 0.72 }, [OTHER]: { yes_bid: 0.6, yes_ask: 0.62 } }
-    const due = dueExits([plan(TICKER, "yes", { take_profit: 0.7 }), plan(OTHER, "no", { stop: 0.4 }), plan("KXNONE-1-X", "yes", { stop: 0.1 })], (s) => quotes[s] ?? null)
-    expect(due.map((x) => x.reason)).toEqual(["take-profit 70¢ reached (bid 70¢)", "stop 40¢ hit (bid 38¢)"])
-  })
-
-  it("sells a plan at its take-profit on the watch set's quote, and waits before retrying a failed exit", async () => {
-    await w.exec.enter({ symbol: TICKER, outcome: "yes", probability: 0.62, decider: "agent", conviction: 5, thesis: "x", takeProfit: 0.6 })
-    w.move(TICKER, 0.61, 0.62)
-    expect(await checkPlanExits(w.ctx, w.exec)).toEqual([expect.stringMatching(/^KXNFLGAME-26DEC07DALSEA-SEA yes: take-profit 60¢ reached \(bid 61¢\): executed/)])
-    expect(broker.holdings.size).toBe(0)
-    // A stop with no buyer at Alpaca: failed, then left alone for a while.
-    await db.col.plans.insertOne(plan(OTHER, "yes", { stop: 0.55 }))
-    broker.setPosition(OTHER, "yes", 10, 0.6)
-    broker.setQuote(OTHER, null, 0.53)
-    expect(await checkPlanExits(w.ctx, w.exec)).toEqual([expect.stringContaining("rejected (no Yes buyer on Alpaca)")])
-    expect(await checkPlanExits(w.ctx, w.exec)).toEqual([])
   })
 })
 

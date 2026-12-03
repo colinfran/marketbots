@@ -304,13 +304,13 @@ describe("exit", () => {
   it("sells the whole position at Alpaca's bid (a day limit, cancelled if it rests), closes the plan and reports the P&L after fees", async () => {
     await coreBuy()
     w.move(TICKER, 0.55, 0.56)
-    const d = await w.exec.exit({ symbol: TICKER, outcome: "yes", reason: "take-profit", decider: "rules" })
-    expect(d).toMatchObject({ status: "executed", action: "sell", qty: 2_040, price: 0.55, trigger_kind: "price_move" })
+    const d = await w.exec.exit({ symbol: TICKER, outcome: "yes", reason: "closed by the owner", decider: "owner", triggerKind: "manual" })
+    expect(d).toMatchObject({ status: "executed", action: "sell", decider: "owner", qty: 2_040, price: 0.55, trigger_kind: "manual" })
     expect(broker.submitted.at(-1)).toMatchObject({ side: "sell", limit_price: "0.55", time_in_force: "day", event_outcome: "yes", qty: "2040" })
     expect(broker.holdings.size).toBe(0)
     expect(await db.col.plans.countDocuments()).toBe(0)
     // 2,040 × (55¢ − 2¢ − (47¢ + 2¢)) = $81.60.
-    expect(eventsOf(w.events, "position.closed")).toEqual([{ symbol: TICKER, outcome: "yes", realized_pnl_usd: 81.6, return_pct: 8.16, reason: "take-profit" }])
+    expect(eventsOf(w.events, "position.closed")).toEqual([{ symbol: TICKER, outcome: "yes", realized_pnl_usd: 81.6, return_pct: 8.16, reason: "closed by the owner" }])
     expect(w.alerts.at(-1)).toMatchObject({ level: "success", title: expect.stringContaining("Sold 2040 Yes"), message: expect.stringContaining("Made $81.60") })
   })
 
@@ -318,8 +318,22 @@ describe("exit", () => {
     broker.setPosition(TICKER, "no", 100, 0.5)
     w.state.state.status = "halted"
     w.state.state.kill_switch.engaged = true
-    const d = await w.exec.exit({ symbol: TICKER, outcome: "no", reason: "kill switch", decider: "rules" })
+    const d = await w.exec.exit({ symbol: TICKER, outcome: "no", reason: "the owner's liquidating kill switch", decider: "owner" })
     expect(d).toMatchObject({ status: "executed", price: 0.53 })
+  })
+
+  it("refuses a sale the bot itself asks for: every position is held until its market settles", async () => {
+    await coreBuy()
+    w.move(TICKER, 0.2, 0.22)
+    const sent = broker.submitted.length
+    for (const decider of ["core", "agent", "rules"] as const) {
+      const d = await w.exec.exit({ symbol: TICKER, outcome: "yes", reason: "the price fell", decider })
+      expect(d).toMatchObject({ status: "rejected", action: "sell", decider, reason: "positions are held until their market settles: only the owner sells" })
+      expect(d.checks).toEqual([expect.objectContaining({ name: "held to settlement", ok: false })])
+    }
+    expect(broker.submitted.length).toBe(sent)
+    expect(broker.holdings.get(TICKER)).toMatchObject({ qty: 2_040 })
+    expect(await db.col.plans.countDocuments()).toBe(1)
   })
 
   it("cancels the bot's open orders on the market first", async () => {
