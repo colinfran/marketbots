@@ -1,8 +1,8 @@
 # Boot test for new engine and dashboard images, beside the live stack (docs/SERVER.md §6.3).
 #
 #   docker compose build                                            build the images first
-#   docker compose -f compose.smoke.yml up -d                       boot both engines and dashboards (MB_TAG=<tag> for other images)
-#   http://127.0.0.1:13101, http://127.0.0.1:13102                   the dashboards (public view: no sign-in here)
+#   docker compose -f compose.smoke.yml up -d                       boot the engines and dashboards (MB_TAG=<tag> for other images)
+#   http://127.0.0.1:13101, :13102, :13103                           the dashboards (public view: no sign-in here)
 #   docker compose -f compose.smoke.yml ps / logs -f crypto-engine
 #   docker compose -f compose.smoke.yml down && docker volume rm marketbots-smoke_wallet
 #
@@ -10,7 +10,7 @@
 # shouldn't remove it, but there is no reason to rely on that.)
 #
 # Safe beside the live engines by construction: its own project name, a throwaway MongoDB in memory
-# (nothing touches the live one) and history store (crypto_staging, stock_staging, in memory), loopback ports 18787/18788, a COPY of the paper wallet, fake Alpaca
+# (nothing touches the live one) and history store (crypto_staging, stock_staging, prediction_staging, in memory), loopback ports 18787/18788/18791, a COPY of the paper wallet, fake Alpaca
 # keys (the live ones would knock out the live engine's market-data stream: one connection per
 # account), and no AI, Discord, email or news API keys. No local model either: the live `llm` fills
 # both GPUs, so there is no LLM_URL here and article summaries stay off.
@@ -65,7 +65,7 @@ services:
       MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
       MONGODB_DB_NAME: cryptomarketbot_staging
       STREAM_TOKEN_SECRET: smoke-test-secret-0123456789abcdef0123456789abcdef
-      STREAM_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:13101,http://127.0.0.1:13102
+      STREAM_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:13101,http://127.0.0.1:13102,http://127.0.0.1:13103
       STREAM_PORT: 8787
       KRAKEN_WORKSPACE: cryptomarketbot
       SCRAPER_URL: http://scraper:8790
@@ -92,7 +92,7 @@ services:
       ALPACA_API_KEY: SMOKE-FAKE-KEY
       ALPACA_SECRET_KEY: SMOKE-FAKE-SECRET
       STREAM_TOKEN_SECRET: smoke-test-secret-0123456789abcdef0123456789abcdef
-      STREAM_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:13101,http://127.0.0.1:13102
+      STREAM_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:13101,http://127.0.0.1:13102,http://127.0.0.1:13103
       STREAM_PORT: 8788
       SCRAPER_URL: http://scraper:8790
       HISTORY_URL: postgres://stock_staging:smoke-stock-history@history:5432/stock_staging
@@ -100,6 +100,26 @@ services:
       LOG_DIR: /tmp/logs
     ports:
       - "127.0.0.1:18788:8788"
+
+  # The prediction engine with fake Alpaca keys: it runs, reads Kalshi's public data and trades
+  # nothing (the fake keys are refused). Its own account and data stream are never touched.
+  prediction-engine:
+    <<: *engine
+    image: marketbots-prediction-engine:${MB_TAG:-latest}
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
+      MONGODB_DB_NAME: predictionmarketbot_staging
+      ALPACA_API_KEY: SMOKE-FAKE-KEY
+      ALPACA_SECRET_KEY: SMOKE-FAKE-SECRET
+      STREAM_TOKEN_SECRET: smoke-test-secret-0123456789abcdef0123456789abcdef
+      STREAM_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:13101,http://127.0.0.1:13102,http://127.0.0.1:13103
+      STREAM_PORT: 8791
+      SCRAPER_URL: http://scraper:8790
+      HISTORY_URL: postgres://prediction_staging:smoke-prediction-history@history:5432/prediction_staging
+      ENGINE_INSTANCE: smoke
+      LOG_DIR: /tmp/logs
+    ports:
+      - "127.0.0.1:18791:8791"
 
   # The dashboard images against the smoke engines and their staging databases, on loopback 13101
   # and 13102 (where Vercel's preview deployments used to be). No sign-in (no auth secret or email
@@ -138,14 +158,32 @@ services:
     ports:
       - "127.0.0.1:13102:3000"
 
+  prediction-web:
+    <<: *engine
+    image: marketbots-prediction-web:${MB_TAG:-latest}
+    mem_limit: 512m
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
+      MONGODB_DB_NAME: predictionmarketbot_staging
+      SITE_URL: http://127.0.0.1:13103
+      ENGINE_STREAM_URL: ws://127.0.0.1:18791/v1/stream
+      ENGINE_URL: http://prediction-engine:8791
+      STREAM_TOKEN_SECRET: smoke-test-secret-0123456789abcdef0123456789abcdef
+    tmpfs:
+      - /tmp
+      - /app/apps/prediction-web/.next/cache:uid=1000,gid=1000
+    ports:
+      - "127.0.0.1:13103:3000"
+
   # Its own history store, in memory: the staging databases, never the live ones.
   history:
     image: timescale/timescaledb:2.31.0-pg17@sha256:b56a3f51991df1f79d0c1a0841cad5c5fa8058fdd6a3ee6886394a6d4c174538
     environment:
       POSTGRES_PASSWORD: smoke-history-superuser
-      HISTORY_DATABASES: crypto_staging stock_staging
+      HISTORY_DATABASES: crypto_staging stock_staging prediction_staging
       CRYPTO_STAGING_PASSWORD: smoke-crypto-history
       STOCK_STAGING_PASSWORD: smoke-stock-history
+      PREDICTION_STAGING_PASSWORD: smoke-prediction-history
       TS_TUNE_MEMORY: 1GB
       TS_TUNE_NUM_CPUS: 2
       TIMESCALEDB_TELEMETRY: "off"

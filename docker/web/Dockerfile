@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.7
 #
-# A dashboard's image: its Next.js standalone server. One file for both, chosen by build arguments
-# (compose.yml passes them):
-#   APP   crypto-web | stock-web
-#   CORE  the bot's core package: crypto-core | stock-core
+# A dashboard's image: its Next.js standalone server. One file for every bot, chosen by build
+# arguments (compose.yml passes them):
+#   APP   crypto-web | stock-web | prediction-web
+#   CORE  the bot's core package: crypto-core | stock-core | prediction-core
 #
 #   docker compose build crypto-web
 #   docker build -f docker/web/Dockerfile --build-arg APP=crypto-web --build-arg CORE=crypto-core .

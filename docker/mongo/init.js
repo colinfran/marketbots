@@ -17,6 +17,7 @@ const need = (name) => {
 
 const CRYPTO_DB = process.env.CRYPTO_DB || "cryptomarketbot"
 const STOCK_DB = process.env.STOCK_DB || "stockmarketbot"
+const PREDICTION_DB = process.env.PREDICTION_DB || "predictionmarketbot"
 const MEMBER = "mongo:27017"
 
 const admin = db.getSiblingDB("admin")
@@ -49,7 +50,7 @@ if (!signedIn) {
 
 // 4. A dashboard reads its own bot's database and writes only what it writes (from a grep of every
 // dashboard write): audit entries, the login rate limits, the rate limit's bans and Better Auth's sign-in records. Admin →
-// System's storage card lists the databases and their sizes, both bots' (dbStats only, no data).
+// System's storage card lists the databases and their sizes, every bot's (dbStats only, no data).
 const dashboardPrivileges = (dbName) => [
   { resource: { db: dbName, collection: "" }, actions: ["find", "listCollections", "listIndexes", "collStats", "dbStats"] },
   { resource: { db: dbName, collection: "audit_log" }, actions: ["insert"] },
@@ -78,14 +79,17 @@ const upsertUser = (user, pwd, roles) => {
 
 upsertRole("crypto_dashboard", dashboardPrivileges(CRYPTO_DB))
 upsertRole("stock_dashboard", dashboardPrivileges(STOCK_DB))
+upsertRole("prediction_dashboard", dashboardPrivileges(PREDICTION_DB))
 
-// 5. Each engine owns its own database and can't see the other's; each dashboard has its role; the
+// 5. Each engine owns its own database and can't see the others'; each dashboard has its role; the
 // backup job reads everything (mongo-backup).
 upsertUser("root", need("MONGO_ROOT_PASSWORD"), ["root"])
 upsertUser("crypto_engine", need("MONGO_CRYPTO_ENGINE_PASSWORD"), [{ role: "readWrite", db: CRYPTO_DB }])
 upsertUser("stock_engine", need("MONGO_STOCK_ENGINE_PASSWORD"), [{ role: "readWrite", db: STOCK_DB }])
+upsertUser("prediction_engine", need("MONGO_PREDICTION_ENGINE_PASSWORD"), [{ role: "readWrite", db: PREDICTION_DB }])
 upsertUser("crypto_web", need("MONGO_CRYPTO_WEB_PASSWORD"), [{ role: "crypto_dashboard", db: "admin" }])
 upsertUser("stock_web", need("MONGO_STOCK_WEB_PASSWORD"), [{ role: "stock_dashboard", db: "admin" }])
+upsertUser("prediction_web", need("MONGO_PREDICTION_WEB_PASSWORD"), [{ role: "prediction_dashboard", db: "admin" }])
 upsertUser("backup", need("MONGO_BACKUP_PASSWORD"), ["backup"])
 
 print("done")

@@ -206,6 +206,7 @@ notepad .env                          # every secret and setting, in sections (�
 | SHARED | no prefix: the news and research keys, `OWNER_EMAIL`, useSend, the time zone, `HOST_API_SECRET`; `MONGODB_URI` for local dev only | both bots |
 | CRYPTO | `CRYPTO_*` | the crypto engine and dashboard |
 | STOCK | `STOCK_*` | the stock engine and dashboard |
+| PREDICTION | `PREDICTION_*` | the prediction engine and dashboard (§12) |
 | HISTORY | `HISTORY_*` | the history service (§3.6) |
 | MONGO | `MONGO_*` | the database: its users' passwords (§3.8) |
 | SEARCH | `SEARCH_PROXY_URL` | the search service (§3.7) |
@@ -246,23 +247,23 @@ A variable that isn't in `.env` reaches its container empty, and the engines rea
 
 ### 3.4 What each dashboard container gets
 
-`crypto-web` and `stock-web` get their values from `.env` the way the engines do, under the names the code reads. compose sets the addresses itself. After changing one of these in `.env`, recreate the dashboard on its current image: `docker compose up -d --no-build crypto-web` (a few seconds of 502).
+`crypto-web`, `stock-web` and `prediction-web` get their values from `.env` the way the engines do, under the names the code reads. compose sets the addresses itself. After changing one of these in `.env`, recreate the dashboard on its current image: `docker compose up -d --no-build crypto-web` (a few seconds of 502).
 
-| Variable | crypto-web | stock-web | Notes |
-| --- | --- | --- | --- |
-| `MONGODB_URI` | compose: `mongodb://crypto_web:<MONGO_CRYPTO_WEB_PASSWORD>@mongo:27017/?authSource=admin&replicaSet=rs0` | the same with `stock_web` | its own user: reads its bot's database, writes only sign-ins, login rate limits and audit entries (§3.8) |
-| `MONGODB_DB_NAME` | `CRYPTO_MONGODB_DB_NAME` | `STOCK_MONGODB_DB_NAME` | `cryptomarketbot`, `stockmarketbot` |
-| `SITE_URL` | `CRYPTO_SITE_URL`, else `https://cryptomarketbot.app` | `STOCK_SITE_URL`, else `https://stockmarketbot.app` | sign-in links point here; sign in only on this origin |
-| `ENGINE_STREAM_URL` | `CRYPTO_ENGINE_STREAM_URL` | `STOCK_ENGINE_STREAM_URL` | the browser's stream through Caddy: `wss://engine.<domain>/v1/stream` |
-| `ENGINE_URL` | compose: `http://host.docker.internal:8787` | compose: `http://host.docker.internal:8788` | where the dashboard's server calls the engine's signed `/v1/status` and `/v1/commands` (the host's loopback port); without it, the stream URL's origin |
-| `STREAM_TOKEN_SECRET` | `CRYPTO_STREAM_TOKEN_SECRET` | `STOCK_STREAM_TOKEN_SECRET` | the engine's own value, so the two can't drift |
-| `BETTER_AUTH_SECRET` | `CRYPTO_BETTER_AUTH_SECRET` | `STOCK_BETTER_AUTH_SECRET` | 32+ characters; changing it signs you out everywhere |
-| `OWNER_EMAIL` | `OWNER_EMAIL` | `OWNER_EMAIL` | the only address that can sign in; required, no default |
-| `USESEND_API_KEY`, `USESEND_BASE_URL` | the same names | the same names | the useSend key and its instance's URL; required, no defaults |
-| `USESEND_FROM_EMAIL` | `CRYPTO_USESEND_FROM_EMAIL` | `STOCK_USESEND_FROM_EMAIL` | the verified sender; required, no default |
-| `DISCORD_WEBHOOK_URL` | `CRYPTO_DISCORD_WEBHOOK_URL` | `STOCK_DISCORD_WEBHOOK_URL` | optional: unhandled dashboard errors go to the engine's Discord channel |
-| `HOST_API_URL` | compose: `http://host.docker.internal:8789` | the same | the host agent's API for Admin → Server (§11); `.env`'s own `HOST_API_URL` is for local dev |
-| `HOST_API_SECRET` | `HOST_API_SECRET` | `HOST_API_SECRET` | the agent's own value; without it, Admin → Server shows the agent offline |
+| Variable | crypto-web | stock-web | prediction-web | Notes |
+| --- | --- | --- | --- | --- |
+| `MONGODB_URI` | compose: `mongodb://crypto_web:<MONGO_CRYPTO_WEB_PASSWORD>@mongo:27017/?authSource=admin&replicaSet=rs0` | the same with `stock_web` | the same with `prediction_web` | its own user: reads its bot's database, writes only sign-ins, login rate limits and audit entries (§3.8) |
+| `MONGODB_DB_NAME` | `CRYPTO_MONGODB_DB_NAME` | `STOCK_MONGODB_DB_NAME` | `PREDICTION_MONGODB_DB_NAME` | `cryptomarketbot`, `stockmarketbot`, `predictionmarketbot` |
+| `SITE_URL` | `CRYPTO_SITE_URL`, else `https://cryptomarketbot.app` | `STOCK_SITE_URL`, else `https://stockmarketbot.app` | `PREDICTION_SITE_URL`, else `https://predictionmarketbot.app` | sign-in links point here; sign in only on this origin |
+| `ENGINE_STREAM_URL` | `CRYPTO_ENGINE_STREAM_URL` | `STOCK_ENGINE_STREAM_URL` | `PREDICTION_ENGINE_STREAM_URL` | the browser's stream through Caddy: `wss://engine.<domain>/v1/stream` |
+| `ENGINE_URL` | compose: `http://crypto-engine:8787` | compose: `http://stock-engine:8788` | compose: `http://prediction-engine:8791` | where the dashboard's server calls the engine's signed `/v1/status` and `/v1/commands` (the host's loopback port); without it, the stream URL's origin |
+| `STREAM_TOKEN_SECRET` | `CRYPTO_STREAM_TOKEN_SECRET` | `STOCK_STREAM_TOKEN_SECRET` | `PREDICTION_STREAM_TOKEN_SECRET` | the engine's own value, so the two can't drift |
+| `BETTER_AUTH_SECRET` | `CRYPTO_BETTER_AUTH_SECRET` | `STOCK_BETTER_AUTH_SECRET` | `PREDICTION_BETTER_AUTH_SECRET` | 32+ characters; changing it signs you out everywhere |
+| `OWNER_EMAIL` | `OWNER_EMAIL` | `OWNER_EMAIL` | `OWNER_EMAIL` | the only address that can sign in; required, no default |
+| `USESEND_API_KEY`, `USESEND_BASE_URL` | the same names | the same names | the same names | the useSend key and its instance's URL; required, no defaults |
+| `USESEND_FROM_EMAIL` | `CRYPTO_USESEND_FROM_EMAIL` | `STOCK_USESEND_FROM_EMAIL` | `PREDICTION_USESEND_FROM_EMAIL` | the verified sender; required, no default |
+| `DISCORD_WEBHOOK_URL` | `CRYPTO_DISCORD_WEBHOOK_URL` | `STOCK_DISCORD_WEBHOOK_URL` | `PREDICTION_DISCORD_WEBHOOK_URL` | optional: unhandled dashboard errors go to the engine's Discord channel |
+| `HOST_API_URL` | compose: `http://host.docker.internal:8789` | the same | the same | the host agent's API for Admin → Server (§11); `.env`'s own `HOST_API_URL` is for local dev |
+| `HOST_API_SECRET` | `HOST_API_SECRET` | `HOST_API_SECRET` | `HOST_API_SECRET` | the agent's own value; without it, Admin → Server shows the agent offline |
 
 - `NEXT_PUBLIC_DISPLAY_TIMEZONE` is a build argument, not a runtime variable: `next build` writes `NEXT_PUBLIC_*` values into the code. compose passes `.env`'s value (default `America/Los_Angeles`); after changing it, rebuild both dashboards (§8.2).
 - Nothing else reaches a dashboard: no broker or AI keys, no other bot's values.
@@ -299,6 +300,7 @@ The HISTORY section holds the history service's three passwords:
 | `HISTORY_POSTGRES_PASSWORD` | the Postgres superuser: creates the databases on the first start, and runs the nightly backup |
 | `HISTORY_CRYPTO_PASSWORD` | the `crypto_history` role, which owns the `crypto_history` database and nothing else |
 | `HISTORY_STOCK_PASSWORD` | the `stock_history` role, likewise |
+| `HISTORY_PREDICTION_PASSWORD` | the `prediction_history` role, likewise (created by hand on the existing volume, §12.3) |
 
 compose builds each engine's `HISTORY_URL` from its bot's password (§3.2), so an engine can reach only its own database, and its URL can't drift from the password.
 
@@ -331,8 +333,10 @@ The MONGO section holds a password for each of the database's users. `docker/mon
 | `MONGO_ROOT_PASSWORD` | `root` | everything: `init.js`, restores and maintenance by hand |
 | `MONGO_CRYPTO_ENGINE_PASSWORD` | `crypto_engine` | read and write `cryptomarketbot` (`readWrite`), nothing else |
 | `MONGO_STOCK_ENGINE_PASSWORD` | `stock_engine` | read and write `stockmarketbot`, nothing else |
+| `MONGO_PREDICTION_ENGINE_PASSWORD` | `prediction_engine` | read and write `predictionmarketbot`, nothing else |
 | `MONGO_CRYPTO_WEB_PASSWORD` | `crypto_web` | role `crypto_dashboard`: read `cryptomarketbot`; insert into `audit_log`; read, insert and update `login_attempts`; read, insert, update and delete `web_bans` (the rate limit's bans, §8.6) and the four `auth_*` collections; list the databases and their sizes (Admin → System's storage card) |
 | `MONGO_STOCK_WEB_PASSWORD` | `stock_web` | role `stock_dashboard`: the same on `stockmarketbot` |
+| `MONGO_PREDICTION_WEB_PASSWORD` | `prediction_web` | role `prediction_dashboard`: the same on `predictionmarketbot` |
 | `MONGO_BACKUP_PASSWORD` | `backup` | the `backup` role: `mongo-backup`'s dumps |
 
 - A dashboard that was broken into can't change the books or read the other bot. A new write in a dashboard's code needs its privilege in `init.js` too, or it fails with `Unauthorized`.
@@ -478,7 +482,8 @@ The Docker VM has 15.5 GiB and the other stacks use ~3.5 GiB of it. Every servic
 | `search` | 512 MB | ~0.2 GB |
 | `history` | 2 GB (`shared_buffers` 512 MB, tuned for that) | 0.6–1.2 GB, mostly cache |
 | `history-backup` | 256 MB | a few MB; more for a minute at 10:30 UTC |
-| `crypto-web`, `stock-web` | 512 MB each | 150–250 MB each |
+| `crypto-web`, `stock-web`, `prediction-web` | 512 MB each | 150–250 MB each |
+| `prediction-engine` | 1 GB | (§12) |
 | `mongo` | 1.5 GB (WiredTiger cache 0.5 GB) | ~0.3–0.6 GB for ~0.2 GB of data |
 | `mongo-backup` | 512 MB | a few MB; more for a minute at 11:00 UTC |
 | `mongo-dev` | 512 MB (cache 0.25 GB) | not running unless started for local dev |
@@ -911,7 +916,7 @@ nvidia-smi                                                  # ~6.8 GB used on ea
 **Setup:**
 - **The GPUs:** picked by UUID in `CUDA_VISIBLE_DEVICES`, the 2080 SUPER first. Windows and WSL can number the cards differently. After swapping a card, update the UUIDs (`nvidia-smi -L`).
 - **Placement:** `--fit on --fit-target 512,1024` places the layers so 512 MB stays free on the 2080 SUPER and 1 GB on the 3070, for the display and a Jellyfin transcode. With this model, nothing needs to go to system RAM.
-- **Slots:** three, one per bot and one for news. They share one 96k-token KV cache (`q8_0`), with flash attention on.
+- **Slots:** four, one per bot and one for news (three until 2026-12-03, when the prediction bot came). They share one 96k-token KV cache (`q8_0`, `--kv-unified`), with flash attention on, so the fourth slot cost no cache memory. llama.cpp gives a request any idle slot; nothing routes per bot.
 - **Loading:** `--load-mode none` reads the whole file at load. Memory-mapped experts were paged in slowly on first use.
 - **Cold starts:** the first start compiles the CUDA kernels (2–3 minutes) and keeps them in the `llm-cache` volume. Later starts take ~1 minute.
 

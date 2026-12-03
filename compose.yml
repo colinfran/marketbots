@@ -1,5 +1,5 @@
-# The marketbots stack on the trading server: both engines, both dashboards, their MongoDB, one
-# shared scraper, the local model server and the history store. Caddy on the host serves the
+# The marketbots stack on the trading server: the three engines, their dashboards, their MongoDB,
+# one shared scraper, the local model server and the history store. Caddy on the host serves the
 # dashboards and the engines' streams; the landing page stays on Vercel.
 #
 #   docker compose up -d --build stock-engine            redeploy one engine; the other is untouched
@@ -10,7 +10,7 @@
 # docker/web/autodeploy.mjs, which builds from a clean checkout of the commit; docs/SERVER.md §8).
 # Running `up -d --build` without names would rebuild them from this working tree instead.
 #
-# The two bots share nothing at runtime: separate images, containers, ports, variables,
+# The three bots share nothing at runtime: separate images, containers, ports, variables,
 # databases and database users (one history database each, too) and leases. See docs/SERVER.md.
 #
 # Every secret and setting is in .env at the repo root (template .env.example; docs/SERVER.md §3),
@@ -147,6 +147,46 @@ services:
     mem_limit: 2g
     logging: *logging
 
+  # PredictionMarketBot (docs/plans/PREDICTION.md): Kalshi's event contracts in its own Alpaca paper
+  # account. Without its Alpaca keys it runs everything but trading. Its prices come from Kalshi's
+  # public API, so it opens no market-data stream on Alpaca.
+  prediction-engine:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: apps/prediction-engine/Dockerfile
+    image: marketbots-prediction-engine:latest
+    container_name: marketbots-prediction-engine
+    environment:
+      <<: *engine-env
+      STREAM_PORT: 8791
+      MONGODB_URI: mongodb://prediction_engine:${MONGO_PREDICTION_ENGINE_PASSWORD:-}@mongo:27017/?authSource=admin&replicaSet=rs0
+      HISTORY_URL: postgres://prediction_history:${HISTORY_PREDICTION_PASSWORD:-}@history:5432/prediction_history
+      MONGODB_DB_NAME: ${PREDICTION_MONGODB_DB_NAME:-}
+      STREAM_TOKEN_SECRET: ${PREDICTION_STREAM_TOKEN_SECRET:-}
+      STREAM_ALLOWED_ORIGINS: ${PREDICTION_STREAM_ALLOWED_ORIGINS:-}
+      STREAM_TRUST_PROXY: ${PREDICTION_STREAM_TRUST_PROXY:-}
+      STREAM_MAX_CLIENTS: ${PREDICTION_STREAM_MAX_CLIENTS:-}
+      LOG_LEVEL: ${PREDICTION_LOG_LEVEL:-}
+      ENGINE_INSTANCE: ${PREDICTION_ENGINE_INSTANCE:-}
+      DISCORD_WEBHOOK_URL: ${PREDICTION_DISCORD_WEBHOOK_URL:-}
+      DASHBOARD_URL: ${PREDICTION_DASHBOARD_URL:-}
+      EVENT_RETENTION_DAYS: ${PREDICTION_EVENT_RETENTION_DAYS:-}
+      ALPACA_API_KEY: ${PREDICTION_ALPACA_API_KEY:-}
+      ALPACA_SECRET_KEY: ${PREDICTION_ALPACA_SECRET_KEY:-}
+      STARTING_CAPITAL: ${PREDICTION_STARTING_CAPITAL:-}
+      ODDS_API_KEY: ${PREDICTION_ODDS_API_KEY:-}
+    ports:
+      # Loopback only: Caddy on the host forwards wss://engine.predictionmarketbot.app here, and the
+      # dashboard reaches it over the compose network.
+      - "127.0.0.1:8791:8791"
+    networks: [default, ai, db]
+    volumes:
+      - ./logs/prediction-engine:/logs
+    stop_grace_period: 30s
+    mem_limit: 1g
+    logging: *logging
+
   # The crypto dashboard (https://cryptomarketbot.app): its Next.js standalone server
   # (docker/web/Dockerfile), behind Caddy on the host. Its server calls the engine's signed API and
   # the host agent through host.docker.internal (the docker0 address), and MongoDB over `db` as
@@ -237,6 +277,46 @@ services:
     mem_limit: 512m
     logging: *logging
 
+  # The prediction dashboard (https://predictionmarketbot.app), like crypto-web, as prediction_web.
+  prediction-web:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+      args:
+        APP: prediction-web
+        CORE: prediction-core
+        NEXT_PUBLIC_DISPLAY_TIMEZONE: ${NEXT_PUBLIC_DISPLAY_TIMEZONE:-America/Los_Angeles}
+    image: marketbots-prediction-web:latest
+    container_name: marketbots-prediction-web
+    environment:
+      MONGODB_URI: mongodb://prediction_web:${MONGO_PREDICTION_WEB_PASSWORD:-}@mongo:27017/?authSource=admin&replicaSet=rs0
+      MONGODB_DB_NAME: ${PREDICTION_MONGODB_DB_NAME:-}
+      SITE_URL: ${PREDICTION_SITE_URL:-https://predictionmarketbot.app}
+      ENGINE_STREAM_URL: ${PREDICTION_ENGINE_STREAM_URL:-}
+      ENGINE_URL: http://prediction-engine:8791
+      STREAM_TOKEN_SECRET: ${PREDICTION_STREAM_TOKEN_SECRET:-}
+      BETTER_AUTH_SECRET: ${PREDICTION_BETTER_AUTH_SECRET:-}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+      USESEND_API_KEY: ${USESEND_API_KEY:-}
+      USESEND_BASE_URL: ${USESEND_BASE_URL:-}
+      USESEND_FROM_EMAIL: ${PREDICTION_USESEND_FROM_EMAIL:-}
+      DISCORD_WEBHOOK_URL: ${PREDICTION_DISCORD_WEBHOOK_URL:-}
+      HOST_API_URL: http://host.docker.internal:8789
+      HOST_API_SECRET: ${HOST_API_SECRET:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      # Loopback only: Caddy on the host forwards https://predictionmarketbot.app here.
+      - "127.0.0.1:3103:3000"
+    networks: [web, db]
+    tmpfs:
+      - /tmp
+      - /app/apps/prediction-web/.next/cache:uid=1000,gid=1000
+    stop_grace_period: 10s
+    mem_limit: 512m
+    logging: *logging
+
   # Both bots' MongoDB (docs/SERVER.md §6.6): a single-member replica set "rs0" (Better Auth's
   # sign-in writes use transactions, which need one) with auth on: a user per engine, per dashboard
   # and for the backup, each limited to what it does (docker/mongo/init.js, run once per new volume
@@ -265,9 +345,12 @@ services:
       MONGO_STOCK_ENGINE_PASSWORD: ${MONGO_STOCK_ENGINE_PASSWORD:-}
       MONGO_CRYPTO_WEB_PASSWORD: ${MONGO_CRYPTO_WEB_PASSWORD:-}
       MONGO_STOCK_WEB_PASSWORD: ${MONGO_STOCK_WEB_PASSWORD:-}
+      MONGO_PREDICTION_ENGINE_PASSWORD: ${MONGO_PREDICTION_ENGINE_PASSWORD:-}
+      MONGO_PREDICTION_WEB_PASSWORD: ${MONGO_PREDICTION_WEB_PASSWORD:-}
       MONGO_BACKUP_PASSWORD: ${MONGO_BACKUP_PASSWORD:-}
       CRYPTO_DB: ${CRYPTO_MONGODB_DB_NAME:-cryptomarketbot}
       STOCK_DB: ${STOCK_MONGODB_DB_NAME:-stockmarketbot}
+      PREDICTION_DB: ${PREDICTION_MONGODB_DB_NAME:-predictionmarketbot}
     volumes:
       - mongo-data:/data/db
       - ./docker/mongo/start.sh:/etc/mongo/start.sh:ro
@@ -402,8 +485,8 @@ services:
     logging: *logging
 
   # The history store (docs/plans/LOCAL-AI.md §6): Postgres with TimescaleDB and pgvector, one
-  # database and role per bot (crypto_history, stock_history; created on the first start by
-  # packages/history/docker/initdb.sh), the tables from the engines' migrations. No host port and
+  # database and role per bot (crypto_history, stock_history, prediction_history; created on the
+  # first start by packages/history/docker/initdb.sh, or by hand on an existing volume: SERVER.md §3.6), the tables from the engines' migrations. No host port and
   # no internet: only the engines reach it, over the `ai` network. Its data lives in the
   # history-data volume, inside Docker's disk on C:. If it's down, only history stops.
   history:
@@ -415,7 +498,8 @@ services:
       POSTGRES_PASSWORD: ${HISTORY_POSTGRES_PASSWORD:-}
       CRYPTO_HISTORY_PASSWORD: ${HISTORY_CRYPTO_PASSWORD:-}
       STOCK_HISTORY_PASSWORD: ${HISTORY_STOCK_PASSWORD:-}
-      HISTORY_DATABASES: crypto_history stock_history
+      PREDICTION_HISTORY_PASSWORD: ${HISTORY_PREDICTION_PASSWORD:-}
+      HISTORY_DATABASES: crypto_history stock_history prediction_history
       # timescaledb-tune sizes shared_buffers and workers for this, not for the whole VM.
       TS_TUNE_MEMORY: 2GB
       TS_TUNE_NUM_CPUS: 2
@@ -459,7 +543,7 @@ services:
         export PGPASSWORD="$$POSTGRES_PASSWORD"
         until pg_isready -q -h history -U postgres; do sleep 10; done
         while true; do
-          for db in crypto_history stock_history; do
+          for db in crypto_history stock_history prediction_history; do
             f=/backups/$$db-$$(date -u +%Y%m%dT%H%M%SZ).sql.gz
             if pg_dump -h history -U postgres -d "$$db" -t news_items -t news_triggers --data-only --column-inserts --rows-per-insert=200 --on-conflict-do-nothing | gzip > "$$f.part"; then
               mv "$$f.part" "$$f" && echo "backed up $$f ($$(du -h "$$f" | cut -f1))"
@@ -561,9 +645,10 @@ services:
       - 0.0.0.0
       - --port
       - "8080"
-      # One slot per bot and one for news, sharing one KV cache (q8_0).
+      # One slot per bot and one for news, sharing one KV cache (q8_0): the fourth slot (2026-12-03,
+      # PredictionMarketBot) costs no cache memory, since the cache is unified.
       - --parallel
-      - "3"
+      - "4"
       - --kv-unified
       - --ctx-size
       - "98304"

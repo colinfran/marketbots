@@ -22,6 +22,8 @@ COPY apps/crypto-engine apps/crypto-engine
 COPY apps/crypto-web/package.json apps/crypto-web/
 COPY apps/stock-engine/package.json apps/stock-engine/
 COPY apps/stock-web/package.json apps/stock-web/
+COPY apps/prediction-engine/package.json apps/prediction-engine/
+COPY apps/prediction-web/package.json apps/prediction-web/
 RUN pnpm install --offline --frozen-lockfile --filter "@mb/crypto-engine..."
 RUN pnpm --filter @mb/crypto-engine build
 
