@@ -14,12 +14,12 @@ Ticked only when the work is committed (or, for server steps, done and verified)
 - [x] Step 2, `@mb/prediction-core` (commit 1cba661)
 - [x] Step 9a, stack config and docs: compose, smoke file, `init.js`, `.env.example`, engine Dockerfiles, README / AGENTS / ARCHITECTURE / SERVER tables (commit d05695b)
 - [x] Step 10a, server (2026-12-02 23:47–23:52 PT, between episodes): `mongo` recreated + `init.js` (prediction users and role); `history` recreated + `prediction_history` created; `llm` with four slots (65 tok/s, GPU memory unchanged)
-- [ ] Steps 3–6, `apps/prediction-engine`: trading core (Kalshi and Alpaca clients, universe, quotes, execution, risk, settlement, ledger, maintenance, site data, engine and main), news engine (entities, lexicon, policy, catalog, sources), models and feeds (sports, weather, levels) — three agents in parallel
-- [ ] Step 7, the agent layer (`src/agent/*`: prompt written, tools, observations, execution adapter)
+- [x] Steps 3–6, `apps/prediction-engine`: trading core, news engine (63 sources), models and feeds; `core.models` added (weather records forecasts before it trades) (commit 9d98e3b)
+- [x] Step 7, the agent layer (`src/agent/*`: prompt, tools, observations, execution adapter, contract snapshots) (commit 9d98e3b)
 - [x] Step 8, `apps/prediction-web` and the About-page links in the other two dashboards (commit 5bc90ed; deployed by the commit, shows the engine offline until step 10b)
 - [x] Step 11a, the landing page: third card, mark, color, the animation with three engines (commit 6d1f17d; live on Vercel at the push, step 11b)
-- [ ] Whole-repo gate (typecheck, test, lint, build; crypto and stock contract snapshots unchanged), `docker/web/autodeploy.mjs` with prediction-web, the lockfile; commit
-- [ ] Step 9b, boot test with `compose.smoke.yml`
+- [x] Whole-repo gate: typecheck, test (1,617 tests, from 1,282), lint, build, all green, no warnings; crypto and stock contract snapshots unchanged; autodeploy with prediction-web (commit 5bc90ed)
+- [x] Step 9b, boot test with `compose.smoke.yml`: healthy; 2,999 tradable markets, 548 priced by the models within 3 minutes. Also: the owner asked for a new robot mark (commit 857cdf1)
 - [ ] Step 10b, go live: `docker compose up -d --build prediction-engine`; prediction-web deployed by the commit; scraper redeployed (queue 24); check https://predictionmarketbot.app, the stream, the first universe, quotes, a first paper order
 - [ ] Step 11b, `docs/PREDICTION.md` (the design doc), SERVER.md §12 (the third bot's runbook), contracts/README.md; push `main` (Vercel deploys the landing page)
 - [ ] Step 12, *As built* in this plan, and the morning note (what was verified, what waits on the Discord webhook)
@@ -331,7 +331,7 @@ A copy of stock-web's structure (thin binders around `@mb/ui` and `@mb/web-kit`)
 | About | how this bot works, and links to its two sister projects |
 | Admin | the settings sections of §4.6 plus the models' and sources', system health (with an Alpaca and a Kalshi card), Server |
 
-Branding: the third palette color (`--series-3`, green), a mark of its own (lucide `Dice5` or a probability gauge), a generated OG image like crypto's. The other two dashboards' About pages link to it.
+Branding: a mark of its own (as built: a dome-headed robot with a visor, black and white like the other two, at the owner's request), a generated OG image like crypto's; the landing page's topology tints it with the palette's third color (`--series-3`, green) as it tints the other two. The other two dashboards' About pages link to it.
 
 ## 8. The landing page
 
