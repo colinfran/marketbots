@@ -167,7 +167,7 @@
     },
     {
       "name": "past_decisions",
-      "description": "the bot's last decisions on a market (yours and the edge core's), with their probabilities of Yes and what came of them. Args: {ticker}.",
+      "description": "the bot's last decisions on a market (yours and the edge core's), with their probabilities of Yes and No and what came of them. Args: {ticker}.",
       "args": {
         "type": "object",
         "properties": {
@@ -264,7 +264,11 @@
             },
             "p_yes": {
               "type": "number",
-              "description": "Your probability, 0-1, that the market resolves YES, whatever side you trade: the same terms as the Yes price and every model figure (\"97.8% Yes\" is 0.978). Calibrated: start from the Yes price and move only as far as your evidence justifies."
+              "description": "Your probability, 0-1, that the market resolves YES (\"97.8% Yes\" is 0.978). Calibrated: start from the Yes price and move only as far as your evidence justifies."
+            },
+            "p_no": {
+              "type": "number",
+              "description": "Your probability, 0-1, that the market resolves NO. p_yes + p_no = 1."
             },
             "outcome": {
               "type": "string",
@@ -272,7 +276,7 @@
                 "yes",
                 "no"
               ],
-              "description": "The side, as p_yes says: yes when p_yes is above the Yes price (Yes is cheap), no when it is below (No is cheap). buy opens that side; sell, adjust_exits and hold name the side you hold."
+              "description": "The side. buy opens it, and must be the side whose own probability beats its price: yes when p_yes is above the Yes price, no when p_no is above the No price. sell, adjust_exits and hold act on the side you hold."
             },
             "action": {
               "type": "string",
@@ -323,6 +327,7 @@
             "thesis",
             "evidence",
             "p_yes",
+            "p_no",
             "outcome",
             "action",
             "max_price",

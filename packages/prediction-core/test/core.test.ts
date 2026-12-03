@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { convictionScale, MAX_NEW_ENTRIES, normalizePredictionDecisions, type PredictionDecision, predictionDecisionSchema, sideProbability } from "../src/agent"
+import { convictionScale, MAX_NEW_ENTRIES, normalizePredictionDecisions, type PredictionDecision, predictionDecisionSchema } from "../src/agent"
 import { commandSchema } from "../src/commands"
 import { realizedTrades } from "../src/fills"
 import { bookFromKalshi, isCombo, sizeAtOrBetter } from "../src/kalshi"
@@ -114,6 +114,7 @@ describe("the agent's decisions", () => {
     outcome: "yes",
     action: "buy",
     p_yes: 0.6,
+    p_no: 0.4,
     max_price: 0.5,
     conviction: 7,
     horizon: "settlement",
@@ -126,28 +127,39 @@ describe("the agent's decisions", () => {
   const ctx = { known: () => true, held: () => null }
 
   it("bounds probabilities, convictions and prices", () => {
-    const { decisions } = normalizePredictionDecisions([d({ p_yes: 1.4, conviction: 40, stop: 0.6, take_profit: 0.45 })], ctx)
-    expect(decisions[0]).toMatchObject({ p_yes: 0.99, probability: 0.99, conviction: 10, stop: null, take_profit: null })
+    const { decisions } = normalizePredictionDecisions([d({ p_yes: 1.4, p_no: -0.4, conviction: 40, stop: 0.6, take_profit: 0.45 })], ctx)
+    expect(decisions[0]).toMatchObject({ p_yes: 0.99, p_no: 0.01, probability: 0.99, conviction: 10, stop: null, take_profit: null })
   })
 
-  it("states every probability of Yes, and gives each decision its side's", () => {
-    // The answer's fields: the reasoning before the side, then the side (the model writes them in order).
-    expect(Object.keys(predictionDecisionSchema.shape).slice(0, 5)).toEqual(["symbol", "thesis", "evidence", "p_yes", "outcome"])
-    const { decisions } = normalizePredictionDecisions([d({ outcome: "no", p_yes: 0.022 }), d({ symbol: "KXTEST-26DEC-B", p_yes: 0.7 })], ctx)
-    expect(decisions.map((x) => [x.outcome, x.p_yes, x.probability])).toEqual([
-      ["no", 0.022, 0.978],
-      ["yes", 0.7, 0.7],
+  it("takes both probabilities, each named by its side, and drops a buy whose two don't add to 1", () => {
+    // The answer's fields: the reasoning, then both probabilities, then the side (the model writes them in order).
+    expect(Object.keys(predictionDecisionSchema.shape).slice(0, 6)).toEqual(["symbol", "thesis", "evidence", "p_yes", "p_no", "outcome"])
+    const { decisions, dropped } = normalizePredictionDecisions(
+      [
+        d({ outcome: "no", p_yes: 0.022, p_no: 0.978 }),
+        d({ symbol: "KXTEST-26DEC-B", p_yes: 0.7, p_no: 0.3 }),
+        // 2026-12-03, prompt v2: "my p_yes for No is 66%".
+        d({ symbol: "KXTEST-26DEC-C", outcome: "no", p_yes: 0.66, p_no: 0.66 }),
+      ],
+      ctx,
+    )
+    expect(decisions.map((x) => [x.outcome, x.p_yes, x.p_no, x.probability])).toEqual([
+      ["no", 0.022, 0.978, 0.978],
+      ["yes", 0.7, 0.3, 0.7],
     ])
-    expect(sideProbability(0.3, "no")).toBe(0.7)
+    expect(dropped).toEqual(["KXTEST-26DEC-C: p_yes 0.66 and p_no 0.66 don't add to 1, so the side is unclear; nothing bought"])
   })
 
   it("acts on the side held whatever side a sale, exit change or hold names", () => {
     // 2026-12-03, the first answer of prompt v2: a hold of a Yes position at p_yes 0.998, named No.
-    const { decisions, dropped } = normalizePredictionDecisions([d({ action: "hold", outcome: "no", p_yes: 0.998 })], { known: () => true, held: () => "yes" })
+    const { decisions, dropped } = normalizePredictionDecisions([d({ action: "hold", outcome: "no", p_yes: 0.998, p_no: 0.002 })], { known: () => true, held: () => "yes" })
     expect(dropped).toEqual([])
     expect(decisions[0]).toMatchObject({ action: "hold", outcome: "yes", p_yes: 0.99, probability: 0.99 })
-    const [sale] = normalizePredictionDecisions([d({ action: "sell", outcome: "yes", p_yes: 0.8 })], { known: () => true, held: () => "no" }).decisions
+    const [sale] = normalizePredictionDecisions([d({ action: "sell", outcome: "yes", p_yes: 0.8, p_no: 0.2 })], { known: () => true, held: () => "no" }).decisions
     expect(sale).toMatchObject({ outcome: "no", probability: 0.2 })
+    // A held position's decision keeps the probability named by its side, even when the two disagree.
+    const [hold] = normalizePredictionDecisions([d({ action: "hold", outcome: "no", p_yes: 0.66, p_no: 0.66 })], { known: () => true, held: () => "no" }).decisions
+    expect(hold).toMatchObject({ outcome: "no", probability: 0.66 })
   })
 
   it("drops unknown markets, repeats, flips and extra entries", () => {

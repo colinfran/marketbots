@@ -5,10 +5,11 @@ import { OUTCOMES } from "./markets"
 /**
  * The prediction agent's answer: decisions about markets, each with the agent's own probability, so
  * code can check the edge and size the trade (docs/plans/PREDICTION.md §4.5), plus the watches,
- * notes and reply every bot's answer has. The probability is always of Yes (`p_yes`), the terms of
- * every price and model figure the agent reads, whichever side it trades; and a decision's
- * reasoning comes before its side, since the model writes the fields in order. On 2026-12-03 a
- * decision with a probability of its own side argued for Yes at 97.8% and answered No at 97.8%. The schema avoids numeric bounds (the grammar and some
+ * notes and reply every bot's answer has. A decision states both probabilities, `p_yes` and
+ * `p_no`, each named by its side, after its reasoning and before its side (the model writes the
+ * fields in order): a slip in any one field then contradicts the others, which code checks. On
+ * 2026-12-03 a decision with one probability, of its own side, argued for Yes at 97.8% and answered
+ * No at 97.8%; with `p_yes` alone, the model wrote "my p_yes for No is 66%". The schema avoids numeric bounds (the grammar and some
  * providers dislike them); `normalizePredictionDecisions` enforces them.
  */
 
@@ -26,11 +27,12 @@ export const predictionDecisionSchema = z.object({
   p_yes: z
     .number()
     .describe(
-      'Your probability, 0-1, that the market resolves YES, whatever side you trade: the same terms as the Yes price and every model figure ("97.8% Yes" is 0.978). Calibrated: start from the Yes price and move only as far as your evidence justifies.',
+      'Your probability, 0-1, that the market resolves YES ("97.8% Yes" is 0.978). Calibrated: start from the Yes price and move only as far as your evidence justifies.',
     ),
+  p_no: z.number().describe("Your probability, 0-1, that the market resolves NO. p_yes + p_no = 1."),
   outcome: z
     .enum(OUTCOMES)
-    .describe("The side, as p_yes says: yes when p_yes is above the Yes price (Yes is cheap), no when it is below (No is cheap). buy opens that side; sell, adjust_exits and hold name the side you hold."),
+    .describe("The side. buy opens it, and must be the side whose own probability beats its price: yes when p_yes is above the Yes price, no when p_no is above the No price. sell, adjust_exits and hold act on the side you hold."),
   action: z
     .enum(PREDICTION_ACTIONS)
     .describe("buy: open a position on a market you don't hold (never adds). sell: sell the whole position at the bid. adjust_exits: set a take-profit or stop. hold: keep it."),
@@ -55,19 +57,21 @@ export const predictionAgentAnswerSchema = z.object({
 
 export type PredictionAgentAnswer = z.infer<typeof predictionAgentAnswerSchema>
 export type PredictionDecision = z.infer<typeof predictionDecisionSchema>
-/** A normalized decision: also the probability of the side it names (p_yes for Yes, 1 − p_yes for No), as code checks and sizes it. */
+/** A normalized decision: also the probability of its side (p_yes for Yes, p_no for No), as code checks and sizes it. */
 export type NormalizedDecision = PredictionDecision & { probability: number }
 
-/** The probability of a side from the probability of Yes. */
-export const sideProbability = (pYes: number, outcome: "yes" | "no") => (outcome === "yes" ? pYes : Math.round((1 - pYes) * 10_000) / 10_000)
+/** How far p_yes + p_no may stray from 1 before a buy's side is unclear. */
+export const PAIR_TOLERANCE = 0.03
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const priceOrNull = (n: number | null) => (n === null || !Number.isFinite(n) ? null : n > 0 && n < 1 ? Math.round(n * 100) / 100 : null)
 
 /**
- * Bounds every decision (p_yes 0.01–0.99, conviction 1–10, prices inside 0.01–0.99, a stop below
- * and a take-profit above any max price) and adds the probability of its side. A sale, an exit change
- * or a hold acts on the side held, whatever side it names; one on a market not held is dropped. Keeps
+ * Bounds every decision (p_yes and p_no 0.01–0.99, conviction 1–10, prices inside 0.01–0.99, a stop
+ * below and a take-profit above any max price) and adds the probability of its side (p_yes for Yes,
+ * p_no for No). A buy whose p_yes and p_no don't add to 1 is dropped: its side is unclear. A sale, an
+ * exit change or a hold acts on the side held, whatever side it names; one on a market not held is
+ * dropped. Keeps
  * the first decision per market and side, drops unknown markets, and allows at most MAX_NEW_ENTRIES
  * buys. A buy on a market already held is dropped too (the bot never adds, and Alpaca refuses holding
  * both sides of a market).
@@ -101,11 +105,16 @@ export const normalizePredictionDecisions = (
     const key = `${symbol}:${outcome}`
     if (seen.has(key)) continue
     seen.add(key)
+    if (raw.action === "buy" && !(Math.abs(raw.p_yes + raw.p_no - 1) <= PAIR_TOLERANCE)) {
+      dropped.push(`${symbol}: p_yes ${raw.p_yes} and p_no ${raw.p_no} don't add to 1, so the side is unclear; nothing bought`)
+      continue
+    }
     if (raw.action === "buy" && ++entries > MAX_NEW_ENTRIES) {
       dropped.push(`${symbol}: more than ${MAX_NEW_ENTRIES} new positions`)
       continue
     }
     const pYes = clamp(Number.isFinite(raw.p_yes) ? raw.p_yes : 0.5, 0.01, 0.99)
+    const pNo = clamp(Number.isFinite(raw.p_no) ? raw.p_no : 0.5, 0.01, 0.99)
     const maxPrice = priceOrNull(raw.max_price)
     let takeProfit = priceOrNull(raw.take_profit)
     let stop = priceOrNull(raw.stop)
@@ -117,7 +126,8 @@ export const normalizePredictionDecisions = (
       symbol,
       outcome,
       p_yes: pYes,
-      probability: sideProbability(pYes, outcome),
+      p_no: pNo,
+      probability: outcome === "yes" ? pYes : pNo,
       max_price: maxPrice,
       conviction: clamp(Math.round(Number.isFinite(raw.conviction) ? raw.conviction : 5), 1, 10),
       take_profit: takeProfit,

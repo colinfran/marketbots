@@ -450,25 +450,28 @@ Per-priority limits (steps, seconds, thinking tokens) are in `agent.limits`, as 
 **Its answer** has `decisions` plus the shared watches, notes and reply. Each decision gives, in this order (the model writes the fields in order, so its reasoning comes before its side):
 - the ticker;
 - the thesis and the evidence;
-- **`p_yes`, its probability that the market resolves Yes**, whichever side it trades: the terms of the Yes price and of every model figure it reads ("97.8% Yes");
-- the side (`outcome`): Yes when `p_yes` is above the Yes price, No when it is below;
+- **`p_yes` and `p_no`, its probabilities that the market resolves Yes and No**, each named by its side, adding to 1;
+- the side (`outcome`): the one whose own probability beats its price (Yes when `p_yes` is above the Yes price, No when `p_no` is above the No price);
 - the action: `buy`, `sell`, `adjust_exits` or `hold`;
 - `max_price`;
 - the conviction, 1–10;
 - the horizon: settlement or swing;
 - an optional take-profit and stop.
 
-Why `p_yes` (since 2026-12-03, prompt v2): with a probability of its own side, one decision argued "the model prices 97.8% Yes; buy Yes at 83¢" and answered a No buy at 97.8%, which the edge check read as an 80¢ edge. The brief also gave Kalshi's No sub-title as the meaning of No, and that sub-title repeats the Yes one in almost every market ("Yes = $51,900 or above; No = $51,900 or above"). The brief now says No wins exactly when Yes doesn't, and every probability the agent reads or writes is of Yes. The entry check *The side* refuses a decision whose sides still disagree.
+Why both probabilities (2026-12-03, prompt v3). With one probability, of its own side, and the side written before the reasoning (v1), one decision argued "the model prices 97.8% Yes; buy Yes at 83¢" and answered a No buy at 97.8%, which the edge check read as an 80¢ edge; 3 of the first 24 agent buys had their sides swapped. The brief also gave Kalshi's No sub-title as the meaning of No, and that sub-title repeats the Yes one in almost every market ("Yes = $51,900 or above; No = $51,900 or above"); it now says No wins exactly when Yes doesn't. With `p_yes` alone and the reasoning first (v2), the model wrote "my p_yes for No is 66%" on its No positions. So a decision now states both numbers, each named by its side, and code checks them against each other and against the side: a slip in any one field contradicts the others.
+
+The guards, in order: normalization drops a buy whose `p_yes` and `p_no` don't add to 1 (within 3 points), and takes the side held for a sale, an exit change or a hold whatever side it names; the entry check *The side* refuses a buy whose probability makes the other side the cheap one; then the edge check.
 
 `normalizePredictionDecisions` (`@mb/prediction-core/agent`) checks the answer:
-- It bounds every number: `p_yes` 0.01–0.99, conviction 1–10, prices within 0.01–0.99. A stop must be below the take-profit and the max price; a take-profit must be above the max price.
+- It bounds every number: `p_yes` and `p_no` 0.01–0.99, conviction 1–10, prices within 0.01–0.99. A stop must be below the take-profit and the max price; a take-profit must be above the max price.
 - It keeps the first decision per market and side.
 - It drops:
   - unknown markets;
   - a buy on a market already held, on either side;
   - a sell, adjust or hold on a market that isn't held. On a held market it acts on the side held, whatever side it names: the first answer of prompt v2 held a Yes position at `p_yes` 0.998 and named the side No.
+- It drops a buy whose `p_yes` and `p_no` don't add to 1 (within 3 points): its side is unclear.
 - It allows at most 4 buys.
-- It adds each decision's `probability`, of its own side (`p_yes` for Yes, 1 − `p_yes` for No): what the execution path checks and sizes.
+- It adds each decision's `probability`, of its own side (`p_yes` for Yes, `p_no` for No): what the execution path checks and sizes.
 
 **Acting** (`agent/act.ts`). Decisions run in order: sales first, then exit changes, holds, and buys by conviction. Each buy must pass, in turn:
 1. the breakers' pause;

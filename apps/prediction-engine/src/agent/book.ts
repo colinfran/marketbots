@@ -62,8 +62,14 @@ export const plansOf = async (d: Pick<AgentHost, "ctx">): Promise<Map<string, Po
   return new Map(plans.map((p) => [p._id, p]))
 }
 
-/** A side's probability (as stored) as the probability of Yes (as the agent states it). */
+/** A side's probability (as stored) as the probability of Yes. */
 export const pYesOf = (outcome: "yes" | "no", p: number | null | undefined) => (p === null || p === undefined ? null : outcome === "yes" ? p : Math.round((1 - p) * 10_000) / 10_000)
+
+/** A side's probability (as stored) as both, each named by its side: "Yes 34% / No 66%". */
+export const bothSides = (outcome: "yes" | "no", p: number | null | undefined) => {
+  const y = pYesOf(outcome, p)
+  return y === null ? "n/a" : `Yes ${pct(y)} / No ${pct(Math.round((1 - y) * 10_000) / 10_000)}`
+}
 
 const heldLine = (d: PredictionAgentDeps, h: HeldPosition, plan: PositionPlanDoc | undefined, now: number) => {
   const q = quoteOf(d, h.symbol)
@@ -74,7 +80,7 @@ const heldLine = (d: PredictionAgentDeps, h: HeldPosition, plan: PositionPlanDoc
   return [
     `- ${h.symbol} ${h.outcome.toUpperCase()} × ${h.qty} [${book}]: ${h.title}${market?.yes_sub_title ? ` (Yes = ${market.yes_sub_title})` : ""}`,
     `  paid ${cents(h.avg_price)}, bid now ${cents(q ? sellPrice(q, h.outcome) : h.mark)}, unrealized ${usd(h.unrealized_usd)}, pays ${usd(h.payout_usd)} if right; closes ${untilText(h.close_time, now)}`,
-    `  your p_yes at entry ${pct(pYesOf(h.outcome, plan?.entry_probability))}, last ${pct(pYesOf(h.outcome, h.probability))}${fair}; exits: ${exits}${h.thesis ? `; thesis: ${h.thesis.slice(0, 200)}` : ""}`,
+    `  probabilities at entry ${bothSides(h.outcome, plan?.entry_probability)}, last ${bothSides(h.outcome, h.probability)}${fair}; exits: ${exits}${h.thesis ? `; thesis: ${h.thesis.slice(0, 200)}` : ""}`,
   ].join("\n")
 }
 
@@ -153,8 +159,8 @@ export const limitsText = async (d: PredictionAgentDeps, now = new Date()): Prom
   const e = checkEntry("", h, env, now.getTime())
   lines.push(
     `- Your envelope: ${h.entries.length}/${env.entries_per_day} entries in 24 h, ${h.entries.filter((x) => now.getTime() - x.at < HOUR).length}/${env.entries_per_hour} in the last hour, ${h.openPositions}/${env.max_open_positions} open; ${e.approved || blocked ? "" : `entries refused now: ${e.reason}; `}one action per market per ${env.symbol_action_minutes} min; no re-entry for ${env.flip_hours} h after an exit.`,
-    `- Sizing is code's: ${r.kelly_fraction} × the Kelly stake from your p_yes and the price, scaled 0.75× at conviction 1 up to 1.25× at 10, at most ${r.max_position_pct}% of equity per market, ${r.max_event_pct}% per event, ${r.max_category_pct}% per category, and ${r.max_book_take_pct}% of the contracts Kalshi's book shows at the price.`,
-    `- A buy of Yes needs p_yes, a buy of No needs 1 − p_yes, to beat that side's price by ${cents(s.edge.agent_min)} after the $0.02 fee; a buy whose p_yes makes the other side the cheap one is refused (the sides look swapped); a price from ${cents(r.min_price)} to ${cents(r.max_price)}; a spread of at most ${cents(r.max_spread)}; ${r.min_minutes_to_close} min to ${r.max_days_to_close} days to the close; ${s.models.sports.in_play_entries ? "" : "no new bets on a game already under way; "}one side per market.`,
+    `- Sizing is code's: ${r.kelly_fraction} × the Kelly stake from the probability of the side (p_yes for Yes, p_no for No) and its price, scaled 0.75× at conviction 1 up to 1.25× at 10, at most ${r.max_position_pct}% of equity per market, ${r.max_event_pct}% per event, ${r.max_category_pct}% per category, and ${r.max_book_take_pct}% of the contracts Kalshi's book shows at the price.`,
+    `- A buy of Yes needs p_yes, a buy of No needs p_no, to beat that side's price by ${cents(s.edge.agent_min)} after the $0.02 fee; p_yes and p_no must add to 1, and a buy whose probabilities make the other side the cheap one is refused (the sides look swapped); a price from ${cents(r.min_price)} to ${cents(r.max_price)}; a spread of at most ${cents(r.max_spread)}; ${r.min_minutes_to_close} min to ${r.max_days_to_close} days to the close; ${s.models.sports.in_play_entries ? "" : "no new bets on a game already under way; "}one side per market.`,
   )
   return lines
 }
