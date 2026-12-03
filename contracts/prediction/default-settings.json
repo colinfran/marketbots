@@ -19,7 +19,8 @@
     "quote_tolerance": 0.02,
     "min_order_usd": 5,
     "max_orders_per_day": 200,
-    "reentry_cooldown_minutes": 60
+    "reentry_cooldown_minutes": 60,
+    "alpaca_hours_only": true
   },
   "edge": {
     "core_min": 0.04,

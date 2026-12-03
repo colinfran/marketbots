@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto"
 import { TokenBucket } from "@mb/engine-kit/util/async"
 import type {
   AlpacaAccount,
+  AlpacaClock,
   AlpacaActivity,
   AlpacaOrder,
   AlpacaPosition,
@@ -197,6 +198,7 @@ export const createAlpaca = ({ keyId, secret }: AlpacaCredentials, onHealth?: (h
     },
 
     getAccount: () => trading<AlpacaAccount>("/v2/account"),
+    getClock: () => trading<AlpacaClock>("/v2/clock"),
 
     /** The account's event-contract positions; anything else on the account is never this bot's. */
     getPositions: async () => (await trading<AlpacaPosition[]>("/v2/positions")).filter(isEventContract),

@@ -13,6 +13,9 @@ What runs where:
 | The Windows host, outside Docker | The host agent and its LibreHardwareMonitor (Admin → Server, the motherboard fans; §11); the `Web deploy` task, which the repo's git hooks start on every commit to `main` (§8) | `.env` at the repo root (its HOST section) |
 | Vercel | one project: the landing page, `apps/landing` at marketbots.vercel.app (§8.5) | its project settings |
 | Alpaca | the stock bot's paper account | `.env` (`STOCK_ALPACA_*`, engine only) |
+| Docker stack `marketbots`, PredictionMarketBot (§12) | `prediction-engine` on 127.0.0.1:8791 and the dashboard `prediction-web` on 127.0.0.1:3103; its database `predictionmarketbot` on `mongo` and `prediction_history` on `history` | `compose.yml`, `.env` (PREDICTION section) |
+| Caddy on the Linux host (§12.2) | `predictionmarketbot.app` → 127.0.0.1:3103 (its `www.` name redirects); `engine.predictionmarketbot.app` → 127.0.0.1:8791 (only the WebSocket stream and the health checks) | `/etc/caddy/Caddyfile` |
+| Alpaca, The Odds API | the prediction bot's own paper account; the sports model's lines (free plan) | `.env` (`PREDICTION_ALPACA_*`, `PREDICTION_ODDS_API_KEY`, engine only) |
 
 The two bots are independent: separate images, containers, ports, variables, databases, database users, leases and stream secrets. Deploying, restarting or crashing one never touches the other. At runtime they share only the scraper, the LLM, the history service and the MongoDB server (each bot with its own database and users on both), and the server's IP address.
 
@@ -1149,3 +1152,206 @@ Until 2026-10-31 the agent wrote every reading into a database on the bots' clus
 1. `HOST_API_SECRET` in `.env` (SHARED) and on both Vercel projects, with each project's `HOST_API_URL`; the `/host` route in the Caddyfile (§3).
 2. With the agent stopped, the samples copied from `serverstats` into `data\host.sqlite` (`pnpm --filter @mb/host-agent migrate-serverstats`, a one-off that reads `MONGODB_URI`; a sample already in the file stays), then the agent started on the new build.
 3. Once the file held every minute sample (19,915, from 2026-10-17) and the recorded energy totals matched the cloud's, `serverstats` was exported to `backups\serverstats-2026-10-31\` (`mongodump`, 21,555 samples) and dropped from the cluster. `mongorestore` from that folder brings it back.
+
+---
+
+## 12. PredictionMarketBot (the third bot)
+
+PredictionMarketBot trades Kalshi's event contracts in its own Alpaca paper account. Its design is in [PREDICTION.md](PREDICTION.md); the plan and the research behind it are in [plans/PREDICTION.md](plans/PREDICTION.md).
+
+It runs in the same stack as the other two bots and is just as independent of them: its own images, containers, ports, variables, database and database users, history database, lease, stream secret and paper account. At runtime it shares only what they share: the scraper, the model server, the search service, the history service, the MongoDB server and the server's IP address.
+
+The server has run Linux since 2026-11-19: Docker Engine, Caddy under systemd at `/etc/caddy`, and the dashboards' deploys through `systemd-run`. The sections above still describe the Windows setup. The commands in this section are for the Linux shell, run from the repo root (`~/GitHub/marketbots`).
+
+What runs:
+
+| Service | Where | Memory cap | Networks |
+| --- | --- | --- | --- |
+| `prediction-engine` | 127.0.0.1:8791: the live stream and the health checks, which Caddy forwards; the dashboard calls its signed `/v1/status` and `/v1/commands` over the compose network (`http://prediction-engine:8791`) | 1 GB | `default` (the internet), `ai` (llm, search, history), `db` |
+| `prediction-web` | 127.0.0.1:3103 (the container's port 3000) | 512 MB | `web`, `db` |
+
+Its memory use at rest isn't measured yet (§5.5); its largest structures are the universe in memory and the news engine's entity index.
+
+- **Its own Alpaca paper account**, started at $10,000, with its own keys (`PREDICTION_ALPACA_API_KEY`, `PREDICTION_ALPACA_SECRET_KEY`), never the stock bot's: every P&L number comes from the account. Only the engine gets the keys. Alpaca's rate limit (200 requests a minute) is per account, so this bot and the stock bot don't share one.
+- **No market-data stream on Alpaca.** Prices come from Kalshi's public API, which needs no key. Alpaca is asked only for the account, the orders, and its own quote before each order, over REST, plus the `trade_updates` stream. So the one-data-connection-per-account limit (§1) doesn't apply here. The ground rule still does: never run a second engine, script or notebook that trades with these keys ([AGENTS.md](../AGENTS.md) rule 2).
+- **`PREDICTION_ODDS_API_KEY`**: The Odds API's free plan (500 credits a month). It gives the sports model its lines for the leagues ESPN shows none for. It is optional: without it, those leagues get no model price.
+- **Without the Alpaca keys** the engine runs everything but trading: the universe, quotes, models, news, history and the dashboard's markets. It says so in Admin and Discord (§12.8).
+- **Its databases**: `predictionmarketbot` (users `prediction_engine` and `prediction_web`) and the history database `prediction_history`. Both live on the existing `mongo` and `history` volumes (§12.3).
+
+### 12.1 Its variables
+
+All of them are in `.env`'s PREDICTION section, beside the shared ones; `.env.example` lists each with a comment. compose renames them for each container (§3.1).
+
+- **The engine** gets what §3.2's table lists for the other engines, with its own values:
+  - `STREAM_PORT` 8791;
+  - `MONGODB_URI` as `prediction_engine`, with `MONGO_PREDICTION_ENGINE_PASSWORD`;
+  - `HISTORY_URL` as `prediction_history`, with `HISTORY_PREDICTION_PASSWORD`.
+
+  From its section:
+  - `PREDICTION_MONGODB_DB_NAME` (`predictionmarketbot`);
+  - `PREDICTION_STREAM_TOKEN_SECRET`, `_STREAM_ALLOWED_ORIGINS` (`https://predictionmarketbot.app`), `_STREAM_TRUST_PROXY`;
+  - `PREDICTION_DISCORD_WEBHOOK_URL`, `_DASHBOARD_URL`, `_LOG_LEVEL`;
+  - `PREDICTION_ALPACA_API_KEY`, `_ALPACA_SECRET_KEY`, `_ODDS_API_KEY`;
+  - optionally `PREDICTION_STARTING_CAPITAL` (first boot only), `_EVENT_RETENTION_DAYS`, `_STREAM_MAX_CLIENTS` and `_ENGINE_INSTANCE`.
+
+  Like the other engines, it also gets the SHARED section's news and research keys.
+- **The dashboard** gets the `prediction-web` column of §3.4's table.
+- **The passwords**:
+  - `HISTORY_PREDICTION_PASSWORD` (§3.6);
+  - `MONGO_PREDICTION_ENGINE_PASSWORD` and `MONGO_PREDICTION_WEB_PASSWORD` (§3.8). `mongo` also gets `PREDICTION_DB`, the database's name (from `PREDICTION_MONGODB_DB_NAME`), for `init.js`.
+
+After changing one, recreate what reads it: `docker compose up -d prediction-engine` for the engine (§12.6), `docker compose up -d --no-build prediction-web` for the dashboard.
+
+### 12.2 Caddy
+
+Caddy runs on the Linux host under systemd:
+- its config is `/etc/caddy/Caddyfile`, which belongs to root: edit it with sudo;
+- the access log is `/var/log/caddy/marketbots.log`;
+- the ban list is `/etc/caddy/marketbots-banned.caddy`.
+
+Its admin API listens on 127.0.0.2:2019, as before (§2). The owner installed the bot's three sites on 2026-12-02, beside the other bots'; they import the same snippets, `(webapp)` and `(engine)` (§2):
+
+```caddy
+predictionmarketbot.app {
+	import webapp
+	reverse_proxy 127.0.0.1:3103
+}
+
+www.predictionmarketbot.app {
+	redir https://predictionmarketbot.app{uri} permanent
+}
+
+engine.predictionmarketbot.app {
+	import engine 127.0.0.1:8791
+}
+```
+
+After editing, reload. Either command works; Caddy refuses a config that doesn't load and keeps running the old one:
+
+```bash
+sudo systemctl reload caddy
+# or, without sudo, post the file to the admin API:
+curl -sS -H 'Content-Type: text/caddyfile' --data-binary @/etc/caddy/Caddyfile http://127.0.0.2:2019/load
+```
+
+**DNS** is at Vercel, like the other domains (§2): `predictionmarketbot.app` (`@`), `www` and `engine` are A records to the server's public address, and the CAA records allow Let's Encrypt. The certificates arrived within seconds of the reload. A site answers 502 while its container is down.
+
+### 12.3 The database and the history store
+
+Both live on the existing volumes, `marketbots_mongo-data` and `marketbots_history-data`, which are never recreated ([AGENTS.md](../AGENTS.md) rule 6). The new database, users and role were created inside them.
+
+These are the commands used on 2026-12-02, 23:47–23:52 PT, at a quiet moment between both bots' agent episodes:
+
+```bash
+# MongoDB: recreate mongo with the new variables (both bots' database pauses for a few seconds), then run init.js.
+# It is idempotent: it adds the prediction_dashboard role and the prediction_engine and prediction_web users.
+docker compose up -d --no-deps mongo
+docker compose exec -T mongo mongosh --quiet /etc/mongo/init.js
+
+# The history store: recreate history and its backup with the new variables, then create the role and the database
+# by hand (the history image runs initdb.sh by itself only on an empty volume).
+docker compose up -d --no-deps history history-backup
+docker compose exec -T -e HISTORY_DATABASES=prediction_history -e POSTGRES_USER=postgres history sh /docker-entrypoint-initdb.d/10-history.sh
+```
+
+The last command runs the script a new volume would run (`packages/history/docker/initdb.sh`), for `prediction_history` only. It creates the role, with `HISTORY_PREDICTION_PASSWORD`, and its database, with TimescaleDB and pgvector.
+- **It isn't idempotent**: a second run fails on `create role` and changes nothing.
+- **The tables** come from the engine's migrations, on its first start.
+- **On a new server**, none of this is needed: `init.js` (§4) and the history service's first start create all three bots' databases.
+
+Look inside:
+
+```bash
+docker compose exec mongo sh -c 'mongosh --quiet -u root -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase admin predictionmarketbot --eval "db.markets.countDocuments({ tradable: true })"'
+docker compose exec history psql -U postgres -d prediction_history -c "select symbol, count(*), max(t) from bars_1m group by 1 order by 2 desc limit 10"
+```
+
+Backups need nothing extra:
+- `mongo-backup`'s daily dump covers the whole server, this database included (§6.6);
+- `history-backup` dumps `prediction_history`'s news archive with the other bots' (§6.4).
+
+### 12.4 The model server's fourth slot
+
+Since 2026-12-02, `llm` runs with `--parallel 4` (it was 3): one slot per bot and one for the news summaries.
+- **Memory**: all four slots share the same unified 96k-token KV cache (`--kv-unified`), so the fourth slot cost no GPU memory; usage was unchanged after the change.
+- **Speed**: a single stream ran at 65 tokens a second after the change. More streams at once mean fewer tokens a second each. At the busiest moments, the agents' slow-model breaker (35 tokens a second) can pause their entries until the model speeds up again (§9).
+- **The restart**: `llm` was recreated in the same quiet window as `mongo` and `history` (§12.3). Recreating it reloads the model, which leaves every bot without AI for about a minute; do it between episodes (§5.1).
+
+### 12.5 Deploy and checks
+
+```bash
+docker compose up -d --build prediction-engine        # only the prediction engine, between its agent's episodes
+docker compose ps prediction-engine prediction-web    # "healthy"
+docker compose logs -f prediction-engine              # JSON lines; the history is in logs/prediction-engine/<UTC date>.log
+curl http://127.0.0.1:8791/healthz                    # {"ok":true}
+curl http://127.0.0.1:8791/readyz                     # {"ready":true} once trading-ready
+curl https://engine.predictionmarketbot.app/healthz   # through Caddy
+curl -sI http://127.0.0.1:3103/robots.txt             # the dashboard: 200
+curl -sI https://predictionmarketbot.app/             # through Caddy
+```
+
+- **The engine** deploys by name, like the others (§5.1). Pick a moment when its agent isn't in an episode: the Agent page's live feed shows no model call running. Its positions need nothing from the engine to be safe, since the most one can lose is its cost; their take-profits and stops wait about a minute. A change in a package every engine uses means deploying all three, one at a time.
+- **The dashboard** deploys itself on every commit to `main`: `docker/web/autodeploy.mjs` lists `prediction-web` beside the other two (§8.2). On Linux, the git hooks start it as a transient user unit (`systemd-run --user`). Follow it with `journalctl --user -u 'marketbots-web-deploy-*'` and in `logs/autodeploy/`. A failure goes to the bot's Discord channel.
+
+The first log lines, in this order, as for the other engines (§4):
+
+1. `starting PredictionMarketBot engine`, with `broker: "alpaca paper"` (without keys: `"none (no keys: no trading)"`)
+2. `engine lease acquired`
+3. `stream server listening` (port 8791)
+4. `engine running`
+
+Then, within a minute or two (about 61 pages from Kalshi), `universe refreshed` with the counts of open, tradable, modeled and edge markets. There should be no `"level":"error"` lines.
+
+Then check Admin → System:
+- the Alpaca and Kalshi cards are green;
+- the models' feeds are green; the Odds API shows *disabled* without its key;
+- about 63 news sources are listed.
+
+### 12.6 Adding or rotating its keys
+
+```bash
+nano .env                                         # PREDICTION_ALPACA_API_KEY, _SECRET_KEY, PREDICTION_ODDS_API_KEY…
+docker compose up -d prediction-engine            # recreates the engine with the new values (no rebuild)
+docker compose up -d --no-build prediction-web    # only after a value the dashboard reads (§3.4)
+```
+
+- The engine reads its keys only when it starts: `docker compose restart` keeps the old values.
+- New keys for the same paper account change nothing else.
+- Keys for a different account mean starting over (§12.7).
+- Never print `.env` or paste a key anywhere (§3.3).
+
+### 12.7 Starting over
+
+A new start means a new Alpaca paper account and an empty database, together:
+
+1. In Alpaca's dashboard, create a new paper account with $10,000, and its API keys.
+2. `docker compose stop prediction-engine`
+3. Drop the database as root. The users and the role live in `admin`, so they stay:
+
+   ```bash
+   docker compose exec mongo sh -c 'mongosh --quiet -u root -p "$MONGO_ROOT_PASSWORD" --authenticationDatabase admin predictionmarketbot --eval "db.dropDatabase()"'
+   ```
+
+4. Put the new keys in `.env`, then run `docker compose up -d prediction-engine`.
+
+The engine starts fresh books with the default settings: Admin's earlier changes are gone, and `PREDICTION_STARTING_CAPITAL` seeds the starting capital.
+
+Always do the two steps together:
+- On the old account, a fresh database would find positions it has no plans for. It adopts what its own orders of the last 14 days bought, and reports the rest.
+- Old books on a new account would mix the old account's orders, settlements, forecasts and daily records with the new one's.
+
+`prediction_history` can stay: its bars and news are still true. Never touch the volumes.
+
+### 12.8 Troubleshooting
+
+| Symptom | Likely cause / fix |
+| --- | --- |
+| The broker isn't configured: Admin → System's Alpaca row says *Keys: not set: everything runs but trading*, the Live page's engine card *no keys*, the heartbeat `broker.configured: false`; a *No Alpaca keys* warning in Discord at start; entries rejected with `no Alpaca keys: the bot trades nothing` | `PREDICTION_ALPACA_API_KEY` or `_SECRET_KEY` is empty in `.env`, or the engine wasn't recreated after they were added (§12.6). Everything else runs. |
+| Alpaca REST *down*, 401s in the logs | The keys are wrong or old: a new paper account has new keys. |
+| An entry fails with *Alpaca refused the order: cannot open no while yes is held for this market* (403) | Alpaca refuses holding both sides of a market, or an open order on the other side. The bot's own check (no position or open order on the market) should stop that first, so something traded the account outside the bot, or a fill landed between the check and the order. The decision fails and the order keeps Alpaca's message (`reject_reason`); nothing else happens. |
+| Kalshi `429` in the logs, Admin's Kalshi card *degraded* | Kalshi's public rate limit. The client paces itself to 5 requests a second and retries with backoff, honoring `Retry-After` (up to 6 tries); quotes and the universe catch up by themselves. If it persists, lower `universe.watch_size` in Admin, and check that nothing else on the server polls Kalshi hard (the other bots' odds sources read it too, from the same IP). |
+| The `odds_api` feed says *N credits spent today (cap 16), M left this month*, and NBA, NHL, college basketball or MLB markets have no model price | The day's cap (`models.sports.odds_api_daily_credits`) or the month's 500 credits are spent. Pulls resume the next New York day, or the next month. To stretch the credits, turn off `models.sports.spreads_and_totals` (1 credit a pull instead of 3) or drop leagues. *disabled: no ODDS_API_KEY*: the key isn't set. A 401 in its error: the key is wrong. |
+| The `espn` feed or the `espn:*` news sources *degraded* with 403s | ESPN (Akamai) refuses some User-Agents. The engine's own descriptive one (`DEFAULT_USER_AGENT` in `apps/prediction-engine/src/util/http.ts`) was accepted on 2026-12-02. Test a scoreboard URL from the server with `curl -A`. If ESPN now refuses it, the User-Agent has to change in the code. |
+| `initdb: PREDICTION_HISTORY_PASSWORD is not set` when creating the history database | `HISTORY_PREDICTION_PASSWORD` is missing from `.env`, or `history` wasn't recreated after it was added (§12.3). |
+| `MongoDB connection failed; retrying` with `Authentication failed` | The prediction users don't exist yet (run `init.js`, §12.3), or a `MONGO_PREDICTION_*` password changed without running `init.js` again (§3.8). |
+| No tradable markets on the Markets page | Kalshi is unreachable (the Kalshi card), or the filters are too strict (Admin → Universe and Entries). Admin's *Refresh markets* (`universe.refresh`) rebuilds the universe at once and says what it found. |

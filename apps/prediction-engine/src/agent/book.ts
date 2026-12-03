@@ -3,6 +3,7 @@ import type { AgentAccount } from "@mb/agent/runtime"
 import type { HeldPosition, PositionPlanDoc } from "@mb/prediction-core/db"
 import { buyPrice, CATEGORY_LABEL, type MarketDoc, MODEL_LABEL, type Quote, round2, sellPrice, spreadOf, yesMid } from "@mb/prediction-core/markets"
 import { formatDateTime } from "@mb/prediction-core/time"
+import { pendingPayouts } from "../bot/risk"
 import type { AgentHost } from "../engine"
 
 /**
@@ -135,6 +136,11 @@ export const limitsText = async (d: PredictionAgentDeps, now = new Date()): Prom
       lines.push("- The account couldn't be read just now; code checks it again at every order.")
     }
   }
+  const closed = await d.exec.alpacaClosed(now)
+  if (closed) {
+    blocked = closed
+    lines.push(`- Nothing can be bought or sold right now: ${closed}. Decide anyway when it matters (watches and notes for the open; a decision now is refused), and use the time to research.`)
+  }
   const paused = d.pause.get()
   if (paused) {
     blocked = paused.reason
@@ -144,7 +150,7 @@ export const limitsText = async (d: PredictionAgentDeps, now = new Date()): Prom
   const e = checkEntry("", h, env, now.getTime())
   lines.push(
     `- Your envelope: ${h.entries.length}/${env.entries_per_day} entries in 24 h, ${h.entries.filter((x) => now.getTime() - x.at < HOUR).length}/${env.entries_per_hour} in the last hour, ${h.openPositions}/${env.max_open_positions} open; ${e.approved || blocked ? "" : `entries refused now: ${e.reason}; `}one action per market per ${env.symbol_action_minutes} min; no re-entry for ${env.flip_hours} h after an exit.`,
-    `- Sizing is code's: ${r.kelly_fraction} × the Kelly stake from your probability and the price, scaled 0.75× at conviction 1 up to 1.25× at 10, at most ${r.max_position_pct}% of equity per market, ${r.max_event_pct}% per event, ${r.max_category_pct}% per category, and half the contracts Kalshi's book shows at the price.`,
+    `- Sizing is code's: ${r.kelly_fraction} × the Kelly stake from your probability and the price, scaled 0.75× at conviction 1 up to 1.25× at 10, at most ${r.max_position_pct}% of equity per market, ${r.max_event_pct}% per event, ${r.max_category_pct}% per category, and ${r.max_book_take_pct}% of the contracts Kalshi's book shows at the price.`,
     `- A buy needs your probability to beat the price by ${cents(s.edge.agent_min)} after the $0.02 fee; a price from ${cents(r.min_price)} to ${cents(r.max_price)}; a spread of at most ${cents(r.max_spread)}; ${r.min_minutes_to_close} min to ${r.max_days_to_close} days to the close; ${s.models.sports.in_play_entries ? "" : "no new bets on a game already under way; "}one side per market.`,
   )
   return lines
@@ -155,7 +161,10 @@ export const agentAccount = async (d: PredictionAgentDeps): Promise<AgentAccount
   const snap = d.snapshot()
   if (!snap) return null
   const held = d.held()
-  const equity = Number(snap.account.equity)
+  // A settled winner leaves Alpaca's positions at once but is paid up to 24 h later: counted, so the
+  // drawdown breaker doesn't read a payout in transit as a loss.
+  const pending = await pendingPayouts(d.ctx.col, new Set(snap.positions.map((p) => p.symbol)))
+  const equity = Number(snap.account.equity) + pending
   const last = Number(snap.account.last_equity) || equity
   const start = d.ctx.settings.current.account.starting_capital
   const closed = await d.ctx.col.settlements.countDocuments({})

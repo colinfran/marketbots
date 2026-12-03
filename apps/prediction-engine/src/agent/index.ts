@@ -50,6 +50,8 @@ export const createPredictionAgent: AgentFactory = (host: AgentHost): AgentLayer
     skip: async (wake) => {
       if (!wake.observations.every((o) => o.kind === "setup")) return null
       if (!ctx.alpaca) return "no broker: the bot's Alpaca keys aren't set"
+      const closed = await d.exec.alpacaClosed()
+      if (closed) return closed
       const paused = d.pause.get()
       if (paused) return `entries paused: ${paused.reason}`
       const e = checkEntry("", await envelopeHistory(d), ctx.settings.current.agent.envelope, Date.now())

@@ -8,7 +8,7 @@ import type { Decider, RiskCheck } from "@mb/prediction-core/events"
 import { sizeAtOrBetter } from "@mb/prediction-core/kalshi"
 import { buyPrice, FEE_PER_CONTRACT, limitCents, type MarketDoc, MODEL_LABEL, type ModelName, outcomeProb, round2, round4, spreadOf, yesMid } from "@mb/prediction-core/markets"
 import { sizeContracts } from "@mb/prediction-core/models"
-import { marketDay, marketTime } from "@mb/prediction-core/time"
+import { formatDateTime, marketDay, marketTime } from "@mb/prediction-core/time"
 import { AlpacaError, alpacaBuyPrice, alpacaSellPrice, quoteFromAlpaca } from "../alpaca/client"
 import { isOpenStatus as isMarketOpen } from "../market/markets"
 import { type EngineContext, nowOf } from "./context"
@@ -101,6 +101,8 @@ export const IMMEDIATE_WAIT_MS = 8_000
 
 /** Alpaca lists a market and it's active: answers kept this long per event. */
 const LISTING_TTL_MS = 10 * 60_000
+/** Alpaca's clock is read at most this often. */
+const CLOCK_MS = 60_000
 /** A resting (gtd) order's default life. */
 const DEFAULT_GTD_MS = 4 * 3_600_000
 const MIN = 60_000
@@ -152,6 +154,29 @@ export class Execution {
     private readonly ctx: EngineContext,
     private readonly hooks: ExecutionHooks = {},
   ) {}
+
+  private clock: { at: number; open: boolean; next_open: string | null } | null = null
+
+  /**
+   * Why no order can go to Alpaca now (risk.alpaca_hours_only: the stock market is closed, and its
+   * paper simulator leaves event-contract orders pending), or null. Alpaca's clock is read at most
+   * once a minute; a failed read never blocks.
+   */
+  async alpacaClosed(now = nowOf(this.ctx)): Promise<string | null> {
+    const { alpaca, settings } = this.ctx
+    if (!alpaca || !settings.current.risk.alpaca_hours_only) return null
+    if (!this.clock || now.getTime() - this.clock.at >= CLOCK_MS) {
+      try {
+        const c = await alpaca.getClock()
+        this.clock = { at: now.getTime(), open: c.is_open, next_open: c.next_open ?? null }
+      } catch {
+        return null
+      }
+    }
+    if (this.clock.open) return null
+    const next = this.clock.next_open ? ` (it opens ${formatDateTime(new Date(this.clock.next_open))})` : ""
+    return `Alpaca's paper simulator works event-contract orders only while the US stock market is open${next}`
+  }
 
   /** A request is running or waiting. */
   get busy() {
@@ -306,6 +331,8 @@ export class Execution {
     const paused = this.hooks.entriesPaused?.() ?? null
     c.check("breaker", !paused, "no pause on new entries", paused ?? "")
     c.check("broker", ctx.alpaca !== null, "Alpaca paper account", "no Alpaca keys: the bot trades nothing")
+    const closed = c.failed ? null : await this.alpacaClosed(now)
+    c.check("Alpaca's hours", !closed, "the stock market is open", closed ?? "")
     c.check(
       "market",
       !!m && isMarketOpen(m.status) && !m.result && m.tradable,
@@ -567,6 +594,9 @@ export class Execution {
     if (c.failed) return reject(c)
     const alpaca = ctx.alpaca!
     const now = nowOf(ctx)
+    const closed = await this.alpacaClosed(now)
+    c.check("Alpaca's hours", !closed, "the stock market is open", `${closed ?? ""}: the sale waits`)
+    if (c.failed) return reject(c)
     const plans = await ctx.col.plans.find({ symbol: req.symbol }).toArray()
     const positions = await alpaca.getPositions()
     const position = positions.find((p) => p.symbol === req.symbol && positionOutcome(p, () => (plans.length === 1 ? plans[0]!.outcome : null)) === req.outcome)

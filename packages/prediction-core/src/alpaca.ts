@@ -164,5 +164,8 @@ export type PortfolioHistory = {
   timeframe: string
 }
 
+/** `GET /v2/clock`: the US stock market's session (Alpaca's paper simulator follows it, §1). */
+export type AlpacaClock = { is_open: boolean; next_open: string; next_close: string; timestamp: string }
+
 /** Alpaca's error body: `{ code: 40310000, message }`. */
 export type AlpacaError = { code?: number; message?: string }

@@ -40,6 +40,8 @@ type Touch = { bid: number | null; ask: number | null }
 const clone = <T>(value: T): T => structuredClone(value)
 const r4 = (n: number) => Math.round(n * 10_000) / 10_000
 
+let nextBroker = 0
+
 export class FakeBroker {
   cash = 10_000
   /** Yesterday's closing equity. null = same as current equity (a flat day). */
@@ -64,6 +66,7 @@ export class FakeBroker {
   constructor() {
     const methods = [
       "getAccount",
+      "getClock",
       "getPositions",
       "listOrders",
       "getOrder",
@@ -189,10 +192,13 @@ export class FakeBroker {
   }
 
   /** Ids long enough for the commands' order ids (Alpaca's are UUIDs). */
+  /** Unique across brokers too, like Alpaca's UUIDs (fill announcements are de-duplicated by order id). */
   private nextId(kind: string) {
     this.seq += 1
-    return `${kind}-${String(this.seq).padStart(8, "0")}`
+    return `${kind}-${this.instance}-${String(this.seq).padStart(8, "0")}`
   }
+
+  private readonly instance = String((nextBroker += 1)).padStart(4, "0")
 
   private markCanceled(o: AlpacaOrder) {
     o.status = "canceled"
@@ -309,6 +315,10 @@ export class FakeBroker {
   }
 
   getAccount = async () => this.account()
+
+  /** The US stock market's session; open unless a test closes it. */
+  clockOpen = true
+  getClock = async () => ({ is_open: this.clockOpen, next_open: "2026-12-03T09:30:00-05:00", next_close: "2026-12-03T16:00:00-05:00", timestamp: new Date().toISOString() })
 
   getPositions = async () => [...this.holdings.keys()].map((s) => this.position(s))
 

@@ -1,6 +1,7 @@
 import { planId } from "@mb/prediction-core/db"
 import { beforeEach, describe, expect, it } from "vitest"
 import { AlpacaError } from "../../src/alpaca/client"
+import { Execution } from "../../src/bot/execute"
 import { dayStartKey } from "../../src/bot/risk"
 import { fakeBroker, type FakeBroker } from "../helpers/broker"
 import { eventsOf, makeWorld, type World } from "../helpers/ctx"
@@ -25,6 +26,29 @@ const coreBuy = (over: Partial<Parameters<World["exec"]["enter"]>[0]> = {}) =>
 
 const failedCheck = (d: { checks: { name: string; ok: boolean }[] }) => d.checks.find((c) => !c.ok)?.name
 
+describe("Alpaca's hours", () => {
+  it("sends no order while the stock market is closed, unless the setting is off", async () => {
+    broker.clockOpen = false
+    const d = await coreBuy()
+    expect(d).toMatchObject({ status: "rejected" })
+    expect(failedCheck(d)).toBe("Alpaca's hours")
+    expect(d.reason).toMatch(/only while the US stock market is open/)
+    expect(broker.submitted).toHaveLength(0)
+    w.settings.current.risk.alpaca_hours_only = false
+    // The clock was read a moment ago; the setting is read every time.
+    expect((await coreBuy()).status).toBe("executed")
+  })
+
+  it("holds a sale for the open", async () => {
+    expect((await coreBuy()).status).toBe("executed")
+    broker.clockOpen = false
+    // A new execution path: the clock is read at most once a minute.
+    const d = await new Execution(w.ctx, { immediateWaitMs: 0 }).exit({ symbol: TICKER, outcome: "yes", reason: "test", decider: "owner" })
+    expect(d.status).toBe("rejected")
+    expect(d.reason).toMatch(/the sale waits$/)
+  })
+})
+
 describe("enter", () => {
   it("buys at Alpaca's ask (a day limit, cancelled if it rests), sized by half Kelly within the position cap, and records everything", async () => {
     const d = await coreBuy()
@@ -37,6 +61,7 @@ describe("enter", () => {
       "kill switch",
       "breaker",
       "broker",
+      "Alpaca's hours",
       "market",
       "close window",
       "in play",

@@ -34,6 +34,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       { path: "risk.max_days_to_close", label: "Entries only this close to the close (days)", kind: "number" },
       { path: "risk.quote_tolerance", label: "Alpaca's quote must match Kalshi's within ($)", kind: "number", step: 0.005 },
       { path: "risk.reentry_cooldown_minutes", label: "No re-entry into a market after leaving it for (min)", kind: "number" },
+      { path: "risk.alpaca_hours_only", label: "Only while the stock market is open (Alpaca's paper simulator leaves event-contract orders pending otherwise)", kind: "boolean" },
     ],
   },
   {

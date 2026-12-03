@@ -58,6 +58,12 @@ export const riskSettingsSchema = z.object({
   max_orders_per_day: int(1, 2_000),
   /** No re-entry into a market within X minutes of leaving it. */
   reentry_cooldown_minutes: z.number().min(0).max(10_080),
+  /**
+   * Send orders only while Alpaca's clock says the US stock market is open. On 2026-12-03 Alpaca's
+   * paper simulator left every event-contract order pending (and rejected ioc/fok) at 3–4 am New
+   * York time, even on the busiest market: it seems to work them in the stock market's hours only.
+   */
+  alpaca_hours_only: z.boolean(),
 })
 
 /** Edges after the spread and fees, in dollars per contract (0.04 = 4¢ on a $1 payout). */
@@ -214,6 +220,7 @@ export const DEFAULT_SETTINGS: Settings = {
     min_order_usd: 5,
     max_orders_per_day: 200,
     reentry_cooldown_minutes: 60,
+    alpaca_hours_only: true,
   },
   edge: { core_min: 0.04, agent_min: 0.05, exit: 0.03, review_above: 0.15 },
   // Weather starts unproven (in places it disagreed with Kalshi by 60+ points on 2026-12-03): it scores before it trades.
