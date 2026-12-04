@@ -801,7 +801,7 @@ Every push to `main` on GitHub deploys the dashboards, once CI passes on it:
 4. The logs:
    - the build's log: `logs/autodeploy/<UTC date>.log` in the repo (`deploying`, then `deployed`, `unchanged` or `deploy failed` per app), and the last deployed commit in `logs/autodeploy/state.json`;
    - the service's log: `journalctl --user -u autodeploy`;
-   - each deploy also shows on GitHub as a deployment to the `dashboards` environment.
+   - on GitHub: the CI run's `deploy` job, which waits for the service's report on the commit (the status `autodeploy`) and passes or fails with it, and a deployment to the `dashboards` environment.
 
    A failure also goes to the bot's Discord channel (as *<Bot> deploy*). The next push to `main`, or running the script by hand, retries.
 

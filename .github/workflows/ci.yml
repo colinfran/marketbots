@@ -43,3 +43,34 @@ jobs:
           cache-dependency-path: apps/scraper/package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm test --if-present
+
+  # Shows the dashboards' deploy in Actions (never the engines'). The home server deploys this commit
+  # by itself once the jobs above pass: it polls GitHub, and nothing here reaches it. It reports on
+  # the commit as the status "autodeploy", and this job waits for that report and passes or fails with it.
+  # The server's log has the full build output: journalctl --user -u autodeploy.
+  deploy:
+    needs: [workspace, scraper]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: dashboards
+    permissions:
+      statuses: read
+    steps:
+      - name: Wait for the home server's deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "The home server deploys ${GITHUB_SHA::7} once the jobs above pass. Waiting for its report..."
+          last=""
+          while :; do
+            s=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses" \
+                  --jq 'map(select(.context == "autodeploy")) | first | select(.) | "\(.state)|\(.description)"' 2>/dev/null || true)
+            if [ -n "$s" ] && [ "$s" != "$last" ]; then echo "$(date -u +%T) ${s#*|}"; last=$s; fi
+            case "${s%%|*}" in
+              success) echo "Deployed ${GITHUB_SHA::7}: ${s#*|}" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+              failure|error) echo "::error::Deploy of ${GITHUB_SHA::7} failed: ${s#*|}"; exit 1 ;;
+            esac
+            sleep 10
+          done
