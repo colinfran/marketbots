@@ -92,7 +92,6 @@ marketbots/
 │  └─ prediction-core/ @mb/prediction-core prediction schemas, data model and pricing models
 ├─ contracts/          behavior snapshots per bot (contracts/<bot>/)
 ├─ docker/             web/: the dashboards' Dockerfile and auto-deploy; mongo/: the database's start and init scripts
-├─ .githooks/          post-commit, post-merge: a commit on main deploys the dashboards
 ├─ docs/               ARCHITECTURE.md (this file), CRYPTO.md, STOCK.md, PREDICTION.md, SERVER.md; plans/
 ├─ compose.yml         the marketbots stack
 ├─ compose.smoke.yml   boot test of new images beside the live stack

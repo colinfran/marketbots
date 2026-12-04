@@ -1,17 +1,17 @@
-// Deploys the dashboards when main gets a new commit on the server (docs/SERVER.md §8). The repo's
-// post-commit and post-merge hooks (.githooks/) start the on-demand task "\marketbots\Web deploy"
-// (install-autodeploy.ps1), which runs this without a window; the hook returns at once, so a commit
-// never waits for a build. By hand: Start-ScheduledTask -TaskPath '\marketbots\' -TaskName 'Web deploy',
-// or `node docker/web/autodeploy.mjs` (prints its log). `--force` rebuilds even when main is already
-// deployed (after changing a build argument in .env, say NEXT_PUBLIC_DISPLAY_TIMEZONE).
+// Deploys the dashboards when main on GitHub gets a new commit whose CI passed (docs/SERVER.md §8). The
+// server's autodeploy service (~/autodeploy, outside this repo) watches GitHub and runs this with
+// `--sha <commit>` once the CI workflow is green on that commit. By hand: `node docker/web/autodeploy.mjs`
+// deploys GitHub's main as it is now (prints its log), without waiting for CI. `--force` rebuilds even
+// when that commit is already deployed (after changing a build argument in .env, say
+// NEXT_PUBLIC_DISPLAY_TIMEZONE).
 //
-// It deploys main's committed tree, never the working tree (which may hold work in progress): the
-// commit is fetched from this repo into a clean clone beside it, and each dashboard is built and
+// It deploys a pushed commit, never the working tree (which may hold work in progress): the commit is
+// fetched from GitHub (this repo's origin) into a clean clone beside it, and each dashboard is built and
 // started from there: `docker compose up -d --build <app>`, with the live .env. The web image copies
 // only its app and the packages it uses (docker/web/Dockerfile), so for a commit that doesn't touch an
 // app every layer is cached, the image stays the same and compose leaves its container running: a
 // stock change never restarts crypto-web. A failed build leaves the running container as it was and
-// is reported to the bot's Discord channel; the next commit, or running the task again, retries. The
+// is reported to the bot's Discord channel; the next push, or running this again, retries. The
 // engines are never deployed here (AGENTS.md: by name, between agent episodes).
 //
 // Its log: logs/autodeploy/<UTC date>.log in the repo (git-ignored); the last deployed commit:
@@ -116,7 +116,23 @@ const lock = async () => {
   }
 }
 
-/** The clean clone at `sha`, fetched from this repo: checked out detached, nothing else in it. */
+/** Where deploys come from: this repo's origin, GitHub. Never the local branch, which may not be pushed. */
+const source = () => git(REPO, ["remote", "get-url", "origin"])
+
+/** The commit to deploy: the one given with --sha (the autodeploy service passes the commit CI passed), else GitHub's main now. */
+const target = async () => {
+  const i = process.argv.indexOf("--sha")
+  if (i !== -1) {
+    const sha = process.argv[i + 1] ?? ""
+    if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`--sha needs a full commit hash, not "${sha}"`)
+    return sha
+  }
+  const sha = (await git(REPO, ["ls-remote", await source(), `refs/heads/${BRANCH}`])).split(/\s/)[0]
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`no ${BRANCH} on ${await source()}`)
+  return sha
+}
+
+/** The clean clone at `sha`, fetched from GitHub: checked out detached, nothing else in it. */
 const checkout = async (sha) => {
   if (!existsSync(join(CHECKOUT, ".git"))) {
     // LF everywhere (AGENTS.md rule 5): Git for Windows' system config says autocrlf=true.
@@ -124,7 +140,7 @@ const checkout = async (sha) => {
     if (clone.code !== 0) throw new Error(`git clone failed: ${clone.out.slice(-500)}`)
   }
   await git(CHECKOUT, ["config", "core.autocrlf", "false"])
-  await git(CHECKOUT, ["fetch", "--quiet", REPO, BRANCH])
+  await git(CHECKOUT, ["fetch", "--quiet", await source(), BRANCH])
   await git(CHECKOUT, ["checkout", "--quiet", "--force", "--detach", sha])
   await git(CHECKOUT, ["clean", "-fdxq"])
 }
@@ -141,7 +157,7 @@ const main = async () => {
   const unlock = await lock()
   try {
     // Read after taking the lock: a run queued behind another deploys whatever main is by then.
-    const sha = await git(REPO, ["rev-parse", `refs/heads/${BRANCH}`])
+    const sha = await target()
     const state = readState()
     if (sha === state.deployed && !process.argv.includes("--force")) {
       log("main already deployed", { sha: sha.slice(0, 7) })
@@ -171,7 +187,7 @@ const main = async () => {
     }
     process.exitCode = 1
     for (const { app, out } of failed) {
-      await notify(app, `**${app.service} deploy failed** for ${sha.slice(0, 7)}; the running version stays up.\n\`\`\`\n${out.slice(-1_400)}\n\`\`\`\nLog: logs/autodeploy/ on the server. The next commit on main, or running the Web deploy task again, retries.`)
+      await notify(app, `**${app.service} deploy failed** for ${sha.slice(0, 7)}; the running version stays up.\n\`\`\`\n${out.slice(-1_400)}\n\`\`\`\nLog: logs/autodeploy/ on the server. The next push to main, or \`node docker/web/autodeploy.mjs\` on the server, retries.`)
     }
   } finally {
     unlock()

@@ -10,7 +10,7 @@ What runs where:
 | --- | --- | --- |
 | Windows server, Docker stack `marketbots` | `crypto-engine` on 127.0.0.1:8787 (with the Kraken CLI paper wallet), `stock-engine` on 127.0.0.1:8788, the dashboards `crypto-web` on 127.0.0.1:3101 and `stock-web` on 127.0.0.1:3102, `mongo` (both bots' MongoDB, no host port) and `mongo-backup`, `scraper` (no host port), `llm` (llama.cpp with the local model on both GPUs, no host port), `search` (SearXNG for local research, no host port), `history` (Postgres with TimescaleDB and pgvector, no host port), `history-backup` and `wallet-backup`. For local dev only: `mongo-dev` (profile `dev`, 127.0.0.1:27018) | `compose.yml`, `.env` at the repo root |
 | Caddy on the Windows host | `cryptomarketbot.app` → 127.0.0.1:3101, `stockmarketbot.app` → 127.0.0.1:3102 (their `www.` names redirect); `engine.cryptomarketbot.app` → 127.0.0.1:8787, `engine.stockmarketbot.app` → 127.0.0.1:8788 (only the WebSocket stream and the health checks); their access log and ban list (§8.6) | `C:\Caddy\Caddyfile`, `C:\Caddy\marketbots-banned.caddy` |
-| The Windows host, outside Docker | The host agent and its LibreHardwareMonitor (Admin → Server, the motherboard fans; §11); the `Web deploy` task, which the repo's git hooks start on every commit to `main` (§8) | `.env` at the repo root (its HOST section) |
+| The Windows host, outside Docker | The host agent and its LibreHardwareMonitor (Admin → Server, the motherboard fans; §11); the autodeploy service (outside this repo), which deploys the dashboards when CI passes on a push to `main` (§8) | `.env` at the repo root (its HOST section) |
 | Vercel | one project: the landing page, `apps/landing` at marketbots.vercel.app (§8.5) | its project settings |
 | Alpaca | the stock bot's paper account | `.env` (`STOCK_ALPACA_*`, engine only) |
 | Docker stack `marketbots`, PredictionMarketBot (§12) | `prediction-engine` on 127.0.0.1:8791 and the dashboard `prediction-web` on 127.0.0.1:3103; its database `predictionmarketbot` on `mongo` and `prediction_history` on `history` | `compose.yml`, `.env` (PREDICTION section) |
@@ -363,7 +363,7 @@ docker compose restart mongo-backup                 # its first backup, now that
 docker compose build                                # several minutes the first time
 docker compose up -d                                # the engines, dashboards, scraper, history, the backups, llm (the first start downloads its 12 GB model, §9)
 docker compose ps                                   # engines "healthy" within ~90 s (crypto) / ~60 s (stock), dashboards within ~30 s
-.dockerwebinstall-autodeploy.ps1                  # administrator PowerShell: the dashboards deploy on each commit from now on (§8)
+# From now on the dashboards deploy on each push to main whose CI passes (§8.2).
 ```
 
 On this server the database volume holds the live books: never create it again, and never start the crypto engine on an empty one (§6.6). On a new server with a backup, restore it (§6.6) before the first `up`.
@@ -398,7 +398,7 @@ docker compose up -d search                    # the search service for local re
 docker compose up -d mongo mongo-backup        # the database: both bots wait for it for a few seconds (below)
 ```
 
-The dashboards deploy themselves: every commit on `main` here (and a `git pull` that moves it) starts the `Web deploy` task, which builds them from a clean checkout of the commit (§8). By hand: `Start-ScheduledTask -TaskPath 'marketbots\x27 -TaskName 'Web deploy'`, or `node docker/web/autodeploy.mjs` to watch it.
+The dashboards deploy themselves: every push to `main` on GitHub whose CI passes is built from a clean checkout of that commit by the server's autodeploy service (§8.2). By hand: `node docker/web/autodeploy.mjs`, to watch it.
 
 **Never `docker compose up -d --build` without service names.** It would rebuild and restart the dashboards from this working tree, work in progress included, and recreate every service whose config changed, `mongo` and both engines too.
 
@@ -793,26 +793,28 @@ The two dashboards run in the stack, as `crypto-web` and `stock-web` (variables:
 
 ### 8.2 Deploys
 
-Every new commit on `main` in the server's working tree deploys the dashboards:
+Every push to `main` on GitHub deploys the dashboards, once CI passes on it:
 
-1. The repo's `post-commit` hook (`.githooks/`; `post-merge` too, so a `git pull` that moves `main` counts) starts the on-demand task `\marketbots\Web deploy` and returns at once: a commit never waits for a build. Not on other branches, and not for each commit a rebase replays.
-2. The task runs `docker/web/autodeploy.mjs` on the server's Node, without a window, one run at a time (a run asked for meanwhile waits its turn). It reads `main`, fetches that commit from this repo into a clean clone beside it (`..\marketbots-deploy`; never the working tree, which may hold work in progress), and runs `docker compose up -d --build --no-deps <app>` there for `crypto-web`, then `stock-web`, with the live `.env`.
+1. The server's **autodeploy** service checks GitHub's `main` every minute. It is a systemd user service in `~/autodeploy`, outside this repo, and that folder's README explains it. For a new commit it waits for the `CI` workflow (`.github/workflows/ci.yml`: typecheck, lint, test, build) to pass on that commit. A red run is not deployed; the next push is.
+2. It then runs `docker/web/autodeploy.mjs --sha <commit>` from this working tree, one deploy at a time. The script fetches that commit from GitHub into a clean clone beside the repo (`../marketbots-deploy`; never the working tree, which may hold work in progress) and runs `docker compose up -d --build --no-deps <app>` there for `crypto-web`, `stock-web` and `prediction-web`, with the live `.env`.
 3. An app whose image changed is swapped in a few seconds (Caddy answers 502 meanwhile); one whose image didn't change keeps running (§8.1). A failed build leaves the running container as it was.
-4. Its log: `logs\autodeploy\<UTC date>.log` in the repo (`deploying`, then `deployed`, `unchanged` or `deploy failed` per app), and the last deployed commit in `logs\autodeploy\state.json`. A failure also goes to the bot's Discord channel (as *<Bot> deploy*). The next commit on `main`, or running the task again, retries.
+4. The logs:
+   - the build's log: `logs/autodeploy/<UTC date>.log` in the repo (`deploying`, then `deployed`, `unchanged` or `deploy failed` per app), and the last deployed commit in `logs/autodeploy/state.json`;
+   - the service's log: `journalctl --user -u autodeploy`;
+   - each deploy also shows on GitHub as a deployment to the `dashboards` environment.
 
-Nothing polls: the hooks are the only trigger. A push to GitHub deploys only the landing page (§8.5), and a commit made elsewhere deploys here once it is pulled. The engines never deploy this way: by name, between agent episodes (§5.1).
+   A failure also goes to the bot's Discord channel (as *<Bot> deploy*). The next push to `main`, or running the script by hand, retries.
 
-**Install** once, from an administrator PowerShell, as the account that signs in on the server: `.\docker\web\install-autodeploy.ps1`. It registers the task (S4U, so no window; Docker Desktop itself runs only after sign-in) and sets `git config core.hooksPath .githooks` in this clone. Check: `git config core.hooksPath` says `.githooks`, and `Get-ScheduledTask -TaskPath '\marketbots\' -TaskName 'Web deploy' | Get-ScheduledTaskInfo` shows the last run and its result (0).
+A commit that is only on this server deploys nothing until it is pushed. The same push deploys the landing page on Vercel (§8.5). The engines never deploy this way: by name, between agent episodes (§5.1).
 
-**Pause:** `Disable-ScheduledTask -TaskPath '\marketbots\' -TaskName 'Web deploy'` (the hooks then only say they couldn't start it); `Enable-ScheduledTask` resumes.
+**Pause:** set `"enabled": false` on `marketbots-dashboards` in `~/autodeploy/apps.json`. The service rereads the file on each pass; `systemctl --user stop autodeploy` pauses every app on the server.
 
 **By hand:**
 
-```powershell
-Start-ScheduledTask -TaskPath '\marketbots\' -TaskName 'Web deploy'     # deploys main, unless it is deployed already
-node docker\web\autodeploy.mjs                                          # the same, in this window, with its log
-node docker\web\autodeploy.mjs --force                                  # rebuild main's though it is deployed (after changing NEXT_PUBLIC_DISPLAY_TIMEZONE, or after a preview build, §8.4)
-docker compose up -d --no-build crypto-web                               # recreate on the current image, after changing one of its variables in .env (§3.4)
+```bash
+node docker/web/autodeploy.mjs              # deploys GitHub's main now, without waiting for CI, unless it is deployed already
+node docker/web/autodeploy.mjs --force      # rebuild it though it is deployed (after changing NEXT_PUBLIC_DISPLAY_TIMEZONE, or after a preview build, §8.4)
+docker compose up -d --no-build crypto-web  # recreate on the current image, after changing one of its variables in .env (§3.4)
 ```
 
 Don't `docker compose up -d --build crypto-web` from the working tree: that deploys uncommitted work.
@@ -1008,7 +1010,7 @@ A run takes about a minute, and costs nothing (`ai_calls`: `cost_source: "local"
 | No sign-in email arrives | `USESEND_API_KEY`, `USESEND_BASE_URL` or `USESEND_FROM_EMAIL` is missing or wrong, or the sender domain isn't verified in useSend (`docker compose logs <bot>-web` shows the error). Only `OWNER_EMAIL` is ever emailed. |
 | A dashboard answers 502 | Its container is down, restarting or being swapped by a deploy: `docker compose ps`, `docker compose logs --since 1h <bot>-web`. A few seconds during a deploy are normal. |
 | *Server error on …* alerts in Discord | An unhandled error in the dashboard's server, now from its container: `docker compose logs --since 1h <bot>-web` has the stack. *The database is unreachable* on the page: `mongo` is down (`docker compose ps mongo`). |
-| A commit didn't deploy the dashboards | `logs\autodeploy\<UTC date>.log` has no `deploying` line: the hooks aren't on (`git config core.hooksPath` must say `.githooks`), the commit wasn't on `main`, or the task is disabled or missing (`Get-ScheduledTask -TaskPath '\marketbots\'`; install: §8.2). `deploy failed`: the build's output is in the log and in Discord; the running version stays up. |
+| A push didn't deploy the dashboards | `journalctl --user -u autodeploy` says why: `waiting for CI on <sha>`, or `not deploying <sha>: CI failure` (fix it and push again). Nothing there: the commit isn't on GitHub's `main`, or the service is stopped (`systemctl --user status autodeploy`). `node ~/autodeploy/autodeploy.mjs status` shows what is deployed. `deploy failed` in `logs/autodeploy/<UTC date>.log`: the build's output is there and in Discord; the running version stays up. |
 | The deploy log says `unchanged` for an app a commit changed | The change is outside what its image copies (§8.1): a package the dashboard imports but the Dockerfile doesn't `COPY`. Add it there. |
 | The landing page's Vercel deploy is blocked for storage, or *Functions Storage* is near 10 GB | Too many kept deployments (§8.5). |
 | The landing page's Vercel build can't resolve `@mb/...` | *Include files outside the root directory* is off (§8.5). |
@@ -1291,7 +1293,7 @@ curl -sI https://predictionmarketbot.app/             # through Caddy
 ```
 
 - **The engine** deploys by name, like the others (§5.1). Pick a moment when its agent isn't in an episode: the Agent page's live feed shows no model call running. Its positions need nothing from the engine to be safe, since the most one can lose is its cost; their take-profits and stops wait about a minute. A change in a package every engine uses means deploying all three, one at a time.
-- **The dashboard** deploys itself on every commit to `main`: `docker/web/autodeploy.mjs` lists `prediction-web` beside the other two (§8.2). On Linux, the git hooks start it as a transient user unit (`systemd-run --user`). Follow it with `journalctl --user -u 'marketbots-web-deploy-*'` and in `logs/autodeploy/`. A failure goes to the bot's Discord channel.
+- **The dashboard** deploys itself on every push to `main` whose CI passes: `docker/web/autodeploy.mjs` lists `prediction-web` beside the other two (§8.2). Follow it with `journalctl --user -u autodeploy` and in `logs/autodeploy/`. A failure goes to the bot's Discord channel.
 
 The first log lines, in this order, as for the other engines (§4):
 
