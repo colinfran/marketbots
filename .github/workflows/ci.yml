@@ -12,9 +12,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # One job per task, side by side: each shows (and fails) on its own in Actions.
   workspace:
+    name: ${{ matrix.task }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false # a lint failure doesn't cancel the tests: every task reports
+      matrix:
+        task: [typecheck, lint, test, build]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -23,12 +29,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm build
+      - run: pnpm ${{ matrix.task }}
 
   scraper:
+    name: scraper test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
