@@ -215,7 +215,9 @@ describe("the brief and the tools", () => {
     expect(entity.text).toContain(`SUBJECT ${KC}`)
     expect(entity.text.indexOf(OTHER)).toBeLessThan(entity.text.lastIndexOf(TICKER))
     expect(entity.text).toContain("held until it settles")
-    expect(entity.text).toContain("- Every position is held until its market settles: nothing is sold, and a market held takes no new buy.")
+    expect(entity.text).toContain(
+      "- Every position is held until its market settles, unless its market all but rules it out: once its side is bid at 15¢ or less and at 50% of its cost or less for 3 min, the engine sells it for what's left and never buys that market again. A market held takes no new buy.",
+    )
     expect(entity.text).not.toMatch(/exits:|take-profit|Sales still go through|after an exit/)
     const market = await predictionBrief(d, wake(TICKER))
     expect(market.text).toContain(`SUBJECT ${TICKER}`)

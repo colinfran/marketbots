@@ -95,7 +95,11 @@ export const bookText = async (d: PredictionAgentDeps, now = new Date()): Promis
     lines.push(`- Equity ${usd(equity)} (started at ${usd(start)}, ${pct((equity - start) / start)} total), cash ${usd(Number(snap.account.cash))}. Event contracts are cash only.`)
   }
   if (!held.length) lines.push("- No positions.")
-  else lines.push("- Every position is held until its market settles: nothing is sold, and a market held takes no new buy.")
+  else if (s.exit.cut_losses) {
+    lines.push(
+      `- Every position is held until its market settles, unless its market all but rules it out: once its side is bid at ${cents(s.exit.max_bid)} or less and at ${pct(s.exit.max_share_of_cost)} of its cost or less for ${s.exit.confirm_minutes} min, the engine sells it for what's left and never buys that market again. A market held takes no new buy.`,
+    )
+  } else lines.push("- Every position is held until its market settles: nothing is sold, and a market held takes no new buy.")
   for (const h of held) lines.push(heldLine(d, h, plans.get(`${h.symbol}:${h.outcome}`), now.getTime()))
   lines.push(...(await limitsText(d, now)))
   return lines.join("\n")

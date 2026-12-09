@@ -12,6 +12,7 @@ import { formatDateTime, marketDay, marketTime } from "@mb/prediction-core/time"
 import { AlpacaError, alpacaBuyPrice, alpacaSellPrice, quoteFromAlpaca } from "../alpaca/client"
 import { isOpenStatus as isMarketOpen } from "../market/markets"
 import { type EngineContext, nowOf } from "./context"
+import { cutLossVerdict } from "./cut-loss"
 import { cents, edgeCents, money, pct, side } from "./format"
 import { recordForecast } from "./ledger"
 import { clientId, isOpenStatus, isOurs, openOrders, rememberSide, saveOrders, saveRejectedOrder, waitForFill } from "./orders"
@@ -26,14 +27,16 @@ import { announceFill } from "./trade-updates"
  *   engine running · kill switch · breaker pause · broker configured · market open and tradable ·
  *   close window (and in-play sports) · price range · spread · listed on Alpaca and Alpaca's quote
  *   within `risk.quote_tolerance` of Kalshi's · edge after the fee · no position or open order on
- *   either side of the market · re-entry cooldown · daily loss · orders per day · open positions ·
- *   position, event and category caps · cash less the reserve · Kalshi's book depth × max_book_take_pct
- *   · size (fractional Kelly, × the agent's conviction scale) and the minimum order
+ *   either side of the market · not sold by the cut-loss rule · re-entry cooldown · daily loss ·
+ *   orders per day · open positions · position, event and category caps · cash less the reserve ·
+ *   Kalshi's book depth × max_book_take_pct · size (fractional Kelly, × the agent's conviction
+ *   scale) and the minimum order
  *
  * and sent as a limit at Alpaca's touch: `ioc` (fills now at that price or not at all), or `gtd`
  * resting at the agent's price until its expiry. The path waits for the fill, then saves the order,
  * the position's plan, the forecast (./ledger.ts), events and the Discord message. Exits sell the
- * whole position at Alpaca's bid, `ioc`, and are allowed whatever the run state (they lower risk).
+ * whole position at Alpaca's bid, `ioc`, and are allowed whatever the run state (they lower risk):
+ * the owner's, and the cut-loss rule's (./cut-loss.ts).
  *
  * Requests run one at a time, so two deciders can never both pass a cap that only one fits under.
  */
@@ -66,6 +69,8 @@ export type ExitRequest = {
   /** Why it sells, in a few words ("take-profit at 71¢", "closed by the owner"). */
   reason: string
   decider: Decider
+  /** The cut-loss rule's sale (decider "rules"): Alpaca's bid must pass the rule too. */
+  cutLoss?: boolean
   /** The decider's probability of the outcome now, when it states one. */
   probability?: number | null
   episodeId?: string
@@ -198,10 +203,10 @@ export class Execution {
   }
 
   /**
-   * Sells a held position at Alpaca's bid, `ioc`, for the owner only (the close button, the
-   * liquidating kill switch); allowed whatever the run state. The bot itself never sells: every
-   * position is held until its market settles (the owner's rule since 2026-12-03), so a sale any
-   * other decider asks for is refused and recorded.
+   * Sells a held position at Alpaca's bid, `ioc`; allowed whatever the run state. Two sellers only:
+   * the owner (the close button, the liquidating kill switch) and the cut-loss rule (./cut-loss.ts,
+   * since 2026-12-08), whose sale must pass the rule on Alpaca's bid too. Otherwise a position is
+   * held until its market settles: a sale the core or the agent asks for is refused and recorded.
    */
   exit(req: ExitRequest): Promise<DecisionDoc> {
     return this.serially(`sell ${req.outcome} ${req.symbol}`, () => this.guarded("sell", { ...req, thesis: req.reason }, (id) => this.doExit(req, id)))
@@ -393,12 +398,14 @@ export class Execution {
     if (c.failed) return reject(c, { market_price: aPrice, edge })
 
     const day = marketDay(now)
-    const [{ risk, positions }, openHere, recentExit, dbOpen, corePlans] = await Promise.all([
+    const [{ risk, positions }, openHere, recentExit, dbOpen, corePlans, cutHere] = await Promise.all([
       this.riskState(now),
       alpaca.listOrders({ status: "open", symbols: req.symbol, limit: 50 }),
       col.orders.findOne({ symbol: req.symbol, side: "sell", filled_qty: { $gt: 0 }, filled_at: { $gte: new Date(now.getTime() - r.reentry_cooldown_minutes * MIN) } }, { projection: { filled_at: 1 } }),
       openOrders(col),
       col.plans.countDocuments({ book: "core" }),
+      // The cut-loss rule is the only seller with decider "rules": a market it sold stays lost to the bot.
+      col.decisions.findOne({ symbol: req.symbol, action: "sell", decider: "rules", status: "executed" }, { projection: { created_at: 1 } }),
     ])
     const recentSettle = r.reentry_cooldown_minutes > 0 ? await col.settlements.findOne({ symbol: req.symbol, settled_at: { $gte: new Date(now.getTime() - r.reentry_cooldown_minutes * MIN) } }) : null
     const held = positions.find((p) => p.symbol === req.symbol)
@@ -408,6 +415,7 @@ export class Execution {
       "nothing held or ordered on this market",
       held ? `already holds ${held.event_outcome ?? "a side"} on this market: the bot never adds or holds both sides` : `an open order on this market (${openHere[0]?.side} ${openHere[0]?.event_outcome ?? ""})`,
     )
+    c.check("not cut here", !cutHere, "the cut-loss rule hasn't sold this market", "the cut-loss rule sold this market as all but lost: it isn't bought again")
     c.check("cooldown", !recentExit && !recentSettle, "not sold here recently", `left this market less than ${r.reentry_cooldown_minutes} min ago`)
     c.check("daily loss", !risk.daily_loss_hit, `day P&L ${risk.day_pnl_pct}%`, `the day's loss limit is hit (${risk.day_pnl_pct}% ≤ −${r.max_daily_loss_pct}%)`)
     c.check("orders today", risk.orders_left > 0, `${risk.orders_today}/${r.max_orders_per_day}`, `the daily order limit (${r.max_orders_per_day}) is reached`)
@@ -593,7 +601,13 @@ export class Execution {
   private async doExit(req: ExitRequest, decisionId: string): Promise<Outcome> {
     const { ctx } = this
     const c = new CheckList()
-    c.check("held to settlement", req.decider === "owner", "the owner's sale", "positions are held until their market settles: only the owner sells")
+    const cutLoss = req.decider === "rules" && req.cutLoss === true
+    c.check(
+      "seller",
+      req.decider === "owner" || cutLoss,
+      req.decider === "owner" ? "the owner's sale" : "the cut-loss rule's sale",
+      "positions are held until their market settles: only the owner and the cut-loss rule sell",
+    )
     if (c.failed) return reject(c)
     c.check("broker", ctx.alpaca !== null, "Alpaca paper account", "no Alpaca keys: nothing is held")
     if (c.failed) return reject(c)
@@ -616,6 +630,13 @@ export class Execution {
     const bid = alpacaSellPrice(aq, req.outcome)
     c.check("buyer", bid !== null, `${side(req.outcome)} bid ${cents(bid)} on Alpaca`, `no ${side(req.outcome)} buyer on Alpaca`)
     if (c.failed || bid === null) return reject(c)
+    if (cutLoss) {
+      // The sale gets Alpaca's bid: it must show the position lost too, and leave something after the fee.
+      const plan = plans.find((p) => p.outcome === req.outcome)
+      const v = cutLossVerdict(req.outcome, plan?.entry_price ?? (Number(position.avg_entry_price) || null), bid, ctx.settings.current.exit)
+      c.check("cut loss", v.due, `Alpaca's ${side(req.outcome)} bid ${cents(bid)} confirms it`, `on Alpaca's bid: ${v.due ? "" : v.why}`)
+      if (c.failed) return reject(c, { market_price: bid })
+    }
     const limit = limitCents(bid, "down")
     const order: NewEventOrder & { client_order_id: string } = {
       symbol: req.symbol,

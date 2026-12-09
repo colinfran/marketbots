@@ -46,6 +46,16 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     ],
   },
   {
+    title: "Cutting losses (any position, the core's or the agent's)",
+    fields: [
+      { path: "exit.cut_losses", label: "Sell a position its market has all but ruled out, for what's left, rather than hold it to $0", kind: "boolean" },
+      { path: "exit.max_bid", label: "…when the side held is bid at or below ($, 0.15 = 15¢)", kind: "number", step: 0.01 },
+      { path: "exit.max_share_of_cost", label: "…and at or below this share of its cost (0.5 = it has lost half its value)", kind: "number", step: 0.05 },
+      { path: "exit.min_recovery", label: "…and the sale recovers at least this per contract after the fee ($)", kind: "number", step: 0.01 },
+      { path: "exit.confirm_minutes", label: "…all of it for this many minutes in a row", kind: "number" },
+    ],
+  },
+  {
     title: "Edge core (rules)",
     fields: [
       { path: "core.enabled", label: "On", kind: "boolean" },

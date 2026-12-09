@@ -15,9 +15,9 @@ import { predictionWireDeps } from "./tools"
  *   digest        every `schedule.digest_hours`, the busiest tradable markets no model covers: P3
  *   quiet time    a P2 review once nothing has woken the agent for `agent.sweep_minutes`
  *
- * Nothing wakes it about a position it holds (a move, a game's start, the close): every position is
- * held until its market settles, so there is nothing to decide about one (the owner's rule since
- * 2026-12-03). News comes from the wire policy's observe hook (engine.ts), around the clock: its
+ * Nothing wakes it about a position it holds (a move, a game's start, the close): a position is held
+ * until its market settles, or the cut-loss rule sells it without the agent (../bot/cut-loss.ts), so
+ * there is nothing to decide about one (the owner's rules of 2026-12-03 and 2026-12-08). News comes from the wire policy's observe hook (engine.ts), around the clock: its
  * subjects are entities (team:nfl:kc), and the brief shows each entity's markets.
  */
 

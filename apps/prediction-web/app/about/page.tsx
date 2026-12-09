@@ -18,6 +18,7 @@ export default async function AboutPage() {
   const settings = await getSettings()
   const r = settings.risk
   const e = settings.edge
+  const x = settings.exit
   const c = settings.core
   const m = settings.models
   const u = settings.universe
@@ -48,7 +49,7 @@ export default async function AboutPage() {
     `Every edge is counted after costs: buying Yes costs the ask plus $0.02 a contract in fees (Kalshi's cent and Alpaca's), buying No costs 1 − the bid plus the same. The core enters from ${price(e.core_min)} of edge, the agent from ${price(e.agent_min)} against its own probability; a model edge above ${price(e.review_above)} usually means the model missed something, so it goes to the agent instead.`,
     `Only prices from ${price(r.min_price)} to ${price(r.max_price)}, spreads up to ${price(r.max_spread)}, and markets ${r.min_minutes_to_close} minutes to ${r.max_days_to_close} days from their close. Alpaca's own quote must agree with Kalshi's within ${price(r.quote_tolerance)} before an order goes out.`,
     `Alpaca's paper fills ignore the order book's depth (any size fills at the best price), so the bot never takes more than ${r.max_book_take_pct}% of the contracts Kalshi shows at its price: paper results stay close to what live trading could do.`,
-    `Orders are limits at the touch, immediate or cancel: they fill now at that price or not at all. Every position is held until its market settles: the bot never sells, whatever the price does (no take-profits, no stops); only the owner can close a position.`,
+    `Orders are limits at the touch, immediate or cancel: they fill now at that price or not at all. Every position is held until its market settles, whatever the price does (no take-profits, no stops)${x.cut_losses ? `, unless its market all but rules it out: once its side is bid at ${price(x.max_bid)} or less and at ${Math.round(x.max_share_of_cost * 100)}% of its cost or less for ${x.confirm_minutes} minutes, the bot sells it for what's left (at least ${price(x.min_recovery)} a contract after the fee) rather than hold it to $0, and never buys that market again` : ""}. The owner can also close a position.`,
     `A New York day's loss of ${r.max_daily_loss_pct}% stops new entries for the rest of the day. The worst a position can do is lose what it cost: there is no margin and no shorting (No is bought, not sold short).`,
     `The agent has limits of its own: ${env.entries_per_day} new positions a day and ${env.entries_per_hour} an hour, ${env.max_open_positions} open positions it opened, at most 4 new positions per wake-up, one action per market every ${env.symbol_action_minutes} minutes. Its stake scales with its conviction, from 0.75× to 1.25× the core's.`,
     "Circuit breakers for extreme cases: the account 20% below its peak since the agent took over (or was last resumed) pauses new entries for 24 h, when they resume by themselves (the owner can resume them sooner); a slow model or a run of invalid answers pauses the agent's entries while it lasts. Positions already held wait for their settlement either way.",

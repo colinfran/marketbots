@@ -29,7 +29,7 @@ export default async function HoldingsPage() {
     <div className="space-y-8">
       <PageHeader
         title="Holdings"
-        description="Everything the bot holds right now, marked at the bid it could sell for. A contract pays $1 if its side wins and nothing if it loses, so the most a position can lose is what it cost. Positions are held to settlement unless a take-profit, a stop or the model turning against it sells them first."
+        description="Everything the bot holds right now, marked at the bid it could sell for. A contract pays $1 if its side wins and nothing if it loses, so the most a position can lose is what it cost. Positions are held to settlement, unless the market all but rules one out: then the cut-loss rule sells it for what's left."
         action={<PaperBadge className="text-sm" />}
       />
       {!live ? (

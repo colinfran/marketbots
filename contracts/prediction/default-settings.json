@@ -27,6 +27,13 @@
     "agent_min": 0.05,
     "review_above": 0.15
   },
+  "exit": {
+    "cut_losses": true,
+    "max_bid": 0.15,
+    "max_share_of_cost": 0.5,
+    "min_recovery": 0.03,
+    "confirm_minutes": 3
+  },
   "core": {
     "enabled": true,
     "models": [

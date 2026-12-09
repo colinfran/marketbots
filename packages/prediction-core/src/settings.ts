@@ -76,6 +76,25 @@ export const edgeSettingsSchema = z.object({
   review_above: price(0.05, 0.9),
 })
 
+/**
+ * The cut-loss rule (both books): a position whose market has all but ruled it out is sold for what's
+ * left rather than held to $0. All four must hold on Kalshi's quote and again on Alpaca's bid, the
+ * price the sale gets. The owner's rule since 2026-12-08: on Dec 3–7 it would have come out about
+ * $4,800 ahead of holding, selling one later winner (−$85); see docs/PREDICTION.md, "Held to
+ * settlement, unless lost".
+ */
+export const exitSettingsSchema = z.object({
+  cut_losses: z.boolean(),
+  /** The side held is bid at or below this ($): the market gives it this chance or less. */
+  max_bid: price(0.02, 0.5),
+  /** …and at or below this share of what it cost (0.5: it has lost half its value or more). */
+  max_share_of_cost: z.number().min(0.05).max(1),
+  /** …and the sale recovers at least this per contract after the fee ($): below it, holding costs nothing more. */
+  min_recovery: price(0.005, 0.5),
+  /** …all of it for this many minutes in a row: a gap in the book for a moment isn't a verdict. */
+  confirm_minutes: int(0, 120),
+})
+
 /** The rule-based edge core (§4.4). */
 /** The models the edge core can trade on (the agent's probabilities are its own). */
 export const CORE_MODELS = ["sports", "weather", "levels"] as const
@@ -173,6 +192,7 @@ export const settingsSchema = z
     }),
     risk: riskSettingsSchema,
     edge: edgeSettingsSchema,
+    exit: exitSettingsSchema,
     core: coreSettingsSchema,
     models: modelsSettingsSchema,
     universe: universeSettingsSchema,
@@ -197,6 +217,7 @@ export const settingsSchema = z
 export type Settings = z.infer<typeof settingsSchema>
 export type RiskSettings = Settings["risk"]
 export type EdgeSettings = Settings["edge"]
+export type ExitSettings = Settings["exit"]
 
 export const DEFAULT_SETTINGS: Settings = {
   account: { starting_capital: 10_000 },
@@ -221,6 +242,7 @@ export const DEFAULT_SETTINGS: Settings = {
     alpaca_hours_only: true,
   },
   edge: { core_min: 0.04, agent_min: 0.05, review_above: 0.15 },
+  exit: { cut_losses: true, max_bid: 0.15, max_share_of_cost: 0.5, min_recovery: 0.03, confirm_minutes: 3 },
   // Weather starts unproven (in places it disagreed with Kalshi by 60+ points on 2026-12-03): it scores before it trades.
   core: { enabled: true, models: ["sports", "levels"], min_confidence: 0.6, max_positions: 40, skill_gate: true, skill_window: 200, skill_min_forecasts: 100 },
   models: {

@@ -26,6 +26,7 @@ import { streamFeedHealth, type TradeStream } from "./alpaca/trade-stream"
 import { buildCalibration } from "./bot/calibration"
 import type { EngineContext } from "./bot/context"
 import { EdgeCore, type ReviewCandidate } from "./bot/core"
+import { CutLosses } from "./bot/cut-loss"
 import { recordDailyStats } from "./bot/daily-stats"
 import { Execution } from "./bot/execute"
 import { maintain, type MaintenanceState } from "./bot/maintenance"
@@ -191,6 +192,7 @@ export class Engine {
   readonly ctx: EngineContext
   readonly exec: Execution
   readonly core: EdgeCore
+  readonly cutLosses: CutLosses
   readonly control: ControlPlane<EngineRunStatus, WireItemDoc>
   readonly policy: WirePolicy
   /** The agent layer, when wired (src/agent). */
@@ -242,6 +244,7 @@ export class Engine {
       inPlay: (m) => d.models?.inPlay?.(m) ?? null,
       onFill: () => this.scheduleAccountRefresh(),
     })
+    this.cutLosses = new CutLosses({ ctx: this.ctx, exec: this.exec })
     this.core = new EdgeCore(this.ctx, {
       models: d.models,
       exec: this.exec,
@@ -577,9 +580,16 @@ export class Engine {
     this.orderedTickers = await this.d.db.col.orders.distinct("symbol", { status: { $nin: [...TERMINAL] } })
   }
 
-  /** One poll of the watch set (fresh quotes for the core, the agent and the dashboard; nothing wakes on a held market's move). */
+  /**
+   * One poll of the watch set (fresh quotes for the core, the agent and the dashboard; nothing wakes
+   * on a held market's move), then the cut-loss rule on the held markets' quotes.
+   */
   private async pollQuotes() {
     await this.d.quotes.poll()
+    if (this.d.alpaca && this.status !== "stopping" && !this.exec.busy) {
+      const notes = await this.cutLosses.check()
+      if (notes.length) this.d.log.info("cut losses", { notes })
+    }
   }
 
   /** The universe, every `universe.refresh_minutes` (or now, when forced). */

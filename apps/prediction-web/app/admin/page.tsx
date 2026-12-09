@@ -84,7 +84,7 @@ export default async function AdminPage() {
           <CardHeader>
             <CardTitle className="text-base">Kill switch</CardTitle>
             <CardDescription>
-              Immediately blocks every new order. Positions are held to settlement unless you also liquidate (a contract can&apos;t lose more than it cost). Releasing it leaves the
+              Immediately blocks every new entry. Positions are held to settlement unless you also liquidate (a contract can&apos;t lose more than it cost); the cut-loss rule still sells one its market has all but ruled out. Releasing it leaves the
               engine paused until you resume.
             </CardDescription>
           </CardHeader>

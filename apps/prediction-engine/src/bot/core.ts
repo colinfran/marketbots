@@ -18,11 +18,12 @@ import { recordForecast, type Skill, skillGate, sourceSkill } from "./ledger"
  *      cached feeds (cheap), with the better side's edge at the latest quote; kept on the market
  *      (memory, and the collection when it moved) for the Markets page and the watch set
  *   2. its positions' probabilities, kept on their plans (the dashboard, the agent's book). It never
- *      sells: every position is held until its market settles. Until 2026-12-03 it sold when the
- *      model turned against a position; that morning it sold seven S&P 500 and Nasdaq-100 positions
- *      at the bid minutes after buying them, $1,822 lost, often below what its own model said they
- *      were worth (No at 6¢ that it valued at 17%), and the owner ruled it out: a contract is bought
- *      for its settlement, and selling it pays the spread and the fee a second time.
+ *      sells on its model: a position is held until its market settles, or until the cut-loss rule
+ *      (./cut-loss.ts) sells it once the market has all but ruled it out. Until 2026-12-03 it sold
+ *      when the model turned against a position; that morning it sold seven S&P 500 and Nasdaq-100
+ *      positions at the bid minutes after buying them, $1,822 lost, often below what its own model
+ *      said they were worth (No at 6¢ that it valued at 17%), and the owner ruled it out. All seven
+ *      lost at settlement: the sales got back $808 that holding would have lost too.
  *   3. entries: an edge of at least `edge.core_min` after the fee from a model with at least
  *      `core.min_confidence`, whose track record passes the skill gate (./ledger.ts), best edge
  *      first, a few a pass, each through the one execution path (every risk rule, a limit at the

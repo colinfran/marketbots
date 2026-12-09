@@ -12,7 +12,8 @@ import { envelopeHistory, type PredictionAgentDeps } from "./book"
  * the bot's one execution path (src/bot/execute.ts: the risk checks, code's sizing from the
  * probability, a limit at the touch). Each buy reaches the execution path with the probability of its
  * own side, and a buy whose probabilities say the other side is the cheap one is refused there (the
- * check "side"). The agent never sells: every position is held until its market settles.
+ * check "side"). The agent never sells: a position is held until its market settles, or until the
+ * cut-loss rule sells it (../bot/cut-loss.ts).
  *
  * A buy must also pass the envelope (the agent's own rate limits) and the breakers' pause. Owner
  * questions are read-only.

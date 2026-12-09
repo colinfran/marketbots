@@ -15,9 +15,9 @@ import { predictionAgentTools } from "./tools"
 /**
  * The prediction agent (docs/plans/PREDICTION.md §4.5): awake around the clock (Kalshi's markets
  * trade around the clock). It trades the paper account beside the edge core, through the bot's own
- * execution path, buying only: every position is held until its market settles. The engine feeds it
- * news (the wire policy's observe hook, and every stored item for news watches), the model edges the
- * core won't take alone, and asks it for its status.
+ * execution path, buying only: a position is held until its market settles, or the cut-loss rule
+ * sells it (src/bot/cut-loss.ts). The engine feeds it news (the wire policy's observe hook, and every
+ * stored item for news watches), the model edges the core won't take alone, and asks it for its status.
  *
  * Its symbols are market tickers (decisions, price watches) and entity keys (news, news watches):
  * news about an entity wakes it about the entity, and the brief lists the entity's markets.

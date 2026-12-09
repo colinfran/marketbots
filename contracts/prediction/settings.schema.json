@@ -154,6 +154,41 @@
           "review_above"
         ]
       },
+      "exit": {
+        "type": "object",
+        "properties": {
+          "cut_losses": {
+            "type": "boolean"
+          },
+          "max_bid": {
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 0.5
+          },
+          "max_share_of_cost": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1
+          },
+          "min_recovery": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.5
+          },
+          "confirm_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120
+          }
+        },
+        "required": [
+          "cut_losses",
+          "max_bid",
+          "max_share_of_cost",
+          "min_recovery",
+          "confirm_minutes"
+        ]
+      },
       "core": {
         "type": "object",
         "properties": {
@@ -742,6 +777,7 @@
       "account",
       "risk",
       "edge",
+      "exit",
       "core",
       "models",
       "universe",
@@ -908,6 +944,42 @@
         ],
         "additionalProperties": false
       },
+      "exit": {
+        "type": "object",
+        "properties": {
+          "cut_losses": {
+            "type": "boolean"
+          },
+          "max_bid": {
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 0.5
+          },
+          "max_share_of_cost": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1
+          },
+          "min_recovery": {
+            "type": "number",
+            "minimum": 0.005,
+            "maximum": 0.5
+          },
+          "confirm_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120
+          }
+        },
+        "required": [
+          "cut_losses",
+          "max_bid",
+          "max_share_of_cost",
+          "min_recovery",
+          "confirm_minutes"
+        ],
+        "additionalProperties": false
+      },
       "core": {
         "type": "object",
         "properties": {
@@ -1514,6 +1586,7 @@
       "account",
       "risk",
       "edge",
+      "exit",
       "core",
       "models",
       "universe",

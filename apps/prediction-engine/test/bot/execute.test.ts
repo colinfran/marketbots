@@ -74,6 +74,7 @@ describe("enter", () => {
       "side",
       "edge",
       "no position",
+      "not cut here",
       "cooldown",
       "daily loss",
       "orders today",
@@ -322,15 +323,18 @@ describe("exit", () => {
     expect(d).toMatchObject({ status: "executed", price: 0.53 })
   })
 
-  it("refuses a sale the bot itself asks for: every position is held until its market settles", async () => {
+  it("refuses a sale the core or the agent asks for, or a rule other than the cut-loss rule: positions are held until their market settles", async () => {
     await coreBuy()
     w.move(TICKER, 0.2, 0.22)
     const sent = broker.submitted.length
     for (const decider of ["core", "agent", "rules"] as const) {
       const d = await w.exec.exit({ symbol: TICKER, outcome: "yes", reason: "the price fell", decider })
-      expect(d).toMatchObject({ status: "rejected", action: "sell", decider, reason: "positions are held until their market settles: only the owner sells" })
-      expect(d.checks).toEqual([expect.objectContaining({ name: "held to settlement", ok: false })])
+      expect(d).toMatchObject({ status: "rejected", action: "sell", decider, reason: "positions are held until their market settles: only the owner and the cut-loss rule sell" })
+      expect(d.checks).toEqual([expect.objectContaining({ name: "seller", ok: false })])
     }
+    // The cut-loss rule's own sale, where Alpaca's bid doesn't show the position lost: refused too.
+    const d = await w.exec.exit({ symbol: TICKER, outcome: "yes", reason: "cut loss", decider: "rules", cutLoss: true })
+    expect(d).toMatchObject({ status: "rejected", reason: "on Alpaca's bid: Yes bid 20¢ is above 15¢" })
     expect(broker.submitted.length).toBe(sent)
     expect(broker.holdings.get(TICKER)).toMatchObject({ qty: 2_040 })
     expect(await db.col.plans.countDocuments()).toBe(1)
