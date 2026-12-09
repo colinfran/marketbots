@@ -40,7 +40,7 @@ export default async function AboutPage() {
     {
       title: "Volatility model",
       when: `Bitcoin, Ethereum, the S&P 500, the Nasdaq-100, gold${off(m.levels.enabled)}`,
-      body: `"Bitcoin above $X at 5 pm ET" is a digital option: with the spot price (Kraken's public ticker, Yahoo's index quotes) and its volatility over the last day (never below ${m.levels.crypto_vol_floor_pct}% a year for crypto, ${m.levels.index_vol_floor_pct}% for indices), the fair probability is the lognormal chance of finishing beyond the strike.`,
+      body: `"Bitcoin above $X at 5 pm ET" is a digital option: with the spot price (Kraken's public ticker, Yahoo's index quotes) and its volatility over the last day (never below ${m.levels.crypto_vol_floor_pct}% a year for crypto, ${m.levels.index_vol_floor_pct}% for indices), the fair probability is the lognormal chance of finishing beyond the strike.${m.levels.index_entries ? "" : " For now the core trades it on crypto only: on the S&P 500 and the Nasdaq-100 its first week lost (3 of 26 positions won), so their forecasts are scored against the market before it trades them again."}`,
     },
   ]
 

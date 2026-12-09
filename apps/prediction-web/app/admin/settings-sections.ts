@@ -90,6 +90,11 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       { path: "models.levels.enabled", label: "On", kind: "boolean" },
       { path: "models.levels.crypto_vol_floor_pct", label: "Crypto volatility never assumed below (% a year)", kind: "number" },
       { path: "models.levels.index_vol_floor_pct", label: "Index and commodity volatility never assumed below (% a year)", kind: "number" },
+      {
+        path: "models.levels.index_entries",
+        label: "The core trades the S&P 500 and Nasdaq-100 on it (off: their forecasts are scored first; turn on once Analytics shows its Financials row beating the market)",
+        kind: "boolean",
+      },
     ],
   },
   {

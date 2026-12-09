@@ -58,8 +58,22 @@ function PnlTable({ rows, name, empty }: { rows: PnlGroup[]; name: (key: string)
 /** Skill in %: above zero, the bot's probabilities beat the prices it traded against. */
 const skillText = (skill: number | null) => (skill === null ? "—" : pct(skill * 100, { digits: 1 }))
 
-function LedgerTable({ rows, all, window, minForecasts }: { rows: LedgerRow[]; all: LedgerRow | null; window: number; minForecasts: number }) {
-  const sourceName = (s: string) => (s === "all" ? "All sources" : (MODEL_LABEL[s as ModelName] ?? s))
+function LedgerTable({
+  rows,
+  all,
+  window,
+  minForecasts,
+  scoringFirst,
+}: {
+  rows: LedgerRow[]
+  all: LedgerRow | null
+  window: number
+  minForecasts: number
+  /** Whether the core only records this row's forecasts for now, without trading them. */
+  scoringFirst: (r: LedgerRow) => boolean
+}) {
+  const sourceName = (r: LedgerRow) =>
+    r.source === "all" ? "All sources" : `${MODEL_LABEL[r.source as ModelName] ?? r.source}${r.split && r.category ? ` · ${CATEGORY_LABEL[r.category]}` : ""}`
   return (
     <div className="overflow-x-auto rounded-xl border">
       <Table>
@@ -78,15 +92,23 @@ function LedgerTable({ rows, all, window, minForecasts }: { rows: LedgerRow[]; a
           {[...rows, ...(all && rows.length > 1 ? [all] : [])].map((r) => {
             const gated = r.source !== "agent" && r.source !== "all" && r.recentN >= minForecasts && r.recentSkill !== null && r.recentSkill < 0
             return (
-              <TableRow key={r.source} className={cn(r.source === "all" && "font-medium")}>
-                <TableCell>{sourceName(r.source)}</TableCell>
+              <TableRow key={`${r.source}:${r.split ? r.category : ""}`} className={cn(r.source === "all" && "font-medium")}>
+                <TableCell>{sourceName(r)}</TableCell>
                 <TableCell className="text-right tabular-nums">{num(r.n, 0)}</TableCell>
                 <TableCell className="text-right tabular-nums">{brierScore(r.brier)}</TableCell>
                 <TableCell className="text-muted-foreground text-right tabular-nums">{brierScore(r.marketBrier)}</TableCell>
                 <TableCell className={cn("text-right tabular-nums", (r.skill ?? 0) > 0 ? "text-gain" : (r.skill ?? 0) < 0 ? "text-loss" : "")}>{skillText(r.skill)}</TableCell>
                 <TableCell className="text-right tabular-nums">{skillText(r.recentSkill)}</TableCell>
                 <TableCell className="text-muted-foreground text-xs">
-                  {r.source === "agent" || r.source === "all" ? "—" : gated ? "stopped: worse than the market" : r.recentN < minForecasts ? `needs ${minForecasts - r.recentN} more` : "opens positions"}
+                  {r.source === "agent" || r.source === "all"
+                    ? "—"
+                    : gated
+                      ? "stopped: worse than the market"
+                      : scoringFirst(r)
+                        ? "scoring first (off in Admin)"
+                        : r.recentN < minForecasts
+                          ? `needs ${minForecasts - r.recentN} more`
+                          : "opens positions"}
                 </TableCell>
               </TableRow>
             )
@@ -201,13 +223,21 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <p className="text-muted-foreground max-w-3xl text-sm">
           Every probability the bot acts on is stored with the market&apos;s price at that moment. When the market resolves, both get a Brier score (the squared gap between the
           probability of Yes and what happened: 0 is perfect, 0.25 is a coin flip). Skill is 1 − the bot&apos;s total over the market&apos;s: above zero, the bot priced these
-          questions better than the market it traded against. A model whose last {settings.core.skill_window} resolved forecasts score worse than the market stops opening
-          positions{settings.core.skill_gate ? "" : " (the gate is switched off now)"}, once it has {settings.core.skill_min_forecasts}.
+          questions better than the market it traded against. A model whose last {settings.core.skill_window} resolved forecasts on a category score worse than the market stops
+          opening positions there{settings.core.skill_gate ? "" : " (the gate is switched off now)"}, once it has {settings.core.skill_min_forecasts}.
         </p>
         {scores.rows.length === 0 ? (
           <Empty>No forecast has resolved yet.</Empty>
         ) : (
-          <LedgerTable rows={scores.rows} all={scores.all} window={settings.core.skill_window} minForecasts={settings.core.skill_min_forecasts} />
+          <LedgerTable
+            rows={scores.rows}
+            all={scores.all}
+            window={settings.core.skill_window}
+            minForecasts={settings.core.skill_min_forecasts}
+            scoringFirst={(r) =>
+              !(settings.core.models as string[]).includes(r.source) || (r.source === "levels" && r.category === "financials" && !settings.models.levels.index_entries)
+            }
+          />
         )}
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>

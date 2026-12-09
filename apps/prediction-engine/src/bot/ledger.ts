@@ -9,8 +9,9 @@ import type { Collections } from "../db/mongo"
  * The forecast ledger (docs/plans/PREDICTION.md §4.8): every probability the bot acts on (each
  * model run behind an entry, every agent decision) is stored with the market's Yes price at that
  * moment. When the market resolves, each gets its Brier score next to the market's. The skill
- * gate reads it: a model whose last `core.skill_window` resolved forecasts score worse than the
- * market stops opening positions until it scores better again.
+ * gate reads it: a model whose last `core.skill_window` resolved forecasts on a category score
+ * worse than the market stops opening positions on that category until it scores better again
+ * (per category since 2026-12-09: the volatility model's crypto and index markets are judged apart).
  */
 
 export type ForecastInput = {
@@ -67,10 +68,10 @@ export const resolveForecasts = async (col: Pick<Collections, "forecasts">, symb
 
 export type Skill = { source: ModelName; n: number; skill: number | null; brier: number | null; market_brier: number | null }
 
-/** A source's skill over its last `window` scored forecasts: 1 − Σ its Brier / Σ the market's (> 0 beats the market). */
-export const sourceSkill = async (col: Pick<Collections, "forecasts">, source: ModelName, window: number): Promise<Skill> => {
+/** A source's skill over its last `window` scored forecasts (on one category, when given): 1 − Σ its Brier / Σ the market's (> 0 beats the market). */
+export const sourceSkill = async (col: Pick<Collections, "forecasts">, source: ModelName, window: number, category?: Category): Promise<Skill> => {
   const rows = await col.forecasts
-    .find({ source, brier: { $ne: null }, market_brier: { $ne: null } }, { projection: { brier: 1, market_brier: 1 } })
+    .find({ source, ...(category ? { category } : {}), brier: { $ne: null }, market_brier: { $ne: null } }, { projection: { brier: 1, market_brier: 1 } })
     .sort({ resolved_at: -1 })
     .limit(window)
     .toArray()

@@ -5,6 +5,7 @@ import { MODEL_LABEL, outcomeProb, round4, yesMid } from "@mb/prediction-core/ma
 import { bestEdge } from "@mb/prediction-core/models"
 import type { AnyBulkWriteOperation } from "mongodb"
 import type { FairValueModel } from "../market/universe"
+import { levelAssetClass } from "../models/levels"
 import { type EngineContext, nowOf } from "./context"
 import type { Execution } from "./execute"
 import { cents, edgeCents, pct, side } from "./format"
@@ -29,7 +30,9 @@ import { recordForecast, type Skill, skillGate, sourceSkill } from "./ledger"
  *      first, a few a pass, each through the one execution path (every risk rule, a limit at the
  *      touch with `ioc`). An edge the core won't take alone goes to the agent instead (`onReview`,
  *      and `reviews` for its observers): a model below `core.min_confidence`, or an edge above
- *      `edge.review_above`, which usually means the model missed something.
+ *      `edge.review_above`, which usually means the model missed something. A model left out of
+ *      `core.models`, and the volatility model on the S&P 500 and the Nasdaq-100 while
+ *      `models.levels.index_entries` is off, only records forecasts to be scored first (`shadow`).
  *
  * A market tried and refused isn't tried again for 15 minutes. Every attempt is a `decisions`
  * document (trigger_kind "core"), and what it saw is streamed as `model.edge` (owner-visible audit,
@@ -89,7 +92,8 @@ export class EdgeCore {
   private readonly reviewed = new Map<string, number>()
   private readonly shadowed = new Map<string, number>()
   private readonly edgeEvents = new Map<string, number>()
-  private readonly skills = new Map<ModelName, { at: number; skill: Skill }>()
+  /** `${model}:${category}` → its skill, read at `at`. */
+  private readonly skills = new Map<string, { at: number; skill: Skill }>()
 
   constructor(
     private readonly ctx: EngineContext,
@@ -156,11 +160,13 @@ export class EdgeCore {
     }
   }
 
-  private async skill(model: ModelName, now: number): Promise<Skill> {
-    const hit = this.skills.get(model)
+  /** A model's skill on one category (the volatility model's crypto and index markets are judged apart). */
+  private async skill(model: ModelName, category: MarketDoc["category"], now: number): Promise<Skill> {
+    const key = `${model}:${category}`
+    const hit = this.skills.get(key)
     if (hit && now - hit.at < SKILL_TTL_MS) return hit.skill
-    const skill = await sourceSkill(this.ctx.col, model, this.ctx.settings.current.core.skill_window)
-    this.skills.set(model, { at: now, skill })
+    const skill = await sourceSkill(this.ctx.col, model, this.ctx.settings.current.core.skill_window, category)
+    this.skills.set(key, { at: now, skill })
     return skill
   }
 
@@ -192,7 +198,12 @@ export class EdgeCore {
       // An unproven model (left out of core.models) only records forecasts, and its edges don't wake
       // the agent either: on 2026-12-03 the weather model's biggest edges were its own mistakes.
       if (x.fair.model !== "agent" && !s.core.models.includes(x.fair.model)) {
-        await this.shadow(x, now)
+        await this.shadow(x, now, `the core doesn't trade the ${x.fair.model} model yet (core.models): forecast recorded to score it`)
+        continue
+      }
+      // The S&P 500 and the Nasdaq-100 likewise, until their forecasts beat the market (models.levels.index_entries).
+      if (x.fair.model === "levels" && !s.models.levels.index_entries && levelAssetClass(x.m.series_ticker) === "index") {
+        await this.shadow(x, now, "the core doesn't trade the S&P 500 and Nasdaq-100 yet (models.levels.index_entries): forecast recorded to score it")
         continue
       }
       if (x.fair.confidence < s.core.min_confidence) {
@@ -206,7 +217,7 @@ export class EdgeCore {
         continue
       }
       if ((this.retryAt.get(x.m._id) ?? 0) > t) continue
-      const gate = skillGate(s.core, await this.skill(x.fair.model, t))
+      const gate = skillGate(s.core, await this.skill(x.fair.model, x.m.category, t))
       if (gate) {
         this.edgeEvent(x, false, `skill gate: ${gate}`, t)
         continue
@@ -242,12 +253,12 @@ export class EdgeCore {
    * once per market every SHADOW_MS, and scored at resolution like any other, so the Analytics page
    * shows whether it beats the market before it's trusted with money.
    */
-  private async shadow(x: Priced, now: Date) {
+  private async shadow(x: Priced, now: Date, reason: string) {
     const t = now.getTime()
     if ((this.shadowed.get(x.m._id) ?? 0) > t) return
     this.shadowed.set(x.m._id, t + SHADOW_MS)
     if (this.shadowed.size > 5_000) for (const [k, v] of this.shadowed) if (v < t) this.shadowed.delete(k)
-    this.edgeEvent(x, false, `the core doesn't trade the ${x.fair.model} model yet (core.models): forecast recorded to score it`, t)
+    this.edgeEvent(x, false, reason, t)
     try {
       await recordForecast(
         this.ctx.col,

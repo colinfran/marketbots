@@ -61,6 +61,44 @@ describe("the edge core", () => {
     expect(await core.tick()).toMatchObject({ entries: 1 })
   })
 
+  it("trades the volatility model's crypto markets but only scores its S&P 500 and Nasdaq-100 ones while index_entries is off", async () => {
+    const spx = "KXINXU-26DEC09H1600-T7299.9999"
+    const btc = "KXBTCD-26DEC0917-T49999.99"
+    await w.market(spx, { bid: 0.45, ask: 0.47, series_ticker: "KXINXU", event_ticker: "KXINXU-26DEC09H1600", category: "financials" })
+    await w.market(btc, { bid: 0.45, ask: 0.47, series_ticker: "KXBTCD", event_ticker: "KXBTCD-26DEC0917", category: "crypto" })
+    const levels = { model: "levels" as const, inputs: { asset: "S&P 500" } }
+    fairs.set(spx, fairValue(0.6, levels))
+    fairs.set(btc, fairValue(0.6, levels))
+    expect(w.settings.current.models.levels.index_entries).toBe(false)
+    expect(await core.tick()).toMatchObject({ candidates: 2, entries: 1 })
+    expect(await db.col.decisions.find({}, { projection: { symbol: 1, status: 1 } }).toArray()).toEqual([expect.objectContaining({ symbol: btc, status: "executed" })])
+    expect(await db.col.forecasts.findOne({ symbol: spx })).toMatchObject({ source: "levels", category: "financials", decision_id: null, p_yes: 0.6 })
+    expect(eventsOf(w.events, "model.edge").find((e) => e.symbol === spx)).toMatchObject({ acted: false, reason: expect.stringContaining("models.levels.index_entries") })
+    // Back on: the core trades them again.
+    w.settings.current.models.levels.index_entries = true
+    expect(await core.tick()).toMatchObject({ entries: 1 })
+    expect(await db.col.decisions.findOne({ symbol: spx })).toMatchObject({ status: "executed", model: "levels" })
+  })
+
+  it("judges a model's skill per category: the volatility model's poor index record doesn't stop its crypto trades", async () => {
+    w.settings.current.core.skill_min_forecasts = 10
+    w.settings.current.core.skill_window = 20
+    w.settings.current.models.levels.index_entries = true
+    for (let i = 0; i < 10; i++) {
+      await recordForecast(db.col, { symbol: `KXINXU-26DEC01H1600-${i}`, event_ticker: "KXINXU-26DEC01H1600", category: "financials", source: "levels", decision_id: null, p_yes: 0.9, market_p_yes: 0.5, close_time: new Date() })
+      await resolveForecasts(db.col, `KXINXU-26DEC01H1600-${i}`, "no")
+    }
+    const spx = "KXINXU-26DEC09H1600-T7299.9999"
+    const btc = "KXBTCD-26DEC0917-T49999.99"
+    await w.market(spx, { bid: 0.45, ask: 0.47, series_ticker: "KXINXU", event_ticker: "KXINXU-26DEC09H1600", category: "financials" })
+    await w.market(btc, { bid: 0.45, ask: 0.47, series_ticker: "KXBTCD", event_ticker: "KXBTCD-26DEC0917", category: "crypto" })
+    fairs.set(spx, fairValue(0.6, { model: "levels" }))
+    fairs.set(btc, fairValue(0.6, { model: "levels" }))
+    expect(await core.tick()).toMatchObject({ entries: 1 })
+    expect(await db.col.decisions.find({}, { projection: { symbol: 1 } }).toArray()).toEqual([expect.objectContaining({ symbol: btc })])
+    expect(eventsOf(w.events, "model.edge").find((e) => e.symbol === spx)).toMatchObject({ acted: false, reason: expect.stringMatching(/^skill gate: its last 10 resolved forecasts scored worse/) })
+  })
+
   it("tries no order outside Alpaca's hours, and still prices the markets", async () => {
     fairs.set(TICKER, fairValue(0.6))
     broker.clockOpen = false

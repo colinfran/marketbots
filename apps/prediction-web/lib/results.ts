@@ -203,7 +203,7 @@ export const maxDrawdownPct = (stats: Pick<DailyStatsDoc, "trading_day" | "end_e
 
 // ─── The forecast ledger ────────────────────────────────────────────────────
 
-type Scored = Pick<ForecastDoc, "source" | "p_yes" | "market_p_yes" | "result" | "brier" | "market_brier" | "resolved_at">
+type Scored = Pick<ForecastDoc, "source" | "p_yes" | "market_p_yes" | "result" | "brier" | "market_brier" | "resolved_at"> & Partial<Pick<ForecastDoc, "category">>
 
 /** A forecast that resolved Yes or No and has both Brier scores (voided markets don't count). */
 export const isScored = (f: Scored): f is Scored & { result: "yes" | "no"; brier: number; market_brier: number } =>
@@ -211,6 +211,10 @@ export const isScored = (f: Scored): f is Scored & { result: "yes" | "no"; brier
 
 export type LedgerRow = {
   source: string
+  /** The category every forecast of the row is on, if they share one. */
+  category: Category | null
+  /** A row of a model that forecasts several categories: one row per category, as its skill gate judges them. */
+  split: boolean
   n: number
   /** Mean Brier score of the bot's probabilities, and of the market's prices it traded against. */
   brier: number
@@ -222,11 +226,14 @@ export type LedgerRow = {
   recentSkill: number | null
 }
 
-const score = (source: string, rows: (Scored & { brier: number; market_brier: number })[], window: number): LedgerRow => {
+const score = (source: string, rows: (Scored & { brier: number; market_brier: number })[], window: number, split = false): LedgerRow => {
   const recent = [...rows].sort((a, b) => (b.resolved_at?.getTime() ?? 0) - (a.resolved_at?.getTime() ?? 0)).slice(0, window)
   const pairs = (xs: typeof rows) => xs.map((f) => ({ bot: f.brier, market: f.market_brier }))
+  const categories = new Set(rows.map((f) => f.category ?? null))
   return {
     source,
+    category: categories.size === 1 ? [...categories][0]! : null,
+    split,
     n: rows.length,
     brier: rows.reduce((s, f) => s + f.brier, 0) / rows.length,
     marketBrier: rows.reduce((s, f) => s + f.market_brier, 0) / rows.length,
@@ -236,12 +243,23 @@ const score = (source: string, rows: (Scored & { brier: number; market_brier: nu
   }
 }
 
-/** Brier scores of the bot against the market, per source (each model, the agent), most forecasts first, then all sources together. */
+/**
+ * Brier scores of the bot against the market, per source (each model, the agent), most forecasts
+ * first, then all sources together. A model that forecasts several categories gets a row per
+ * category, as the core's skill gate judges it (the volatility model's crypto and index markets).
+ */
 export const scoreSources = (forecasts: Scored[], window: number): { rows: LedgerRow[]; all: LedgerRow | null } => {
   const scored = forecasts.filter(isScored)
   const bySource = new Map<string, typeof scored>()
   for (const f of scored) bySource.set(f.source, [...(bySource.get(f.source) ?? []), f])
-  const rows = [...bySource].map(([source, xs]) => score(source, xs, window)).sort((a, b) => b.n - a.n)
+  const rows = [...bySource]
+    .flatMap(([source, xs]) => {
+      const byCategory = new Map<Category | null, typeof scored>()
+      for (const f of xs) byCategory.set(f.category ?? null, [...(byCategory.get(f.category ?? null) ?? []), f])
+      if (source === "agent" || byCategory.size < 2) return [score(source, xs, window)]
+      return [...byCategory.values()].map((ys) => score(source, ys, window, true))
+    })
+    .sort((a, b) => b.n - a.n)
   return { rows, all: scored.length ? score("all", scored, window) : null }
 }
 

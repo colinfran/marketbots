@@ -129,7 +129,8 @@ Rules, not the agent, trade wherever code can compute a fair probability (`bot/c
 3. **Entries**, best edge first, at most 3 tries a pass. A candidate is a tradable market the bot doesn't hold, with an edge of at least `edge.core_min` (4¢), from a model that is switched on. The core then checks:
    - **Confidence below `core.min_confidence` (0.6), or an edge above `edge.review_above` (15¢):** the market goes to the agent instead, as a P1 review at most once per market per hour, and the core doesn't trade it. An edge that large usually means the model missed something.
    - **A model not in `core.models`:** its edge is recorded as a forecast, at most once per market every 6 hours, and scored at resolution like any other, but nothing is traded. `core.models` is `["sports", "levels"]` by default, until the owner adds weather in Admin. Weather was left out because on 2026-12-03 it disagreed with Kalshi by 60 points or more in places, so it scores before it trades.
-   - **The skill gate** (below): a model whose recent forecasts score worse than the market opens nothing.
+   - **The S&P 500 and the Nasdaq-100 on the volatility model, while `models.levels.index_entries` is off** (the default since 2026-12-09): the same, a forecast and no trade (*The indices score first*, above).
+   - **The skill gate** (below): a model whose recent forecasts on the market's category score worse than the market opens nothing there.
    - **Otherwise, an entry** through the one execution path (below), with the model's probability for the side and the model's inputs as evidence. A market that is refused or doesn't fill isn't tried again for 15 minutes.
 
 A model whose fair value is 30 points or more from the market's midpoint gets its confidence cut to 70% (`distrustFar` in `models/index.ts`). A value that far off is more often a mapping mistake than an edge, so it clears the core's threshold only with high confidence to begin with, and usually goes to the agent instead.
@@ -276,6 +277,8 @@ A market belongs to the model only when its rules name the settlement source the
 - WTI: its rules name a different date and strike than its title.
 - Monthly highs and lows: they are barrier questions, not a close.
 
+**The indices score first** (`models.levels.index_entries`, off; the owner's call, 2026-12-09). The core trades the model on crypto and natural gas, and only records forecasts on the S&P 500 and the Nasdaq-100, as for a model left out of `core.models`: no orders and no hand-off to the agent. In its first week, held to settlement, the core's index positions won 3 of 26 (−$17,795 on $24,657) and its crypto positions 24 of 41 (+$7,504 on $17,002). On the index buys the model said 40% on average, the market 32%, and 12% won. On Dec 7 it bought both tails of each index, far above and far below the morning's level, and the indices closed between them. The skill gate judges each category on its own (*The forecast ledger*, below), and Analytics shows the model's *Financials* row: once it beats the market, the owner can turn the switch back on from Admin.
+
 ### The calibration table
 
 Kalshi's prices are well calibrated. The 2026-12-02 study of 4,218 settled markets found that once the spread and the fee are paid, buying either side loses 1–5¢ a contract in almost every price bucket ([plans/PREDICTION.md §3.4](plans/PREDICTION.md#34-the-favoritelongshot-bias-kalshis-own-history)). So the calibration is **not a trading model**.
@@ -391,7 +394,7 @@ Every probability the bot acts on becomes a `forecasts` document (`bot/ledger.ts
 
 When the market resolves, each forecast gets its Brier score, `(p − outcome)²`, next to the market's; a void market scores none. Forecasts on markets the bot sold before the result are scored too.
 
-**The skill gate** (`core.skill_gate`, on). A model's skill over its last `core.skill_window` (200) scored forecasts is `1 − Σ its Brier / Σ the market's`. Once the model has `core.skill_min_forecasts` (100) scored forecasts, a negative skill stops it opening positions until it scores better again. Its exits go on, and the reason shows in the `model.edge` stream.
+**The skill gate** (`core.skill_gate`, on). A model's skill on a category over its last `core.skill_window` (200) scored forecasts there is `1 − Σ its Brier / Σ the market's`. Once the model has `core.skill_min_forecasts` (100) scored forecasts on the category, a negative skill stops it opening positions there until it scores better again. Each category is judged on its own (since 2026-12-09), so the volatility model's index record can't stop its crypto trades, or the reverse; Analytics shows a row per category for a model that forecasts several. Its exits go on, and the reason shows in the `model.edge` stream.
 
 Analytics shows the ledger per model and category: the bot's Brier against the market's, the calibration curve, and the return per price bucket.
 
@@ -643,7 +646,7 @@ Live settings change only through the audited `settings.update` command, from Ad
 | `core` | `enabled`; `models` sports and levels (weather scores first); `min_confidence` 0.6; `max_positions` 40; `skill_gate` on, `skill_window` 200, `skill_min_forecasts` 100 |
 | `models.sports` | `enabled`; `in_play_entries` off; `leagues` NFL, college football, NBA, men's college basketball, NHL, MLB, Premier League, La Liga, Champions League, MLS; `spreads_and_totals` on; `odds_api_daily_credits` 16 |
 | `models.weather` | `enabled`; `min_kernel_sd` 1.5 °F |
-| `models.levels` | `enabled`; `crypto_vol_floor_pct` 25, `index_vol_floor_pct` 8 |
+| `models.levels` | `enabled`; `crypto_vol_floor_pct` 25, `index_vol_floor_pct` 8; `index_entries` off (the S&P 500 and Nasdaq-100 score first) |
 | `universe` | `categories` (above); `min_volume_24h` 200, `min_open_interest` 1,000; `refresh_minutes` 10; `watch_size` 600 |
 | `schedule` | `digest_hours` 3 (`trigger_move` and `close_warning_hours` went on 2026-12-03 with the wake-ups about held positions) |
 | `wire` | as in the other bots, except the caps of 6 an hour and 60 a day; no `emergency_action` and no scan settings |

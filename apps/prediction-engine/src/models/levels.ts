@@ -59,6 +59,12 @@ export const LEVEL_SERIES: Record<string, string> = {
   KXNATGASD: "NG",
 }
 
+/** The asset class of a level market's series (crypto, index, futures), or null for a series the model doesn't cover. */
+export const levelAssetClass = (seriesTicker: string): AssetClass | null => {
+  const code = LEVEL_SERIES[seriesTicker]
+  return code ? (ASSETS[code]?.cls ?? null) : null
+}
+
 export type LevelSpec = {
   model: "levels"
   asset: Asset

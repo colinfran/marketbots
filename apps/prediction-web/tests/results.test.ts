@@ -107,7 +107,7 @@ describe("grouping and buckets", () => {
 })
 
 describe("the forecast ledger", () => {
-  const f = (source: "sports" | "agent", p: number, market: number, yes: boolean, h: number) => ({
+  const f = (source: "sports" | "agent" | "levels", p: number, market: number, yes: boolean, h: number) => ({
     source,
     p_yes: p,
     market_p_yes: market,
@@ -135,6 +135,16 @@ describe("the forecast ledger", () => {
     expect(agent.n).toBe(1)
     expect(agent.skill).toBeCloseTo(1 - 0.64 / 0.25)
     expect(all?.n).toBe(3)
+  })
+
+  it("gives a model that forecasts several categories a row per category, as its skill gate judges it", () => {
+    const levels = (category: "crypto" | "financials", p: number, yes: boolean, h: number) => ({ ...f("levels", p, 0.5, yes, h), category })
+    const { rows } = scoreSources([...forecasts.map((x) => ({ ...x, category: "sports" as const })), levels("crypto", 0.8, true, 5), levels("crypto", 0.3, false, 6), levels("financials", 0.4, false, 7)], 200)
+    expect(rows.filter((r) => r.source === "levels").map((r) => [r.category, r.split, r.n])).toEqual([
+      ["crypto", true, 2],
+      ["financials", true, 1],
+    ])
+    expect(rows.find((r) => r.source === "sports")).toMatchObject({ category: "sports", split: false, n: 2 })
   })
 
   it("judges the recent window on the newest forecasts", () => {

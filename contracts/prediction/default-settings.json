@@ -72,7 +72,8 @@
     "levels": {
       "enabled": true,
       "crypto_vol_floor_pct": 25,
-      "index_vol_floor_pct": 8
+      "index_vol_floor_pct": 8,
+      "index_entries": false
     }
   },
   "universe": {

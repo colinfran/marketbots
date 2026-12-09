@@ -326,12 +326,16 @@
                 "type": "number",
                 "minimum": 2,
                 "maximum": 200
+              },
+              "index_entries": {
+                "type": "boolean"
               }
             },
             "required": [
               "enabled",
               "crypto_vol_floor_pct",
-              "index_vol_floor_pct"
+              "index_vol_floor_pct",
+              "index_entries"
             ]
           }
         },
@@ -1120,12 +1124,16 @@
                 "type": "number",
                 "minimum": 2,
                 "maximum": 200
+              },
+              "index_entries": {
+                "type": "boolean"
               }
             },
             "required": [
               "enabled",
               "crypto_vol_floor_pct",
-              "index_vol_floor_pct"
+              "index_vol_floor_pct",
+              "index_entries"
             ],
             "additionalProperties": false
           }

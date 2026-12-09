@@ -143,6 +143,13 @@ export const modelsSettingsSchema = z.object({
     crypto_vol_floor_pct: pct(5, 300),
     /** Annualized volatility never assumed below this, % (indices and commodities). */
     index_vol_floor_pct: pct(2, 200),
+    /**
+     * The core trades the S&P 500 and Nasdaq-100 markets on this model. Off (the owner's call,
+     * 2026-12-09), it records their forecasts to be scored first, like a model left out of
+     * `core.models`, while crypto trades on: Dec 3–7 it won 3 of 26 index positions (−$17,795 held
+     * to settlement) and 24 of 41 crypto ones (+$7,504).
+     */
+    index_entries: z.boolean(),
   }),
 })
 
@@ -254,7 +261,8 @@ export const DEFAULT_SETTINGS: Settings = {
       odds_api_daily_credits: 16,
     },
     weather: { enabled: true, min_kernel_sd: 1.5 },
-    levels: { enabled: true, crypto_vol_floor_pct: 25, index_vol_floor_pct: 8 },
+    // The index markets score first (2026-12-09): the model put them at 40% on average, the market at 32%, and 12% won.
+    levels: { enabled: true, crypto_vol_floor_pct: 25, index_vol_floor_pct: 8, index_entries: false },
   },
   universe: {
     categories: ["sports", "politics", "elections", "economics", "weather", "entertainment", "crypto", "financials", "commodities", "science", "mentions", "world"],
